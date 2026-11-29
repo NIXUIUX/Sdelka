@@ -1,3 +1,10 @@
+/* Автотест прототипа флоу С (Playwright).
+   Подготовка: npm i --no-save playwright react@18.3.1 react-dom@18.3.1 htm@3.1.1 && npx playwright install chromium
+   Сборка офлайн-страницы: python3 build.py && python3 local.py
+   Запуск: node scenarios.test.cjs [01|02|03]   (без аргумента — все сценарии) */
+const path=require('path');
+const PAGE='file://'+path.join(__dirname,'local.html');
+const SCAN=path.join(__dirname,'fixtures','scan.pdf');
 const { chromium } = require('playwright');
 const SC=[
  {n:'01 Стандартная',row:2,program:'Стандартная ипотека',region:'г. Москва',kids:0,proofMain:'2-НДФЛ',spouseInc:null},
@@ -12,7 +19,7 @@ const SC=[
   const next=async()=>{await p.locator('.bottom button',{hasText:/^Продолжить|Отправить/}).last().click();await p.waitForTimeout(600)};
   const errsOn=async()=> (await p.locator('.err-text').allTextContents()).map(x=>x.slice(0,50));
   try{
-  await p.goto('file:///home/claude/shots/pf/local-c.html'); await p.waitForTimeout(400);
+  await p.goto(PAGE); await p.waitForTimeout(400);
   await p.locator('.lg-table tbody tr').nth(s.row).click(); await p.waitForTimeout(300);
   await p.locator('.lg-svc-tile').first().click(); await p.waitForTimeout(500);
   log.push('участники: '+(await p.locator('.pc-tabs small').allTextContents()).join(', ')||'один');
@@ -27,9 +34,9 @@ const SC=[
   for(let guard=0;guard<8;guard++){
    const h=await p.evaluate(()=>location.hash); const who=await p.locator('.who-t h2').textContent().catch(()=>'?');
    if(h==='#personal'){
-     if(!(await p.locator('.anketa .file').count()))await p.locator('#up-pass').setInputFiles('scan.pdf');
+     if(!(await p.locator('.anketa .file').count()))await p.locator('#up-pass').setInputFiles(SCAN);
      await p.waitForTimeout(1800);
-     if(!(await p.locator('#up-snils').evaluate(e=>e.closest('.stack').querySelectorAll('.file').length)))await p.locator('#up-snils').setInputFiles('scan.pdf');
+     if(!(await p.locator('#up-snils').evaluate(e=>e.closest('.stack').querySelectorAll('.file').length)))await p.locator('#up-snils').setInputFiles(SCAN);
      await fillIf('p-addr','г. Москва, ул. Тверская, д. 1, кв. 1'); await fillIf('p-phone','9001112233'); await fillIf('p-mail','test@example.com');
      await next(); const e=await errsOn(); log.push(who+': персональные → '+await p.evaluate(()=>location.hash)+(e.length?' ⚠ '+e.join('; '):''));
      if(e.length)break; continue;
@@ -39,17 +46,17 @@ const SC=[
      if(isMain){
        await pick('Семейное положение','Женат / замужем');
        if(s.kids){await pick('Несовершеннолетние дети',String(s.kids));
-         for(let i=0;i<s.kids;i++){await p.fill('#k-bd'+i,['12.03.2021','01.06.2023','05.02.2015'][i]);if(!s.certsToSpouse)await p.locator('#k-doc'+i).setInputFiles('scan.pdf')}}
+         for(let i=0;i<s.kids;i++){await p.fill('#k-bd'+i,['12.03.2021','01.06.2023','05.02.2015'][i]);if(!s.certsToSpouse)await p.locator('#k-doc'+i).setInputFiles(SCAN)}}
      } else {
        const sw=p.getByText('Учитывать доход созаёмщика');const on=await p.locator('.inc-sw input').isChecked().catch(()=>false);
        if(s.spouseInc&&!on)await sw.click(); if(s.spouseInc===false&&on)await sw.click(); await p.waitForTimeout(200);
-       for(let i=0;i<3;i++){if(await p.locator('#s-doc'+i).count()){if(s.certsToSpouse){await p.locator('#s-doc'+i).setInputFiles('scan.pdf')}}}
+       for(let i=0;i<3;i++){if(await p.locator('#s-doc'+i).count()){if(s.certsToSpouse){await p.locator('#s-doc'+i).setInputFiles(SCAN)}}}
        if(await p.locator('#s-doc0').count())log.push('  в анкете супруги блок «Дети», свидетельств у заёмщика: '+(s.certsToSpouse?'нет — грузим здесь':'уже есть'));
      }
      await pick('Тип занятости','По найму'); await pick('Вид трудового договора','Бессрочный');
      const hasProof=await p.locator('button.field.select',{hasText:'Тип подтверждения дохода'}).count();
      if(hasProof){await pick('Тип подтверждения дохода',isMain?s.proofMain:'По 2 документам'); await p.fill('#i-inc','150000');}
-     await p.waitForTimeout(300); for(const k of ['ndfl','work','second']){if(await p.locator('#up-'+k).count()){await p.locator('#up-'+k).setInputFiles('scan.pdf');log.push('  загружен '+k)}}
+     await p.waitForTimeout(300); for(const k of ['ndfl','work','second']){if(await p.locator('#up-'+k).count()){await p.locator('#up-'+k).setInputFiles(SCAN);log.push('  загружен '+k)}}
      await fillIf('w-org','ООО Ромашка'); await fillIf('w-inn','7701234567'); await fillIf('w-pos','Инженер'); await fillIf('w-ph','4951234567'); await fillIf('w-start','01.03.2020');
      await pick('Образование','Высшее'); await p.fill('#e-exp','10'); await p.fill('#e-jobs3','1'); await pick('Стаж за последние 5 лет','5 лет и более');
      await next(); const e=await errsOn(); log.push(who+(isMain?'':' (доход '+(hasProof?'учтён':'не учтён')+')')+': семья и доход → '+await p.evaluate(()=>location.hash)+(e.length?' ⚠ '+e.join('; '):''));
@@ -58,7 +65,7 @@ const SC=[
    break;
   }
   log.push('steps nav: '+(await p.locator('.steps .step').allTextContents()).join(' / '));
-  if(s.n.startsWith('02')) await p.locator('.steps').screenshot({path:'stepsnav.png'});
+  if(s.n.startsWith('02')) await p.locator('.steps').screenshot({path:path.join(__dirname,'shots','stepsnav.png')});
   // подписание
   if(await p.evaluate(()=>location.hash)==='#signing'){
    log.push('подписантов на экране: '+await p.locator('.participant').count()+' ('+(await p.locator('.participant .p-head h3').allTextContents()).join(', ')+')');
@@ -69,7 +76,7 @@ const SC=[
    await next(); await p.waitForTimeout(500);
    await p.waitForTimeout(300); for(let i=0;i<3;i++){const r=p.locator('.side button,.side-card button',{hasText:/Обновить/}).first();if(await r.count()){await r.click();await p.waitForTimeout(300)}}
    log.push('статус Альфа: '+(await p.locator('.p-head .badge').first().textContent())+' | плашка: '+(await p.locator('.appr-note b').textContent().catch(()=>'нет'))+' | выделено: '+(await p.locator('.appr-grid .diff span').allTextContents()).join(', '));
-   if(s.n.startsWith('01')) await p.locator('.appr').screenshot({path:'appr-less.png'});
+   if(s.n.startsWith('01')) await p.locator('.appr').screenshot({path:path.join(__dirname,'shots','appr-less.png')});
    await p.getByRole('button',{name:/Отправить в другой банк/}).click(); await p.waitForTimeout(400);
    const other=p.locator('article.bank:not(.sent)').filter({hasNot:p.locator('.cb.on')}).first(); await other.locator('.cb').click().catch(()=>{});
    await p.locator('button',{hasText:/^Продолжить/}).last().click(); await p.waitForTimeout(500);

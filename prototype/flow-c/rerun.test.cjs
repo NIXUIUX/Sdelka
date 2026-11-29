@@ -1,9 +1,16 @@
+/* Автотест прототипа флоу С (Playwright).
+   Подготовка: npm i --no-save playwright react@18.3.1 react-dom@18.3.1 htm@3.1.1 && npx playwright install chromium
+   Сборка офлайн-страницы: python3 build.py && python3 local.py
+   Запуск: node rerun.test.cjs [01|02|03]   (без аргумента — все сценарии) */
+const path=require('path');
+const PAGE='file://'+path.join(__dirname,'local.html');
+const SCAN=path.join(__dirname,'fixtures','scan.pdf');
 // полный проход сценария 02, затем повторный запуск ипотеки — проверяем, что данные прошлой заявки не остались
 const { execSync } = require('child_process');
 const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  const pick=async(l,v)=>{await p.locator('button.field.select',{hasText:l}).first().click();await p.locator('.menu [role=option]',{hasText:v}).first().click()};
- await p.goto('file:///home/claude/shots/pf/local-c.html');await p.waitForTimeout(400);
+ await p.goto(PAGE);await p.waitForTimeout(400);
  // проход 1: row0, всё заполнить через экраны (demo jump до статуса) + ручные правки
  await p.locator('.lg-table tbody tr').nth(0).click();await p.waitForTimeout(300);await p.locator('.lg-svc-tile').first().click();await p.waitForTimeout(400);
  await pick('Программа','Семейная ипотека');await p.locator('.pf-more-h').click();await pick('Зарплатный банк','Уралсиб');

@@ -7,6 +7,10 @@
 
 Сборка: `python3 build.py` → `sdelka-flow-c.html` (app.js + base.css + extra.css в один файл).
 
+Документы: [с чего начать](../../HANDOFF.md) · [как устроен код](ARCHITECTURE.md) · [решения с бизнесом](DECISIONS.md)
+
+Офлайн-копия и тесты: `npm i --no-save react@18.3.1 react-dom@18.3.1 htm@3.1.1 playwright` → `python3 local.py` → `node scenarios.test.cjs`, `node rerun.test.cjs`
+
 ## Версии
 
 | Версия | Где лежит | Дата | Что это |

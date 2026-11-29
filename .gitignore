@@ -3,3 +3,8 @@ dist
 storybook-static
 *.log
 .DS_Store
+
+# прототипы: офлайн-сборка, скриншоты тестов, локальные пакеты
+prototype/*/local.html
+prototype/*/shots/
+prototype/*/node_modules/
