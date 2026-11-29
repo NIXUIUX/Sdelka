@@ -1008,6 +1008,32 @@ body{margin:0}
 .ms-seg button{border:0;background:none;padding:7px 12px;border-radius:9px;font:inherit;font-size:13px;color:var(--color-text-secondary);cursor:pointer;white-space:nowrap}
 .ms-seg button.on{background:var(--color-surface-white);color:var(--color-action-primary);font-weight:600;box-shadow:0 1px 3px rgba(17,24,39,.1)}
 @media(max-width:640px){.lg-head .lg-ic{display:none}.lg-x{display:none}.lg-add{text-align:left}.lg-head .lg-wrap{flex-wrap:nowrap}}
+/* ===== Участники заявки (боковая карточка) ===== */
+.pc{gap:14px}
+.pc-h{display:flex;align-items:center;gap:8px}.pc-h h4{margin:0}
+.pc-n{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--color-surface-card);color:var(--color-action-primary);font-size:12px;font-weight:600;display:grid;place-items:center}
+.pc-tabs{display:flex;gap:6px;overflow-x:auto;padding:3px;margin:0 -3px;scrollbar-width:none}
+.pc-tabs::-webkit-scrollbar{display:none}
+.pc-tabs button{position:relative;flex:1 0 auto;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:1px solid var(--color-border-default);border-radius:12px;background:var(--color-surface-white);font:inherit;text-align:left;cursor:pointer;color:inherit}
+.pc-tabs button.on{border-color:var(--color-action-primary);background:var(--color-surface-card);box-shadow:inset 0 0 0 1px var(--color-action-primary)}
+.pc-tabs button:focus-visible{outline:2px solid var(--color-action-primary);outline-offset:2px}
+.pc-ava{flex:none;width:28px;height:28px;border-radius:50%;background:var(--color-surface-card);color:var(--color-action-primary);display:grid;place-items:center;font-size:11px;font-weight:600}
+.pc-tabs button.on .pc-ava{background:var(--color-action-primary);color:#fff}
+.pc-tl{display:flex;flex-direction:column;min-width:0}.pc-tl b{font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}.pc-tl small{font-size:11px;line-height:14px;color:var(--color-text-secondary)}
+.pc-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%}
+.sc-bg-low{background:var(--color-error)}.sc-bg-mid{background:var(--color-warning-text)}.sc-bg-ok{background:var(--color-success)}.sc-bg-top{background:var(--color-action-primary)}
+.pc-body{display:flex;flex-direction:column;gap:12px}
+.pc-name{display:flex;flex-direction:column;gap:6px}.pc-name b{font-size:16px;line-height:22px;font-weight:600}
+.pc-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pc-role{font-size:12px;color:var(--color-text-secondary)}
+.pc-dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.pc-dl div{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px}
+.pc-dl dt{color:var(--color-text-secondary);flex:none}.pc-dl dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pc-ep{display:inline-flex;align-items:center;gap:4px;color:var(--color-success);font-weight:500}
+.pc-score{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--color-border-default)}
+.pc-sc-row{display:flex;align-items:center;gap:8px}.pc-cap{flex:1;font-size:13px;color:var(--color-text-secondary)}
+.pc-sc-row b{font-size:20px!important;line-height:24px;font-weight:600}.pc-none{font-size:13px;color:var(--color-text-secondary)}
+.pc .btn svg{margin-right:4px}
+.pc-link{display:inline-flex;align-items:center;gap:2px;align-self:center;font-size:13px}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1357,6 +1383,33 @@ function PickedBanks({onRemove}){
   </section>`;
 }
 /* Прескоринг в боковой колонке: до проверки — короткое объяснение и кнопка, после — рейтинг и вход в отчёт */
+/* Боковая карточка «Участники заявки»: данные физлиц из карточки сделки, переключение между ними и прескоринг.
+   Данные для прескоринга уже есть, поэтому это не отдельный блок прескоринга, а блок участников с рейтингом */
+function PartiesCard(){
+  const {parts,partOf,prescore,setPsOpen}=useApp();
+  const [sel,setSel]=useState('main'); const id=parts.some(p=>p.id===sel)?sel:'main';
+  const p=partOf(id), card=p.a.cardId&&personOf(p.a.cardId), r=pplOf(prescore).find(x=>x.pid===id), lv=r&&scoreLvl(r.score);
+  const checked=pplOf(prescore).length, noInc=id!=='main'&&!p.a.useIncome;
+  const rows=[['Дата рождения',p.a.birthDate],['Паспорт',p.a.passNum],['Телефон',p.a.phone],['Почта',p.a.email]].filter(x=>x[1]);
+  return html`<section class="side-card pc">
+    <div class="pc-h"><h4>Участники заявки</h4><span class="pc-n">${parts.length}</span></div>
+    ${parts.length>1&&html`<div class="pc-tabs" role="tablist" aria-label="Участники">${parts.map(x=>{const q=partOf(x.id),s=pplOf(prescore).find(y=>y.pid===x.id);
+      return html`<button role="tab" aria-selected=${x.id===id} class=${x.id===id?'on':''} onClick=${()=>setSel(x.id)} title=${q.name||q.role}>
+        <span class="pc-ava">${initials(q.name||q.role)}</span><span class="pc-tl"><b>${q.name?(([l,n])=>l+(n?' '+n[0]+'.':''))(q.name.split(' ')):'Новый участник'}</b><small>${x.id==='main'?'Заёмщик':'Созаёмщик'}</small></span>
+        ${s&&html`<i class=${'pc-dot sc-bg-'+scoreLvl(s.score)[1]} aria-label=${'Рейтинг '+s.score}></i>`}</button>`})}</div>`}
+    <div class="pc-body" role="tabpanel">
+      <div class="pc-name"><b>${p.name||'Новый участник'}</b><span class="pc-tags"><span class="pc-role">${p.role}</span>${noInc&&html`<span class="noinc">Доход не учитывается</span>`}</span></div>
+      ${rows.length?html`<dl class="pc-dl">${rows.map(([k,v])=>html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}
+        ${card&&html`<div><dt>ЭП</dt><dd>${card.ep?html`<span class="pc-ep">${ic.key(12)} до ${card.ep.replace(/^до /,'').replace(/ \(.*/,'')}</span>`:'Нет'}</dd></div>`}</dl>`
+        :html`<p class="desc" style=${{margin:0}}>Данные появятся после заполнения анкеты</p>`}
+      <div class="pc-score">${r?html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><b class=${'num sc-'+lv[1]}>${r.score}</b><span class=${'lvl xs '+lv[1]}>${lv[0]}</span></div>
+          <div class="ps-scale"><i style=${{left:(r.score/999*100)+'%'}}></i></div>`
+        :html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><span class="pc-none">не проверяли</span></div>`}</div>
+    </div>
+    <button class="btn outline s" onClick=${()=>setPsOpen(true)}>${ic.gauge(16)} ${!checked?(parts.length>1?'Прескоринг всех · '+parts.length:'Проверить рейтинг'):checked<parts.length?'Прескоринг · проверить новых':'Отчёт по прескорингу'}</button>
+    ${card&&html`<a class="link pc-link" href="#" onClick=${e=>{e.preventDefault();go('deal')}}>Данные из карточки сделки ${ic.chevR(14)}</a>`}
+  </section>`;
+}
 function PrescoreCard(){
   const {prescore:r,setPsOpen,parts,partOf}=useApp(); const noInc=pid=>pid!=='main'&&parts.some(x=>x.id===pid)&&!partOf(pid).a.useIncome;
   if(!r)return html`<section class="side-card ps-side"><div class="ps-side-h"><span class="icon-tile">${ic.gauge(20)}</span>
@@ -1486,7 +1539,7 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
     <div class="main-col">${step!=='signing'&&html`<${Participants} step=${step}/>`}<section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
-    <aside class="side">${step==='signing'&&html`<${PrescoreCard}/>`}<${CreditParams}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
+    <aside class="side">${step==='signing'&&html`<${PartiesCard}/>`}<${CreditParams}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
     <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
 }
 /* run validation; returns true if ok */
@@ -1643,7 +1696,7 @@ function Podbor(){
         ${unfit.length>3&&html`<button class="more-btn" onClick=${()=>setUnfitOpen(!unfitOpen)}>${unfitOpen?'Свернуть':'Ещё '+(unfit.length-3)+' '+plural(unfit.length-3,'банк','банка','банков')}<span class=${'cp-chev'+(unfitOpen?' up':'')}>${ic.chev(16)}</span></button>`}
       </div>`}
     </section></div>
-    <aside class="side"><${PrescoreCard}/><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
+    <aside class="side"><${PartiesCard}/><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
   </main>
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}

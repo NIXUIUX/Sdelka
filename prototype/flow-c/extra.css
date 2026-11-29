@@ -829,3 +829,29 @@ body{margin:0}
 .ms-seg button{border:0;background:none;padding:7px 12px;border-radius:9px;font:inherit;font-size:13px;color:var(--color-text-secondary);cursor:pointer;white-space:nowrap}
 .ms-seg button.on{background:var(--color-surface-white);color:var(--color-action-primary);font-weight:600;box-shadow:0 1px 3px rgba(17,24,39,.1)}
 @media(max-width:640px){.lg-head .lg-ic{display:none}.lg-x{display:none}.lg-add{text-align:left}.lg-head .lg-wrap{flex-wrap:nowrap}}
+/* ===== Участники заявки (боковая карточка) ===== */
+.pc{gap:14px}
+.pc-h{display:flex;align-items:center;gap:8px}.pc-h h4{margin:0}
+.pc-n{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--color-surface-card);color:var(--color-action-primary);font-size:12px;font-weight:600;display:grid;place-items:center}
+.pc-tabs{display:flex;gap:6px;overflow-x:auto;padding:3px;margin:0 -3px;scrollbar-width:none}
+.pc-tabs::-webkit-scrollbar{display:none}
+.pc-tabs button{position:relative;flex:1 0 auto;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:1px solid var(--color-border-default);border-radius:12px;background:var(--color-surface-white);font:inherit;text-align:left;cursor:pointer;color:inherit}
+.pc-tabs button.on{border-color:var(--color-action-primary);background:var(--color-surface-card);box-shadow:inset 0 0 0 1px var(--color-action-primary)}
+.pc-tabs button:focus-visible{outline:2px solid var(--color-action-primary);outline-offset:2px}
+.pc-ava{flex:none;width:28px;height:28px;border-radius:50%;background:var(--color-surface-card);color:var(--color-action-primary);display:grid;place-items:center;font-size:11px;font-weight:600}
+.pc-tabs button.on .pc-ava{background:var(--color-action-primary);color:#fff}
+.pc-tl{display:flex;flex-direction:column;min-width:0}.pc-tl b{font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}.pc-tl small{font-size:11px;line-height:14px;color:var(--color-text-secondary)}
+.pc-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%}
+.sc-bg-low{background:var(--color-error)}.sc-bg-mid{background:var(--color-warning-text)}.sc-bg-ok{background:var(--color-success)}.sc-bg-top{background:var(--color-action-primary)}
+.pc-body{display:flex;flex-direction:column;gap:12px}
+.pc-name{display:flex;flex-direction:column;gap:6px}.pc-name b{font-size:16px;line-height:22px;font-weight:600}
+.pc-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pc-role{font-size:12px;color:var(--color-text-secondary)}
+.pc-dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.pc-dl div{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px}
+.pc-dl dt{color:var(--color-text-secondary);flex:none}.pc-dl dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pc-ep{display:inline-flex;align-items:center;gap:4px;color:var(--color-success);font-weight:500}
+.pc-score{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--color-border-default)}
+.pc-sc-row{display:flex;align-items:center;gap:8px}.pc-cap{flex:1;font-size:13px;color:var(--color-text-secondary)}
+.pc-sc-row b{font-size:20px!important;line-height:24px;font-weight:600}.pc-none{font-size:13px;color:var(--color-text-secondary)}
+.pc .btn svg{margin-right:4px}
+.pc-link{display:inline-flex;align-items:center;gap:2px;align-self:center;font-size:13px}

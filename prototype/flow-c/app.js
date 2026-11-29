@@ -341,6 +341,33 @@ function PickedBanks({onRemove}){
   </section>`;
 }
 /* Прескоринг в боковой колонке: до проверки — короткое объяснение и кнопка, после — рейтинг и вход в отчёт */
+/* Боковая карточка «Участники заявки»: данные физлиц из карточки сделки, переключение между ними и прескоринг.
+   Данные для прескоринга уже есть, поэтому это не отдельный блок прескоринга, а блок участников с рейтингом */
+function PartiesCard(){
+  const {parts,partOf,prescore,setPsOpen}=useApp();
+  const [sel,setSel]=useState('main'); const id=parts.some(p=>p.id===sel)?sel:'main';
+  const p=partOf(id), card=p.a.cardId&&personOf(p.a.cardId), r=pplOf(prescore).find(x=>x.pid===id), lv=r&&scoreLvl(r.score);
+  const checked=pplOf(prescore).length, noInc=id!=='main'&&!p.a.useIncome;
+  const rows=[['Дата рождения',p.a.birthDate],['Паспорт',p.a.passNum],['Телефон',p.a.phone],['Почта',p.a.email]].filter(x=>x[1]);
+  return html`<section class="side-card pc">
+    <div class="pc-h"><h4>Участники заявки</h4><span class="pc-n">${parts.length}</span></div>
+    ${parts.length>1&&html`<div class="pc-tabs" role="tablist" aria-label="Участники">${parts.map(x=>{const q=partOf(x.id),s=pplOf(prescore).find(y=>y.pid===x.id);
+      return html`<button role="tab" aria-selected=${x.id===id} class=${x.id===id?'on':''} onClick=${()=>setSel(x.id)} title=${q.name||q.role}>
+        <span class="pc-ava">${initials(q.name||q.role)}</span><span class="pc-tl"><b>${q.name?(([l,n])=>l+(n?' '+n[0]+'.':''))(q.name.split(' ')):'Новый участник'}</b><small>${x.id==='main'?'Заёмщик':'Созаёмщик'}</small></span>
+        ${s&&html`<i class=${'pc-dot sc-bg-'+scoreLvl(s.score)[1]} aria-label=${'Рейтинг '+s.score}></i>`}</button>`})}</div>`}
+    <div class="pc-body" role="tabpanel">
+      <div class="pc-name"><b>${p.name||'Новый участник'}</b><span class="pc-tags"><span class="pc-role">${p.role}</span>${noInc&&html`<span class="noinc">Доход не учитывается</span>`}</span></div>
+      ${rows.length?html`<dl class="pc-dl">${rows.map(([k,v])=>html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}
+        ${card&&html`<div><dt>ЭП</dt><dd>${card.ep?html`<span class="pc-ep">${ic.key(12)} до ${card.ep.replace(/^до /,'').replace(/ \(.*/,'')}</span>`:'Нет'}</dd></div>`}</dl>`
+        :html`<p class="desc" style=${{margin:0}}>Данные появятся после заполнения анкеты</p>`}
+      <div class="pc-score">${r?html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><b class=${'num sc-'+lv[1]}>${r.score}</b><span class=${'lvl xs '+lv[1]}>${lv[0]}</span></div>
+          <div class="ps-scale"><i style=${{left:(r.score/999*100)+'%'}}></i></div>`
+        :html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><span class="pc-none">не проверяли</span></div>`}</div>
+    </div>
+    <button class="btn outline s" onClick=${()=>setPsOpen(true)}>${ic.gauge(16)} ${!checked?(parts.length>1?'Прескоринг всех · '+parts.length:'Проверить рейтинг'):checked<parts.length?'Прескоринг · проверить новых':'Отчёт по прескорингу'}</button>
+    ${card&&html`<a class="link pc-link" href="#" onClick=${e=>{e.preventDefault();go('deal')}}>Данные из карточки сделки ${ic.chevR(14)}</a>`}
+  </section>`;
+}
 function PrescoreCard(){
   const {prescore:r,setPsOpen,parts,partOf}=useApp(); const noInc=pid=>pid!=='main'&&parts.some(x=>x.id===pid)&&!partOf(pid).a.useIncome;
   if(!r)return html`<section class="side-card ps-side"><div class="ps-side-h"><span class="icon-tile">${ic.gauge(20)}</span>
@@ -470,7 +497,7 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
     <div class="main-col">${step!=='signing'&&html`<${Participants} step=${step}/>`}<section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
-    <aside class="side">${step==='signing'&&html`<${PrescoreCard}/>`}<${CreditParams}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
+    <aside class="side">${step==='signing'&&html`<${PartiesCard}/>`}<${CreditParams}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
     <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
 }
 /* run validation; returns true if ok */
@@ -627,7 +654,7 @@ function Podbor(){
         ${unfit.length>3&&html`<button class="more-btn" onClick=${()=>setUnfitOpen(!unfitOpen)}>${unfitOpen?'Свернуть':'Ещё '+(unfit.length-3)+' '+plural(unfit.length-3,'банк','банка','банков')}<span class=${'cp-chev'+(unfitOpen?' up':'')}>${ic.chev(16)}</span></button>`}
       </div>`}
     </section></div>
-    <aside class="side"><${PrescoreCard}/><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
+    <aside class="side"><${PartiesCard}/><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
   </main>
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}
