@@ -56,6 +56,8 @@ const SC=[
    }
    break;
   }
+  log.push('steps nav: '+(await p.locator('.steps .step').allTextContents()).join(' / '));
+  if(s.n.startsWith('02')) await p.locator('.steps').screenshot({path:'stepsnav.png'});
   // подписание
   if(await p.evaluate(()=>location.hash)==='#signing'){
    log.push('подписантов на экране: '+await p.locator('.participant').count()+' ('+(await p.locator('.participant .p-head h3').allTextContents()).join(', ')+')');

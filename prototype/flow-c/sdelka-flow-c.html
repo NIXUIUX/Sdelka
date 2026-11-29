@@ -1107,6 +1107,9 @@ body{margin:0}
 .kid-card{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
 .kid-card .upz{padding:12px 16px}.kid-card .upz .icon-tile{display:none}
 @media(max-width:640px){.kid-card{grid-template-columns:1fr}}
+.step .t{display:flex;flex-direction:column;min-width:0}
+.step .t small{font-size:12px;line-height:16px;color:var(--color-text-secondary);font-weight:400}
+.step.next{cursor:pointer}.step.next .t{color:var(--color-text-primary)}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1518,15 +1521,23 @@ function PrescoreCard(){
       <p class="ps-side-cap">Кредитный рейтинг</p></div>`})}
     <button class="btn outline s" onClick=${()=>setPsOpen(true)}>Открыть отчёт</button></section>`;
 }
+/* Шаги анкеты по участникам: у каждого свои «Персональные данные» и «Семья и доход» (у созаёмщика — «Доход и работа»), подпись — имя участника */
 function StepsNav({current}){
-  /* в анкете созаёмщика — его прогресс по персональным данным и доходу; семейное положение берётся у заёмщика */
-  const {done:md,who,partOf}=useApp(); const cd=partOf(who).a.cardDone||{}; const pd=who==='main'?null:partOf(who).done;
-  const done=pd?{...md,personal:!!pd.personal,income:!!pd.income}:md;
-  return html`<section class="side-card"><h4>Шаги анкеты</h4><div class="steps">${STEPS.map(([k,n],i)=>{const cur=k===current, d=done[k]&&!cur;
-    /* у созаёмщика этого шага нет — данные о семье берём у заёмщика */
-    if(pd&&k==='family')return html`<div class="step skip" aria-disabled="true"><span class="n">${ic.minus(14)}</span><span class="t">${n}<small>Берём из анкеты заёмщика</small></span></div>`;
-    return d?html`<button class="step done" onClick=${()=>go(k)}><span class="n">${ic.check(14)}</span><span class="t">${n}</span>${ic.chevR(18)}</button>`
-      :html`<div class=${'step'+(cur?' cur':' locked')} aria-current=${cur?'step':null} aria-disabled=${!cur}><span class="n">${i+1}</span><span class="t">${n}</span></div>`})}</div></section>`;
+  const {done:md,who,partOf,parts,flatSteps,doneOf,switchTo}=useApp();
+  const names={personal:'Персональные данные',income:'Семья и доход'};
+  const multi=parts.length>1;
+  const items=[{k:'podbor',n:'Подбор условий',pid:'main',d:!!md.podbor},
+    ...flatSteps().map(x=>{const q=partOf(x.pid);return {...x,n:x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k],
+      sub:multi?(q.name?(([l,f])=>l+(f?' '+f[0]+'.':''))(q.name.split(' ')):'Новый участник')+' · '+(x.pid==='main'?'заёмщик':'созаёмщик'):null,d:doneOf(x.pid,x.k)}}),
+    ...STEPS.filter(s=>s[0]==='signing').map(([k,n])=>({k,n,pid:'main',d:!!md[k]}))];
+  const firstOpen=items.find(x=>!x.d);
+  const isCur=x=>x.k===current&&(x.k==='podbor'||x.k==='signing'||x.pid===who);
+  const open=x=>{if(x.k==='podbor'||x.k==='signing')return go(x.k);if(x.pid!==who)switchTo(x.pid,x.k);go(x.k)};
+  return html`<section class="side-card"><h4>Шаги анкеты</h4><div class="steps">${items.map((x,i)=>{const cur=isCur(x);
+    const t=html`<span class="t">${x.n}${x.sub&&html`<small>${x.sub}</small>`}</span>`;
+    return x.d&&!cur?html`<button class="step done" key=${i} onClick=${()=>open(x)}><span class="n">${ic.check(14)}</span>${t}${ic.chevR(18)}</button>`
+      :!cur&&x.k!=='signing'&&(x===firstOpen||items.find(y=>y.pid===x.pid&&y.k!=='podbor'&&!y.d)===x)?html`<button class="step next" key=${i} onClick=${()=>open(x)}><span class="n">${i+1}</span>${t}${ic.chevR(18)}</button>`
+      :html`<div class=${'step'+(cur?' cur':' locked')} key=${i} aria-current=${cur?'step':null} aria-disabled=${!cur}><span class="n">${i+1}</span>${t}</div>`})}</div></section>`;
 }
 /* Помощь: компактная строка с экспертом; чат открывается в модалке, история и непрочитанные живут в Root */
 const EXPERT={name:'Елена Смирнова',ini:'ЕС',role:'Ипотечный эксперт'};
@@ -2361,7 +2372,9 @@ function Income(){
     jobRules['jstart'+i]=!/^\d{2}\.\d{2}\.\d{4}$/.test(x.start)?'Введите дату начала в формате дд.мм.гггг':'';
     jobRules['jincome'+i]=!(+digits(x.income)>0)?'Укажите доход на этом месте после вычета налогов':''});
   const dk=docKinds(a.proof,noInc); const spouseIn=app.co.some(c=>c.spouse); const meSpouse=app.co.some(c=>c.id===who&&c.spouse);
-  const kidRules={};if(meSpouse&&/Семейная/.test(f.program))(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids).forEach((k,i)=>{kidRules['sdoc'+i]=!k.docs.length?'Приложите свидетельство о рождении — для семейной ипотеки оно обязательно':''});
+  /* дети в анкете супруги — только если у заёмщика не хватает свидетельств (проверяем при открытии шага) */
+  const kidsList=(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids||0); const [kidsGap]=useState(()=>kidsList.some(k=>!k.docs.length));
+  const kidRules={};if(meSpouse&&kidsGap&&/Семейная/.test(f.program))(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids).forEach((k,i)=>{kidRules['sdoc'+i]=!k.docs.length?'Приложите свидетельство о рождении — для семейной ипотеки оно обязательно':''});
   const next=()=>{ if(v.run({...(who==='main'?famRules(a,f,spouseIn):{}),...kidRules,...Object.fromEntries(dk.map(([k,t])=>['doc_'+k,!(files[k]||[]).length?'Загрузите: '+t.toLowerCase():''])),
       income:!noInc&&!(+digits(a.income)>0)?'Укажите доход после вычета налогов — от него зависит, какую сумму одобрит банк':'',
       org:!a.org.trim()?'Укажите работодателя так, как в трудовом договоре — банк проверит его по ИНН':'',
@@ -2372,7 +2385,7 @@ function Income(){
       jobs3:a.jobs3===''||+a.jobs3<1?'Укажите хотя бы одно место работы за последние 3 года':'',exp5:a.exp5===PICK?'Выберите стаж за последние 5 лет':''})){markDone('income');app.flowNext('income')} };
   return html`<${AnketaPage} step="income" onNext=${next} alert=${firstErrAlert(v.errs,who==='main'?'Не хватает данных о семье и доходе':'Не хватает данных о работе')}>
     ${who==='main'&&html`<${FamilySection} v=${v}/>`}
-    ${meSpouse&&app.mainA.kids!=='Нет'&&html`<${SharedKids} v=${v}/>`}
+    ${meSpouse&&kidsGap&&html`<${SharedKids} v=${v}/>`}
     <div class="stack"><h1 class="sec">${noInc?'Занятость':'Доход участника'}</h1><p class="desc">${noInc?'Доход созаёмщика не учитываем — банку нужны только сведения о работе':'Изменения сразу влияют на расчёт платёжеспособности'}</p>
       <div class="grid g2">
         <${SelectField} label="Тип занятости" value=${a.empType} items=${['По найму','ИП','Самозанятый','Собственник бизнеса','Пенсионер']} onPick=${x=>set('empType',x)}/>
@@ -2907,9 +2920,11 @@ function Root(){
   const partOf=id=>{const i=parts.findIndex(p=>p.id===id);const p=parts[i]||{id};const pa=id==='main'?a:ent(id).a;const pd=id==='main'?done:ent(id).done;
     const filled=id==='main'?!!(done.personal&&done.income):!!(pd.personal&&pd.income);
     return {id,i,a:pa,files:id==='main'?files:ent(id).files,done:pd,filled,name:pa.fio||p.name||'',role:id==='main'?'Заёмщик':p.spouse?'Созаёмщик · супруг(а)':'Созаёмщик'}};
+  const doneOf=(pid,k)=>pid==='main'?!!done[k]:!!ent(pid).done[k];
+  const flatSteps=()=>parts.flatMap(p=>['personal','income'].filter(k=>STEPS.some(s=>s[0]===k)).map(k=>({pid:p.id,k})));
   const toTop=()=>window.scrollTo({top:0,behavior:'smooth'});
   Object.assign(value,{
-    mainA:a,setMainA:setA,mainFiles:files,who:isMain?'main':who,parts,partOf,coA,setCoA,
+    doneOf,flatSteps,mainA:a,setMainA:setA,mainFiles:files,who:isMain?'main':who,parts,partOf,coA,setCoA,
     a:isMain?a:ent(who).a, setA:isMain?setA:fn=>updP(who,'a',fn),
     files:isMain?files:ent(who).files, setFiles:isMain?setFiles:fn=>updP(who,'files',fn),
     markDone:isMain?value.markDone:k=>updP(who,'done',o=>({...o,[k]:true})),
@@ -2922,14 +2937,14 @@ function Root(){
       const id='n'+Date.now(), name=(q||'').trim();setCo(o=>[...o,{id,name}]);setCoA(m=>({...m,[id]:{a:{...DEFAULT_ANKETA,fio:name},files:{passport:[],snils:[]},done:{}}}));
       setToast('Новый созаёмщик добавлен — его анкету можно заполнить после остальных');return id},
     removePart:id=>{if(id==='spouse')setA(o=>({...o,spouseCo:false}));setCo(o=>o.filter(c=>c.id!==id));setCoA(m=>{const n={...m};delete n[id];return n});if(who===id)setWho('main')},
-    flowNext:step=>{const cur=isMain?'main':who, i=parts.findIndex(p=>p.id===cur);
-      if(step==='personal'){if(isMain)return go(nextOf('personal'));return go('income')}
-      if(step==='income'){const n=parts[i+1];
-        if(n){setWho(n.id);const pd=ent(n.id).done.personal;setToast((isMain?'Анкета заёмщика заполнена — теперь анкета созаёмщика':'Анкета созаёмщика заполнена — следующий участник')+(pd?'. Персональные данные — из карточки сделки':''));go(pd?'income':'personal');return toTop()}
-        if(!isMain){setWho('main');const k=STEPS.map(x=>x[0]).find(x=>['personal','family','income'].includes(x)&&!done[x]);
-          if(k){setToast('Анкета созаёмщика заполнена — продолжим анкету заёмщика');go(k);return toTop()}}
-        setToast(parts.length>1?'Анкеты всех участников заполнены':'');return go('signing')}
-      go(nextOf(step))},
+    /* порядок анкет: заёмщик (персональные → семья и доход), затем каждый созаёмщик. После шага — следующий незаполненный
+       ДАЛЬШЕ по списку; к более ранним возвращаемся, только если впереди всё заполнено */
+    flowNext:step=>{const cur=isMain?'main':who; const list=flatSteps(); const at=list.findIndex(x=>x.pid===cur&&x.k===step);
+      const open=x=>!(x.pid===cur&&x.k===step)&&!doneOf(x.pid,x.k);
+      const nx=list.slice(at+1).find(open)||list.find(open);
+      if(!nx){setWho('main');setToast(parts.length>1?'Анкеты всех участников заполнены':'');return go(STEPS.some(s=>s[0]==='signing')?'signing':nextOf(step))}
+      if(nx.pid!==cur){setWho(nx.pid);const q=partOf(nx.pid);setToast('Дальше — '+(nx.pid==='main'?'анкета заёмщика':'анкета созаёмщика')+(q.name?': '+q.name:''))}
+      go(nx.k);toTop()},
     flowBack:step=>{const cur=isMain?'main':who, i=parts.findIndex(p=>p.id===cur);
       if(isMain){const k=STEPS.findIndex(s=>s[0]===step);return go(k<=1?'podbor':STEPS[k-1][0])}
       if(step==='income')return go('personal');
