@@ -535,7 +535,7 @@ function useValidation(){
   return {errs,tried,run,setErrs,clear:k=>setErrs(o=>{const n={...o};delete n[k];return n})};
 }
 /* Названия полей для плашки ошибок — чтобы было понятно, что именно не заполнено */
-const FIELD_NAMES={kids:'Несовершеннолетние дети',cbd:'Дата рождения ребёнка',cdoc:'Свидетельство о рождении',kidsRule:'Условия семейной ипотеки',passport:'Паспорт',fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',passNum:'Серия и номер',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',
+const FIELD_NAMES={doc_ndfl:'Справка о доходах',doc_work:'Трудовая книжка или договор',doc_second:'Второй документ',sdoc:'Свидетельство о рождении',kids:'Несовершеннолетние дети',cbd:'Дата рождения ребёнка',cdoc:'Свидетельство о рождении',kidsRule:'Условия семейной ипотеки',passport:'Паспорт',fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',passNum:'Серия и номер',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',
   phone:'Номер телефона',snils:'СНИЛС',email:'Электронная почта',inn:'ИНН физлица',factAddr:'Фактический адрес',
   income:'Основной доход',org:'Организация',orgInn:'ИНН организации',position:'Должность',workPhone:'Рабочий телефон',startDate:'Дата начала работы',
   eduLevel:'Образование',expYears:'Общий трудовой стаж',jobs3:'Мест работы за 3 года',exp5:'Стаж за последние 5 лет',prevSer:'Серия предыдущего паспорта',prevNo:'Номер предыдущего паспорта',prevDate:'Когда выдан предыдущий паспорт',monthsHere:'Месяцев на текущем месте',level:'Уровень образования',year:'Год окончания',place:'Учебное заведение'};
@@ -1165,18 +1165,18 @@ const KID_N=['Нет','1','2','3','4','5','6'];
 const parseD=s=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s||'');if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()===+m[1]&&d.getMonth()===+m[2]-1?d:null};
 const ageOf=d=>{const n=new Date();let y=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))y--;return y};
 /* правила семейного блока — проверяются вместе с доходом на шаге «Семья и доход» */
-const famRules=(a,f)=>{const r={};const fam=/Семейная/.test(f.program);const n=a.kids==='Нет'?0:+a.kids||0;
+const famRules=(a,f,spouseInApp)=>{const r={};const fam=/Семейная/.test(f.program);const n=a.kids==='Нет'?0:+a.kids||0;
   const kids=Array.from({length:n},(_,i)=>(a.children||[])[i]||{bd:'',docs:[],dis:false});
 
     if(fam&&!n)r.kids='Для семейной ипотеки укажите детей — без них программа недоступна';
     kids.forEach((k,i)=>{const d=parseD(k.bd);
       r['cbd'+i]=!d?'Введите дату рождения в формате дд.мм.гггг':d>new Date()?'Дата рождения не может быть в будущем':ageOf(d)>=18?'Указывайте только несовершеннолетних детей':'';
-      r['cdoc'+i]=fam&&!k.docs.length?'Для семейной ипотеки нужно свидетельство о рождении':''});
+      r['cdoc'+i]=fam&&!spouseInApp&&!k.docs.length?'Для семейной ипотеки нужно свидетельство о рождении':''});
     const allDates=kids.every(k=>parseD(k.bd));
     if(fam&&n&&allDates&&!kids.some(k=>ageOf(parseD(k.bd))<7||k.dis))r.kidsRule='Семейная ипотека доступна, если хотя бы одному ребёнку меньше 7 лет или у ребёнка есть инвалидность';
   return r};
 function FamilySection({v}){
-  const {a,setA,f,co}=useApp();
+  const {a,setA,f,co}=useApp(); const spouseIn=co.some(c=>c.spouse);
   const set=(k,val)=>{setA(o=>({...o,[k]:val}));v.clear(k)};
   const fam=/Семейная/.test(f.program);
   const n=a.kids==='Нет'?0:+a.kids||0;
@@ -1197,7 +1197,7 @@ function FamilySection({v}){
         <div class="kid-h"><h3>Ребёнок ${i+1}</h3>${age!=null&&age<18&&html`<span class="kid-age">${age===0?'до года':age+' '+plural(age,'год','года','лет')}</span>`}</div>
         <${Field} id=${'k-bd'+i} label=${'Дата рождения ребёнка '+(i+1)} value=${k.bd} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" error=${v.errs['cbd'+i]} onChange=${x=>updK(i,'bd',x)}/>
         <${UploadZone} id=${'k-doc'+i} title=${'Свидетельство о рождении ребёнка '+(i+1)} error=${v.errs['cdoc'+i]} onFiles=${fs=>updK(i,'docs',o=>[...o,...fs.map(fileObj)])}/>
-        ${!fam&&!k.docs.length&&html`<p class="helper" style=${{margin:'-4px 0 0'}}>Необязательно для выбранной программы</p>`}
+        ${(!fam||spouseIn)&&!k.docs.length&&html`<p class="helper" style=${{margin:'-4px 0 0'}}>${fam?'Можно приложить в анкете супруги':'Необязательно для выбранной программы'}</p>`}
         ${k.docs.map((x,j)=>html`<${FileItem} f=${x} onRemove=${()=>updK(i,'docs',o=>o.filter((_,q)=>q!==j))}/>`)}
         <${Switch} checked=${k.dis} onChange=${x=>updK(i,'dis',x)} label=${'Ребёнок '+(i+1)+' с инвалидностью'}/></div>`})}</div>`}
       ${v.errs.kidsRule&&html`<${Alert} type="warning" title="Условия семейной ипотеки не выполнены">${v.errs.kidsRule}. Проверьте даты рождения или выберите другую программу на шаге «Подбор условий»<//>`}
@@ -1215,8 +1215,23 @@ function StepperField({id,label,value,onChange,min=0,max=60,error,helper}){
       <button type="button" aria-label="Увеличить" disabled=${n!==null&&n>=max} onClick=${e=>{e.preventDefault();setN(n===null?Math.max(min,1):n+1)}}>${ic.plus(18)}</button></span></label>
     ${error&&typeof error==='string'?html`<${FieldError} text=${error}/>`:helper&&html`<p class="helper">${helper}</p>`}</div>`;
 }
+const PROOF_ITEMS=['Госуслуги / СФР','2-НДФЛ','Справка по форме банка','По 2 документам | Без подтверждения дохода'];
+/* документы о доходе по способу подтверждения: [ключ в files, заголовок, подсказка] */
+const docKinds=(proof,noInc)=>noInc?[]:/2-НДФЛ|форме банка/.test(proof||'')?[['ndfl',proof==='2-НДФЛ'?'Справка 2-НДФЛ':'Справка по форме банка','За последние 6 месяцев · PDF, JPEG, PNG'],['work','Трудовая книжка или договор','Копия, заверенная работодателем']]
+  :/По 2 документам/.test(proof||'')?[['second','Второй документ','СНИЛС, водительское удостоверение или загранпаспорт']]:[];
+/* Дети из анкеты заёмщика в анкете супруги: свидетельства можно приложить здесь */
+function SharedKids({v}){
+  const {mainA,setMainA,f}=useApp(); const n=mainA.kids==='Нет'?0:+mainA.kids||0;
+  const kids=Array.from({length:n},(_,i)=>(mainA.children||[])[i]||{bd:'',docs:[],dis:false});
+  const add=(i,fs)=>{setMainA(o=>{const c=Array.from({length:n},(_,j)=>(o.children||[])[j]||{bd:'',docs:[],dis:false});c[i]={...c[i],docs:[...c[i].docs,...fs.map(fileObj)]};return {...o,children:c}});v.clear('sdoc'+i)};
+  const rm=(i,j)=>setMainA(o=>{const c=[...(o.children||[])];c[i]={...c[i],docs:c[i].docs.filter((_,q)=>q!==j)};return {...o,children:c}});
+  return html`<div class="stack"><h1 class="sec">Дети</h1><p class="desc">Указаны в анкете заёмщика${/Семейная/.test(f.program)?' — приложите свидетельства о рождении, если их нет':''}</p>
+    <div class="kids-grid">${kids.map((k,i)=>html`<div class="kid-card" key=${'sk'+i}><div class="kid-h"><h3>Ребёнок ${i+1}</h3>${k.bd&&html`<span class="kid-age">${k.bd}</span>`}</div>
+      <${UploadZone} id=${'s-doc'+i} title=${'Свидетельство о рождении ребёнка '+(i+1)} error=${v.errs['sdoc'+i]} onFiles=${fs=>add(i,fs)}/>
+      ${k.docs.map((x,j)=>html`<${FileItem} f=${x} onRemove=${()=>rm(i,j)}/>`)}</div>`)}</div></div>`;
+}
 function Income(){
-  const app=useApp(); const {a,setA,markDone,say,who,f}=app; const v=useValidation();
+  const app=useApp(); const {a,setA,markDone,say,who,f,files,setFiles}=app; const v=useValidation();
   const set=(k,val)=>{setA(o=>({...o,[k]:val}));v.clear(k)};
   /* созаёмщик без учёта дохода: только занятость, место работы, образование и стаж */
   const noInc=who!=='main'&&!a.useIncome;
@@ -1230,7 +1245,9 @@ function Income(){
     jobRules['jpos'+i]=!x.pos.trim()?'Укажите должность или вид работ':'';
     jobRules['jstart'+i]=!/^\d{2}\.\d{2}\.\d{4}$/.test(x.start)?'Введите дату начала в формате дд.мм.гггг':'';
     jobRules['jincome'+i]=!(+digits(x.income)>0)?'Укажите доход на этом месте после вычета налогов':''});
-  const next=()=>{ if(v.run({...(who==='main'?famRules(a,f):{}),
+  const dk=docKinds(a.proof,noInc); const spouseIn=app.co.some(c=>c.spouse); const meSpouse=app.co.some(c=>c.id===who&&c.spouse);
+  const kidRules={};if(meSpouse&&/Семейная/.test(f.program))(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids).forEach((k,i)=>{kidRules['sdoc'+i]=!k.docs.length?'Приложите свидетельство о рождении — для семейной ипотеки оно обязательно':''});
+  const next=()=>{ if(v.run({...(who==='main'?famRules(a,f,spouseIn):{}),...kidRules,...Object.fromEntries(dk.map(([k,t])=>['doc_'+k,!(files[k]||[]).length?'Загрузите: '+t.toLowerCase():''])),
       income:!noInc&&!(+digits(a.income)>0)?'Укажите доход после вычета налогов — от него зависит, какую сумму одобрит банк':'',
       org:!a.org.trim()?'Укажите работодателя так, как в трудовом договоре — банк проверит его по ИНН':'',
       orgInn:digits(a.orgInn).length!==10?'У организации ИНН из 10 цифр. Его можно взять из справки или трудового договора':'',
@@ -1240,16 +1257,19 @@ function Income(){
       jobs3:a.jobs3===''||+a.jobs3<1?'Укажите хотя бы одно место работы за последние 3 года':'',exp5:a.exp5===PICK?'Выберите стаж за последние 5 лет':''})){markDone('income');app.flowNext('income')} };
   return html`<${AnketaPage} step="income" onNext=${next} alert=${firstErrAlert(v.errs,who==='main'?'Не хватает данных о семье и доходе':'Не хватает данных о работе')}>
     ${who==='main'&&html`<${FamilySection} v=${v}/>`}
+    ${meSpouse&&app.mainA.kids!=='Нет'&&html`<${SharedKids} v=${v}/>`}
     <div class="stack"><h1 class="sec">${noInc?'Занятость':'Доход участника'}</h1><p class="desc">${noInc?'Доход созаёмщика не учитываем — банку нужны только сведения о работе':'Изменения сразу влияют на расчёт платёжеспособности'}</p>
       <div class="grid g2">
         <${SelectField} label="Тип занятости" value=${a.empType} items=${['По найму','ИП','Самозанятый','Собственник бизнеса','Пенсионер']} onPick=${x=>set('empType',x)}/>
         <${SelectField} label="Вид трудового договора" value=${a.contract} items=${['Бессрочный трудовой договор','Срочный трудовой договор','ГПХ']} onPick=${x=>set('contract',x)}/>
-        ${!noInc&&html`<${SelectField} label="Тип подтверждения дохода" value=${a.proof} items=${['Госуслуги / СФР','2-НДФЛ','Справка по форме банка','Без подтверждения']} onPick=${x=>set('proof',x)}/>
+        ${!noInc&&html`<${SelectField} label="Тип подтверждения дохода" value=${a.proof} items=${PROOF_ITEMS} onPick=${x=>set('proof',x)}/>
         <${Field} id="i-inc" label="Основной доход, ₽ / мес" value=${a.income?(+digits(a.income)).toLocaleString('ru-RU'):''} placeholder="0" suffix="₽" inputMode="numeric" mask="money" helper="Сумма после вычета налогов" error=${v.errs.income} onChange=${x=>set('income',digits(x))}/>
         <${SelectField} label="Зарплатный банк" value=${a.salaryBank} items=${['Не выбран',...BANKS.slice(0,10).map(b=>b[0])]} onPick=${x=>set('salaryBank',x)}/>
         <${SelectField} label="Дополнительный доход" value=${a.extraIncome} items=${['Нет','Аренда','Совместительство','Пенсия']} onPick=${x=>set('extraIncome',x)}/>`}
       </div>
-      ${noInc?null:a.proof==='Госуслуги / СФР'?html`<${Alert} title="Справка о доходах не требуется">Для выбранного способа подтверждения достаточно выписки с Госуслуг<//>`
+      ${dk.length?html`<div class="grid g2">${dk.map(([k,t,lim])=>html`<div class="stack" style=${{gap:'8px'}} key=${k}><${UploadZone} id=${'up-'+k} title=${t} limits=${lim} error=${v.errs['doc_'+k]} onFiles=${fs=>{setFiles(o=>({...o,[k]:[...(o[k]||[]),...fs.map(fileObj)]}));v.clear('doc_'+k)}}/>
+        ${(files[k]||[]).map((x,i)=>html`<${FileItem} f=${x} onRemove=${()=>setFiles(o=>({...o,[k]:o[k].filter((_,j)=>j!==i)}))}/>`)}</div>`)}</div>`:null}
+      ${noInc||dk.length?null:a.proof==='Госуслуги / СФР'?html`<${Alert} title="Справка о доходах не требуется">Для выбранного способа подтверждения достаточно выписки с Госуслуг<//>`
         :html`<${Alert} title="Понадобится справка о доходах">Загрузите её на шаге подписания вместе с остальными документами<//>`}</div>
     <div class="stack"><h1 class="sec">Место работы</h1>
       <div class="inset-white"><h3>Основное место работы</h3>
@@ -1346,19 +1366,52 @@ function SberSend({onSend}){
     ${docs.length>0&&html`<div class="stack"><h1 class="sec">Документы</h1><div class="grid g2">${docs.map(d=>html`<${FileItem} f=${d}/>`)}</div></div>`}
   <//>`;
 }
+/* Подписание одного участника: у каждого свой способ и статус */
+function SignCard({pid}){
+  const app=useApp(); const {f,calc,say}=app; const x=app.partOf(pid); const sign=app.signOf(pid);
+  const v=useValidation(); const [clearKey,setClearKey]=useState(0);
+  const setS=p=>app.setSignOf(pid,o=>({...o,...p}));
+  const phone=x.a.phone||'+7 (900) 123-45-67';
+  const sendSms=()=>{setS({status:'sent'});say('Ссылка отправлена на '+phone);setTimeout(()=>{app.setSignOf(pid,o=>o.status==='sent'?{...o,status:'signed'}:o)},2500)};
+  const confirmPaper=()=>{if(v.run({paper:!sign.paperFiles.length?'Загрузите сканы подписанных анкеты и согласия — без них банк не примет заявку':''})){setS({status:'signed'});say('Комплект подтверждён')}};
+  const signScreen=()=>{if(v.run({agree:!sign.agree?'Отметьте, что участник ознакомился с документами':'',drawn:!sign.drawn?'Нужна подпись участника в поле ниже':''})){setS({status:'signed'});say('Документы подписаны · '+(x.name||x.role))}};
+  const statusBadge=sign.status==='signed'?html`<${Badge} tone="success">Подписано<//>`:sign.status==='sent'?html`<${Badge} tone="accent">Ссылка отправлена<//>`:html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Не подписано</span>`;
+  return html`      <div class="participant">
+        <div class="p-head"><span class="avatar">${x.name?initials(x.name):x.i+1}</span><div class="tx"><h3>${x.name||'Новый участник'}</h3><small>${x.role} · анкета и согласие</small></div>${statusBadge}</div>
+        ${sign.status==='signed'?html`<div class="hero-blue ok"><span class="icon-tile">${ic.badgeCheck(24)}</span><h3>Документы подписаны</h3><p>Анкета и согласие готовы к отправке. Нажмите «Отправить в банки»</p>
+            <button class="link" onClick=${()=>{setS({status:'none',agree:false,drawn:false,paperFiles:[]});setClearKey(k=>k+1)}}>Подписать заново</button></div>`
+        :html`<div class="segtabs" role="tablist">${[['phone','На телефоне'],['paper','Бумажная версия'],['screen','На экране']].map(([k,n])=>html`<button role="tab" aria-selected=${sign.method===k} class=${sign.method===k?'on':''} onClick=${()=>{setS({method:k});v.setErrs({})}}>${n}</button>`)}</div>
+        ${sign.method==='phone'&&html`<div class="row sign-phone"><span class="icon-tile blue" style=${{width:'72px',height:'72px',borderRadius:'16px'}}>${ic.phone(28)}</span>
+          <div class="stack" style=${{gap:'12px'}}><h3>Отправьте ссылку участнику</h3><p class="desc" style=${{fontSize:'13px'}}>${phone} · отдельная ссылка на анкету и согласие</p>
+            <div>${sign.status==='sent'?html`<span class="desc" style=${{fontSize:'13px'}}>${ic.clock(14)} Ждём, пока клиент подпишет по ссылке…</span>`:html`<button class="btn outline" onClick=${sendSms}>${ic.send(16)} Отправить ссылку по СМС</button>`}</div></div></div>`}
+        ${sign.method==='paper'&&html`<div class="stack">
+          <div class="num-step"><span class="n">1</span><div class="tx"><b>Скачайте и распечатайте документы</b><small>Анкета и согласие для этого участника</small></div><button class="btn outline" onClick=${()=>say('Анкета и согласие скачаны')}>${ic.download(16)} Скачать анкету и согласие</button></div>
+          <div class="num-step"><span class="n">2</span><div class="tx"><b>Получите подпись на анкете и согласии</b><small>Проверьте комплект перед загрузкой</small></div></div>
+          <${UploadZone} id=${'up-paper-'+pid} title="Подписанные документы" limits="PDF, JPEG, PNG до 20 МБ · можно один PDF с обоими документами" multiple error=${v.errs.paper} onFiles=${fs=>{setS({paperFiles:[...sign.paperFiles,...fs.map(fileObj)]});v.clear('paper')}}/>
+          ${sign.paperFiles.map((p,i)=>html`<${FileItem} f=${p} onRemove=${()=>setS({paperFiles:sign.paperFiles.filter((_,j)=>j!==i)})}/>`)}
+          <div class="row-btns"><button class="btn outline" onClick=${confirmPaper}>${ic.check(16)} Подтвердить комплект</button></div></div>`}
+        ${sign.method==='screen'&&html`<div class="stack">
+          <div class="doc-box"><div class="row" style=${{justifyContent:'space-between'}}><h3>Анкета и согласие</h3><button class="link" onClick=${()=>say('Полный текст документов — вне прототипа')}>Открыть полностью</button></div>
+            <p>Участник ознакомлен с параметрами ипотечной заявки: ${f.program}, ${rub(calc.loan)} на ${years(f.term)}.</p><p>Подписываемые документы: анкета участника и согласие на обработку персональных данных</p></div>
+          <div><${Checkbox} showLabel checked=${sign.agree} onChange=${x=>{setS({agree:x});v.clear('agree')}} label="Ознакомлен с документами"/><${FieldError} text=${v.errs.agree}/></div>
+          <div><${SignaturePad} clearKey=${clearKey} error=${v.errs.drawn} onDraw=${d=>{app.setSignOf(pid,o=>({...o,drawn:d}));if(d)v.clear('drawn')}}/><${FieldError} text=${v.errs.drawn}/></div>
+          <div class="row-btns"><button class="btn outline" onClick=${()=>setClearKey(k=>k+1)}>Очистить</button><button class="btn outline" onClick=${()=>{setS({drawn:true});v.clear('drawn');say('Подпись из профиля клиента вставлена')}}>Вставить подпись</button><button class="btn outline" onClick=${signScreen}>${ic.check(16)} Подписать документы</button></div></div>`}`}
+      </div>`;
+}
 function Signing(){
   const app=useApp(); const {sign,setSign,files,a,f,calc,selected,say,markDone}=app;
   const [needSign,setNeedSign]=useState(false); const v=useValidation();
   const [clearKey,setClearKey]=useState(0);
   const banks=[...selected].length?[...selected]:['Абсолют Банк','Уралсиб'];
-  useEffect(()=>{if(sign.status==='signed')setNeedSign(false)},[sign.status]);
+  const allSigned=app.parts.every(p=>app.signOf(p.id).status==='signed');
+  useEffect(()=>{if(allSigned)setNeedSign(false)},[allSigned]);
   const setS=p=>setSign(o=>({...o,...p}));
   const sendSms=()=>{setS({status:'sent'});say('Ссылка отправлена на +7 (900) 123-45-67');setTimeout(()=>{setSign(o=>o.status==='sent'?{...o,status:'signed'}:o)},2500)};
   const confirmPaper=()=>{if(v.run({paper:!sign.paperFiles.length?'Загрузите сканы подписанных анкеты и согласия — без них банк не примет заявку':''})){setS({status:'signed'});say('Комплект подтверждён')}};
   const signScreen=()=>{if(v.run({agree:!sign.agree?'Отметьте, что клиент ознакомился с документами — это обязательное условие банка':'',drawn:!sign.drawn?'Нужна подпись клиента в поле ниже':''})){setS({status:'signed'});say('Документы подписаны')}};
   const [mailErr,setMailErr]=useState({});
   const toBanks=()=>{const me={};banks.forEach(n=>{if(!app.recipsOf(n).length)me[n]='Выберите хотя бы одну почту — без неё анкета не уйдёт в банк'});setMailErr(me);if(Object.keys(me).length){toFirstErr();return}
-    if(!app.sber&&sign.status!=='signed'){setNeedSign(true);return}if(app.sent.length&&banks.every(n=>app.sent.some(x=>x.name===n))){say('Во все выбранные банки заявка уже отправлена — отметьте новый банк на шаге подбора');return}markDone('signing');app.sendToBanks(banks);if(app.sber)say('Заявка отправлена в Сбербанк');go('status')};
+    if(!app.sber&&app.parts.some(p=>app.signOf(p.id).status!=='signed')){setNeedSign(true);return}if(app.sent.length&&banks.every(n=>app.sent.some(x=>x.name===n))){say('Во все выбранные банки заявка уже отправлена — отметьте новый банк на шаге подбора');return}markDone('signing');app.sendToBanks(banks);if(app.sber)say('Заявка отправлена в Сбербанк');go('status')};
   if(app.sber)return html`<${SberSend} onSend=${toBanks}/>`;
   const docs=[...files.passport,...files.snils,{name:'Выписка СФР о доходах.pdf',size:'0,9 МБ'},{name:'Трудовая книжка.pdf',size:'1,2 МБ'}];
   const statusBadge=sign.status==='signed'?html`<${Badge} tone="success">Подписано<//>`:sign.status==='sent'?html`<${Badge} tone="accent">Ссылка отправлена<//>`:html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Не подписано</span>`;
@@ -1367,29 +1420,10 @@ function Signing(){
     <div class="row" style=${{flexWrap:'nowrap'}}><span style=${{color:'var(--color-text-secondary)'}}>${ic.file(20)}</span><div style=${{flex:1}}><b style=${{fontSize:'14px'}}>${a.fio||'Заёмщик'}</b><div class="desc" style=${{fontSize:'12px'}}>Анкета и согласие · ${sign.status==='signed'?'подписаны':'ожидают подпись'}</div></div><span style=${{color:sign.status==='signed'?'var(--color-success)':'var(--color-text-secondary)'}}>${sign.status==='signed'?ic.badgeCheck(18):ic.clock(18)}</span></div>
     <b style=${{marginTop:'8px'}}>Банки-получатели</b>${banks.map(b=>html`<div class="row" style=${{justifyContent:'space-between'}}><span>${b}</span><${Badge} tone=${sign.status==='signed'?'success':'neutral'}>${sign.status==='signed'?'Готово':'Ждёт подписи'}<//></div>`)}</section>`;
   return html`<${AnketaPage} step="signing" onNext=${toBanks} primary="Отправить в банки" extraSide=${pkg}
-      alert=${needSign&&html`<${Alert} type="warning" title="Документы ещё не подписаны">Выберите способ подписания для участника и завершите его — после этого пакет уйдёт в ${banks.length} ${plural(banks.length,'банк','банка','банков')}.<//>`}>
+      alert=${needSign&&html`<${Alert} type="warning" title="Документы ещё не подписаны">Выберите способ подписания для каждого участника и завершите его — после этого пакет уйдёт в ${banks.length} ${plural(banks.length,'банк','банка','банков')}.<//>`}>
     <div class="stack"><h1 class="sec">Способ подписания</h1><p class="desc">Каждый участник выбирает удобный способ подписания анкеты и согласия</p>
-      <div class="participant">
-        <div class="p-head"><span class="avatar">ИИ</span><div class="tx"><h3>${a.fio||'Заёмщик'}</h3><small>Заёмщик · анкета и согласие</small></div>${statusBadge}</div>
-        ${sign.status==='signed'?html`<div class="hero-blue ok"><span class="icon-tile">${ic.badgeCheck(24)}</span><h3>Документы подписаны</h3><p>Анкета и согласие готовы к отправке. Нажмите «Отправить в банки»</p>
-            <button class="link" onClick=${()=>{setS({status:'none',agree:false,drawn:false,paperFiles:[]});setClearKey(k=>k+1)}}>Подписать заново</button></div>`
-        :html`<div class="segtabs" role="tablist">${[['phone','На телефоне'],['paper','Бумажная версия'],['screen','На экране']].map(([k,n])=>html`<button role="tab" aria-selected=${sign.method===k} class=${sign.method===k?'on':''} onClick=${()=>{setS({method:k});v.setErrs({})}}>${n}</button>`)}</div>
-        ${sign.method==='phone'&&html`<div class="row sign-phone"><span class="icon-tile blue" style=${{width:'72px',height:'72px',borderRadius:'16px'}}>${ic.phone(28)}</span>
-          <div class="stack" style=${{gap:'12px'}}><h3>Отправьте ссылку участнику</h3><p class="desc" style=${{fontSize:'13px'}}>+7 (900) 123-45-67 · отдельная ссылка на анкету и согласие</p>
-            <div>${sign.status==='sent'?html`<span class="desc" style=${{fontSize:'13px'}}>${ic.clock(14)} Ждём, пока клиент подпишет по ссылке…</span>`:html`<button class="btn outline" onClick=${sendSms}>${ic.send(16)} Отправить ссылку по СМС</button>`}</div></div></div>`}
-        ${sign.method==='paper'&&html`<div class="stack">
-          <div class="num-step"><span class="n">1</span><div class="tx"><b>Скачайте и распечатайте документы</b><small>Анкета и согласие для этого участника</small></div><button class="btn outline" onClick=${()=>say('Анкета и согласие скачаны')}>${ic.download(16)} Скачать анкету и согласие</button></div>
-          <div class="num-step"><span class="n">2</span><div class="tx"><b>Получите подпись на анкете и согласии</b><small>Проверьте комплект перед загрузкой</small></div></div>
-          <${UploadZone} id="up-paper" title="Подписанные документы" limits="PDF, JPEG, PNG до 20 МБ · можно один PDF с обоими документами" multiple error=${v.errs.paper} onFiles=${fs=>{setS({paperFiles:[...sign.paperFiles,...fs.map(fileObj)]});v.clear('paper')}}/>
-          ${sign.paperFiles.map((p,i)=>html`<${FileItem} f=${p} onRemove=${()=>setS({paperFiles:sign.paperFiles.filter((_,j)=>j!==i)})}/>`)}
-          <div class="row-btns"><button class="btn outline" onClick=${confirmPaper}>${ic.check(16)} Подтвердить комплект</button></div></div>`}
-        ${sign.method==='screen'&&html`<div class="stack">
-          <div class="doc-box"><div class="row" style=${{justifyContent:'space-between'}}><h3>Анкета и согласие</h3><button class="link" onClick=${()=>say('Полный текст документов — вне прототипа')}>Открыть полностью</button></div>
-            <p>Участник ознакомлен с параметрами ипотечной заявки: ${f.program}, ${rub(calc.loan)} на ${years(f.term)}.</p><p>Подписываемые документы: анкета участника и согласие на обработку персональных данных</p></div>
-          <div><${Checkbox} showLabel checked=${sign.agree} onChange=${x=>{setS({agree:x});v.clear('agree')}} label="Ознакомлен с документами"/><${FieldError} text=${v.errs.agree}/></div>
-          <div><${SignaturePad} clearKey=${clearKey} error=${v.errs.drawn} onDraw=${d=>{setSign(o=>({...o,drawn:d}));if(d)v.clear('drawn')}}/><${FieldError} text=${v.errs.drawn}/></div>
-          <div class="row-btns"><button class="btn outline" onClick=${()=>setClearKey(k=>k+1)}>Очистить</button><button class="btn outline" onClick=${()=>{setS({drawn:true});v.clear('drawn');say('Подпись из профиля клиента вставлена')}}>Вставить подпись</button><button class="btn outline" onClick=${signScreen}>${ic.check(16)} Подписать документы</button></div></div>`}`}
-      </div></div>
+      ${app.parts.map(p=>html`<${SignCard} key=${p.id} pid=${p.id}/>`)}
+      </div>
     <div class="stack"><h1 class="sec">Получатели в банках</h1><p class="desc">На какие почты банка отправить анкету — можно выбрать несколько</p>
       <div class="grid g2">${banks.map(n=>html`<${MultiSelectField} key=${n} label=${n} options=${mailsOf(n)} value=${app.recipsOf(n)} error=${mailErr[n]}
         onChange=${v=>{app.setRecipsOf(n,v);setMailErr(o=>({...o,[n]:''}))}} note="Доступные адреса получателей определяются настройками пользователя и подразделения банка"/>`)}</div></div>
@@ -1442,7 +1476,7 @@ function Status(){
   return html`<${AppHeader}/><main class="wrap">
     <div class="layout">
       <section class="card pad32 stack-24">
-        <div class="p-head"><span class="avatar">${ini}</span><div class="tx"><h2>${b.name}</h2><small>Заявка № 036968-58791 · отправлена ${fmtAt(b.at)}</small></div>${badge(b.status)}</div>
+        <div class="p-head"><span class="avatar">${ini}</span><div class="tx"><h2>${b.name}</h2><small>Заявка № ${app.dealId} · отправлена ${fmtAt(b.at)}</small></div>${badge(b.status)}</div>
         ${b.status==='approved'
           ?html`<${ApprovedParams} key=${b.name} b=${b} o=${o} onSave=${saveAppr}/>`
           :html`<div class="cond num"><div><span>Ставка</span><b class="acc">${pct(o.rate)}*</b></div><div><span>Платёж в месяц</span><b>${rub(calc.payOf(o))}</b></div><div><span>Сумма кредита</span><b>${rub(calc.loanOf(b.name))}</b></div><div><span>Срок</span><b>${years(calc.termOf(b.name))}</b></div></div>
@@ -1451,16 +1485,16 @@ function Status(){
         <div class="stack"><div class="row" style=${{justifyContent:'space-between'}}><div class="row" style=${{gap:'8px'}}><span style=${{color:'var(--color-action-primary)'}}>${ic.msg(20)}</span><h3>Переписка с банком</h3></div>
             ${!compose&&html`<button class="link" style=${{display:'inline-flex',alignItems:'center',gap:'6px'}} onClick=${()=>setCompose(true)}>${ic.msg(16)} Написать письмо</button>`}</div>
           ${compose&&html`<div class="compose">
-            <p class="desc" style=${{fontSize:'13px',margin:0}}><b style=${{color:'var(--color-text-primary)'}}>Кому:</b> ${b.name} · ${app.recipsOf(b.name).join(', ')}<br/><b style=${{color:'var(--color-text-primary)'}}>Тема:</b> Re: Новая заявка на ипотеку № 036968-58791</p>
+            <p class="desc" style=${{fontSize:'13px',margin:0}}><b style=${{color:'var(--color-text-primary)'}}>Кому:</b> ${b.name} · ${app.recipsOf(b.name).join(', ')}<br/><b style=${{color:'var(--color-text-primary)'}}>Тема:</b> Re: Новая заявка на ипотеку № ${app.dealId}</p>
             <label class="field ta" for="mail-text"><span class="lab">Текст письма</span><textarea id="mail-text" rows="4" placeholder="Например: направляем дополнительные документы по заявке" value=${draft} onInput=${e=>setDraft(e.target.value)}></textarea></label>
             <div class="row-btns"><button class="btn outline s" onClick=${()=>{setCompose(false);setDraft('')}}>Отмена</button><button class="btn primary s" onClick=${sendMail}>${ic.send(16)} Отправить</button></div></div>`}
           ${myMails.slice().reverse().map(m=>html`<div class="mail"><div class="row" style=${{flexWrap:'nowrap'}}><span class="icon-tile">${ic.send(18)}</span><div style=${{flex:1}}><b style=${{fontSize:'14px'}}>Письмо в банк</b><div class="desc" style=${{fontSize:'12px'}}>Дмитрий Сорокин</div></div><span class="desc" style=${{fontSize:'12px'}}>${m.t}</span></div>
             <div class="mail-body"><p style=${{whiteSpace:'pre-wrap'}}>${m.text}</p></div></div>`)}
           <div class="mail"><button class="row" style=${{flexWrap:'nowrap',width:'100%',textAlign:'left'}} onClick=${()=>setOpenMail(!openMail)} aria-expanded=${openMail}>
               <span class="icon-tile">${ic.send(18)}</span><div style=${{flex:1}}><b style=${{fontSize:'14px'}}>Письмо с заявкой</b><div class="desc" style=${{fontSize:'12px'}}>Исходный пакет и направленные условия</div></div><span class="desc" style=${{fontSize:'12px'}}>${fmtAt(b.at).split(', ')[1]}</span><span class=${'cp-chev'+(openMail?' up':'')}>${ic.chev(18)}</span></button>
-            ${openMail&&html`<div class="mail-body"><p><b>Получатели:</b> ${app.recipsOf(b.name).join(', ')}</p><p><b>Тема:</b> Новая заявка на ипотеку № 036968-58791</p>
+            ${openMail&&html`<div class="mail-body"><p><b>Получатели:</b> ${app.recipsOf(b.name).join(', ')}</p><p><b>Тема:</b> Новая заявка на ипотеку № ${app.dealId}</p>
               <${Alert} type="warning" title="Не меняйте тему письма и отвечайте через «Ответить всем»">Так ответ банка не потеряется и мы быстрее его обработаем<//>
-              <p>Добрый день! Просим рассмотреть новую заявку на ипотеку № 036968-58791 и отправить результат рассмотрения ответным письмом. Документы по заявке во вложении</p>
+              <p>Добрый день! Просим рассмотреть новую заявку на ипотеку № ${app.dealId} и отправить результат рассмотрения ответным письмом. Документы по заявке во вложении</p>
               <p class="desc">С уважением, ООО «Сделка.РФ», Дмитрий Сорокин, +7 900 000-00-00</p></div>
               <b style=${{fontSize:'13px'}}>Вложения · ${files.length}</b><div class="grid g2">${files.map(n=>html`<${FileItem} f=${{name:n}} owner="Иванов Иван Иванович"/>`)}</div>`}</div>
           <button class="collapse" onClick=${()=>setAns(!ans)} aria-expanded=${ans}><b>Ответ банка</b>${b.status==='approved'?html`<${Badge} tone="success">Получен<//>`:html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Ожидаем</span>`}</button>
@@ -1477,7 +1511,7 @@ function Status(){
         </div>`})}
         <button class="btn outline full" onClick=${toOther}>${ic.plus(16)} Отправить в другой банк</button>
       </aside></div></main>
-    <${BottomBar} left=${`Заявка № 036968-58791 · отправлена в ${list.length} ${plural(list.length,'банк','банка','банков')}`} primary="Новый подбор" onPrimary=${()=>go('')}/>`;
+    <${BottomBar} left=${`Заявка № ${app.dealId} · отправлена в ${list.length} ${plural(list.length,'банк','банка','банков')}`} primary="Новый подбор" onPrimary=${()=>go('')}/>`;
 }
 /* ---------- client upload ---------- */
 function Client(){
@@ -1696,7 +1730,8 @@ function Root(){
   const [co,setCo]=useState([]);
   /* анкеты созаёмщиков: id → {a, files, done}; who — чья анкета сейчас открыта */
   const [coA,setCoA]=useState({}); const [who,setWho]=useState('main');
-  const [sign,setSign]=useState({method:'phone',status:'none',paperFiles:[],agree:false,drawn:false});
+  const SIGN0={method:'phone',status:'none',paperFiles:[],agree:false,drawn:false};
+  const [sign,setSign]=useState(SIGN0); const [signs,setSigns]=useState({});
   const [done,setDone]=useState({});
   const [sent,setSent]=useState([]);
   const [toast,setToast]=useState('');
@@ -1728,14 +1763,16 @@ function Root(){
     mortgageRoute:flowStep, mortgageStage:()=>sent.length?'отправлена в банки':(STEPS.find(x=>x[0]===flowStep())||[,''])[1],
     /* запуск ипотеки: участники из карточки становятся заёмщиком и созаёмщиками, их данные — в анкеты, подбор и прескоринг */
     startMortgage:ppl=>{const [m,...cs]=ppl;
-      setA(fromCard(m));setFiles({passport:[...m.docs.passport],snils:[...m.docs.snils]});setCo(cs.map(p=>({id:p.id,name:p.fio})));
+      setA(fromCard(m));setFiles({passport:[...m.docs.passport],snils:[...m.docs.snils]});setCo(cs.map((p,i)=>({id:p.id,name:p.fio,spouse:i===0&&m.card.maritalL==='Состоит в браке'})));
       setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[...p.docs.passport],snils:[...p.docs.snils]},done:{personal:cardSteps(p).personal}}])));
       setPrescore(cardPrescore(ppl));
       {const c=cardSteps(m);setDone({personal:c.personal,family:c.family});}setSent([]);setSelected(new Set());setWho('main');
       setClient({name:m.fio,phone:m.card.phone||'',email:m.card.email||''});setF(o=>({...o,birth:m.birthDate,sex:m.card.gender||m.sex}));
       setLdeal(o=>({...o,mortgage:true}));go('podbor');
       setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
-  const value={...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
+  const signOf=id=>id==='main'?sign:(signs[id]||SIGN0);
+  const setSignOf=(id,fn)=>id==='main'?setSign(fn):setSigns(m=>({...m,[id]:typeof fn==='function'?fn(m[id]||SIGN0):fn}));
+  const value={signOf,setSignOf,...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
     say:setToast,markDone:k=>setDone(o=>({...o,[k]:true})),calc:(()=>{const downOf=n=>downBy[n]!=null?downBy[n]:f.down;const loanOf=n=>Math.max(0,f.price-downOf(n)-(f.certOn?f.certAmount:0));const termOf=n=>termBy[n]||f.term;
       return {loan,cut,offers,termOf,downOf,loanOf,payOf:(o,minus=0)=>annuity(loanOf(o.name),o.rate-minus,termOf(o.name)),custom:n=>(termBy[n]!=null&&termBy[n]!==f.term)||(downBy[n]!=null&&downBy[n]!==f.down)}})(),
     sendToBanks:names=>setSent(o=>[...o,...names.filter(n=>!o.some(x=>x.name===n)).map(n=>({name:n,status:'sent',at:nowAt()}))])};
