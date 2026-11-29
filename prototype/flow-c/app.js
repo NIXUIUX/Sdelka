@@ -360,7 +360,7 @@ function AddCoModal({onClose,onPicked}){
       <button class="ps-add-btn" onClick=${()=>onPicked(addPart(null,q))}>${ic.plus(16)}<b>Добавить нового участника</b></button>
     </div><//>`;
 }
-function PartiesCard({step}){
+function PartiesCard({step,readOnly}){
   const {parts,partOf,prescore,setPsOpen,who,switchTo,removePart,say}=useApp(); const [addOpen,setAddOpen]=useState(false);
   const inAnketa=['personal','family','income'].includes(step);
   const [sel0,setSel0]=useState('main'); const sel=inAnketa?who:sel0; const setSel=inAnketa?(x=>x!==who&&switchTo(x,step)):setSel0;
@@ -384,8 +384,8 @@ function PartiesCard({step}){
         :html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><span class="pc-none">нет данных</span></div>`}</div>
     </div>
     ${checked>0&&html`<button class="btn outline s" onClick=${()=>setPsOpen(true)}>${ic.gauge(16)} Отчёт по рейтингу</button>`}
-    ${parts.length<4&&html`<button class="ps-add-btn pc-add" onClick=${()=>setAddOpen(true)}>${ic.plus(16)}<b>Добавить созаёмщика</b><span>можно ещё ${4-parts.length}</span></button>`}
-    ${id!=='main'&&html`<button class="link pc-rm" onClick=${()=>{removePart(id);say((p.name||'Участник')+' убран из заявки')}}>Убрать из заявки</button>`}
+    ${!readOnly&&parts.length<4&&html`<button class="ps-add-btn pc-add" onClick=${()=>setAddOpen(true)}>${ic.plus(16)}<b>Добавить созаёмщика</b><span>можно ещё ${4-parts.length}</span></button>`}
+    ${!readOnly&&id!=='main'&&html`<button class="link pc-rm" onClick=${()=>{removePart(id);say((p.name||'Участник')+' убран из заявки')}}>Убрать из заявки</button>`}
     ${addOpen&&html`<${AddCoModal} onClose=${()=>setAddOpen(false)} onPicked=${nid=>{setAddOpen(false);inAnketa?switchTo(nid,step):setSel0(nid)}}/>`}
   </section>`;
 }
@@ -1516,7 +1516,7 @@ function Status(){
           <button class="collapse" onClick=${()=>setAns(!ans)} aria-expanded=${ans}><b>Ответ банка</b>${b.status==='approved'?html`<${Badge} tone="success">Получен<//>`:html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Ожидаем</span>`}</button>
           ${ans&&html`<div class="mail-body">${b.status==='approved'?html`<p>Заявка одобрена. Ставка ${pct(o.rate-0.4)}, сумма ${rub(bankDecision(b.name,o,calc,f,app.parts).sum)}, срок ${years(calc.termOf(b.name))}. Решение действует 90 дней</p>`:html`<p class="desc">Ответа пока нет. Нажмите «Обновить статусы», чтобы проверить</p>`}</div>`}
         </div></section>
-      <aside class="side">
+      <aside class="side"><${PartiesCard} readOnly/>
         <div class="row" style=${{justifyContent:'space-between',flexWrap:'nowrap'}}><span class="desc" style=${{fontSize:'12px'}}>Статусы обновлены<br/>${updated}</span><button class="btn outline s" onClick=${refresh}>${ic.refresh(16)} Обновить статусы</button></div>
         ${list.map(x=>{const ox=offer(x.name),open=exp===x.name;return html`<div class=${'bank-pick'+(x.name===cur?' on':'')} key=${x.name}>
           <button class="bp-main" onClick=${()=>setCur(x.name)} aria-pressed=${x.name===cur}>
