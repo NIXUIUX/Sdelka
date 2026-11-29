@@ -2634,8 +2634,9 @@ function Status(){
           <button class="collapse" onClick=${()=>setAns(!ans)} aria-expanded=${ans}><b>Ответ банка</b>${b.status==='approved'?html`<${Badge} tone="success">Получен<//>`:html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Ожидаем</span>`}</button>
           ${ans&&html`<div class="mail-body">${b.status==='approved'?html`<p>Заявка одобрена. Ставка ${pct(o.rate-0.4)}, сумма ${rub(bankDecision(b.name,o,calc,f,app.parts).sum)}, срок ${years(calc.termOf(b.name))}. Решение действует 90 дней</p>`:html`<p class="desc">Ответа пока нет. Нажмите «Обновить статусы», чтобы проверить</p>`}</div>`}
         </div></section>
-      <aside class="side"><${PartiesCard} readOnly/>
+      <aside class="side">
         <div class="row" style=${{justifyContent:'space-between',flexWrap:'nowrap'}}><span class="desc" style=${{fontSize:'12px'}}>Статусы обновлены<br/>${updated}</span><button class="btn outline s" onClick=${refresh}>${ic.refresh(16)} Обновить статусы</button></div>
+        <${PartiesCard} readOnly/>
         ${list.map(x=>{const ox=offer(x.name),open=exp===x.name;return html`<div class=${'bank-pick'+(x.name===cur?' on':'')} key=${x.name}>
           <button class="bp-main" onClick=${()=>setCur(x.name)} aria-pressed=${x.name===cur}>
             <div class="hd"><span class="avatar">${(BANKS.find(q=>q[0]===x.name)||['','??'])[1]}</span><b>${x.name}</b>${badge(x.status,x.name)}</div>
