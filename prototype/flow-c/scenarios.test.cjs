@@ -69,6 +69,11 @@ const SC=[
    await p.waitForTimeout(300); for(let i=0;i<3;i++){const r=p.locator('.side button,.side-card button',{hasText:/Обновить/}).first();if(await r.count()){await r.click();await p.waitForTimeout(300)}}
    log.push('статус Альфа: '+(await p.locator('.p-head .badge').first().textContent())+' | плашка: '+(await p.locator('.appr-note b').textContent().catch(()=>'нет'))+' | выделено: '+(await p.locator('.appr-grid .diff span').allTextContents()).join(', '));
    if(s.n.startsWith('01')) await p.locator('.appr').screenshot({path:'appr-less.png'});
+   await p.getByRole('button',{name:/Отправить в другой банк/}).click(); await p.waitForTimeout(400);
+   const other=p.locator('article.bank:not(.sent)').filter({hasNot:p.locator('.cb.on')}).first(); await other.locator('.cb').click().catch(()=>{});
+   await p.locator('button',{hasText:/^Продолжить/}).last().click(); await p.waitForTimeout(500);
+   log.push('другой банк → '+await p.evaluate(()=>location.hash)+' | получатели: '+(await p.locator('.anketa').innerText()).match(/Получатели в банках[\s\S]{0,160}/)?.[0].replace(/\n/g,' '));
+   await p.locator('.bottom button',{hasText:/Отправить/}).last().click(); await p.waitForTimeout(500); log.push('после повторной отправки → '+await p.evaluate(()=>location.hash)+' банков в списке: '+await p.locator('.bank-pick').count());
    log.push('после отправки → '+await p.evaluate(()=>location.hash)+' | '+(await p.locator('main').innerText()).match(/Альфа-Банк[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g,' ')||'');
   }
   }catch(e){log.push('💥 '+e.message.split('\n')[0])}

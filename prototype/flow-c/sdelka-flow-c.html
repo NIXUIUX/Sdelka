@@ -1812,7 +1812,10 @@ function Podbor(){
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}
     secondary="Отправить предложение на почту" onSecondary=${()=>goNext(()=>setModal('offer'))}
-    primary="Продолжить" onPrimary=${()=>goNext(()=>{app.markDone('podbor');app.setMainA(o=>clientToAnketa(s,o));go(['personal','family','income'].filter(k=>STEPS.some(x=>x[0]===k)).find(k=>!app.done[k])||'personal')})}/>
+    primary="Продолжить" onPrimary=${()=>goNext(()=>{app.markDone('podbor');app.setMainA(o=>clientToAnketa(s,o));const nx=app.flatSteps().find(x=>!app.doneOf(x.pid,x.k));
+      /* все анкеты заполнены (например, добавляем банк к уже отправленной заявке) — сразу на подписание и отправку */
+      if(!nx){if(sent.length)say('Анкеты уже заполнены — выберите получателей в новом банке и отправьте');return go('signing')}
+      if(nx.pid!==app.who)app.switchTo(nx.pid,nx.k);go(nx.k)})}/>
   ${modal==='domrf'&&html`<${DomrfModal} initial=${s.domrf} onClose=${()=>setModal(null)} onApply=${d=>{set({domrf:d,subsidyOn:true});setModal(null);say('Условия ДОМ.РФ применены')}}/>`}
   ${modal==='offer'&&html`<${OfferModal} onClose=${()=>setModal(null)}/>`}
   ${bankInfo&&html`<${BankModal} name=${bankInfo} onClose=${()=>setBankInfo(null)} onToggle=${toggleSel}/>`}`;
