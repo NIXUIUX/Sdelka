@@ -384,12 +384,12 @@ function PrescoreCard(){
 }
 function StepsNav({current}){
   /* в анкете созаёмщика — его прогресс по персональным данным и доходу; семейное положение берётся у заёмщика */
-  const {done:md,who,partOf}=useApp(); const pd=who==='main'?null:partOf(who).done;
+  const {done:md,who,partOf}=useApp(); const cd=partOf(who).a.cardDone||{}; const pd=who==='main'?null:partOf(who).done;
   const done=pd?{...md,personal:!!pd.personal,income:!!pd.income}:md;
   return html`<section class="side-card"><h4>Шаги анкеты</h4><div class="steps">${STEPS.map(([k,n],i)=>{const cur=k===current, d=done[k]&&!cur;
     /* у созаёмщика этого шага нет — данные о семье берём у заёмщика */
     if(pd&&k==='family')return html`<div class="step skip" aria-disabled="true"><span class="n">${ic.minus(14)}</span><span class="t">${n}<small>Берём из анкеты заёмщика</small></span></div>`;
-    return d?html`<button class="step done" onClick=${()=>go(k)}><span class="n">${ic.check(14)}</span><span class="t">${n}</span>${ic.chevR(18)}</button>`
+    return d?html`<button class="step done" onClick=${()=>go(k)}><span class="n">${ic.check(14)}</span><span class="t">${n}${cd[k]&&html`<small>Из карточки сделки</small>`}</span>${ic.chevR(18)}</button>`
       :html`<div class=${'step'+(cur?' cur':' locked')} aria-current=${cur?'step':null} aria-disabled=${!cur}><span class="n">${i+1}</span><span class="t">${n}</span></div>`})}</div></section>`;
 }
 /* Помощь: компактная строка с экспертом; чат открывается в модалке, история и непрочитанные живут в Root */
@@ -659,7 +659,7 @@ function Podbor(){
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}
     secondary="Отправить предложение на почту" onSecondary=${()=>goNext(()=>setModal('offer'))}
-    primary="Продолжить" onPrimary=${()=>goNext(()=>{app.markDone('podbor');go('personal')})}/>
+    primary="Продолжить" onPrimary=${()=>goNext(()=>{app.markDone('podbor');go(['personal','family','income'].filter(k=>STEPS.some(x=>x[0]===k)).find(k=>!app.done[k])||'personal')})}/>
   ${modal==='domrf'&&html`<${DomrfModal} initial=${s.domrf} onClose=${()=>setModal(null)} onApply=${d=>{set({domrf:d,subsidyOn:true});setModal(null);say('Условия ДОМ.РФ применены')}}/>`}
   ${modal==='offer'&&html`<${OfferModal} onClose=${()=>setModal(null)}/>`}
   ${bankInfo&&html`<${BankModal} name=${bankInfo} onClose=${()=>setBankInfo(null)} onToggle=${toggleSel}/>`}`;
@@ -1049,10 +1049,21 @@ function Deals(){
 }
 
 /* ---------- 1.1 Персональные данные ---------- */
+const CARD_LABELS={fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',gender:'Пол',citizenship:'Гражданство',passNum:'Паспорт',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',phone:'Телефон',email:'Почта',snils:'СНИЛС',inn:'ИНН'};
+/* Сводка данных из карточки сделки: что уже есть, без полей ввода */
+function CardSummary({a,keys,onEdit}){
+  const list=Object.keys(CARD_LABELS).filter(k=>keys.includes(k)&&has(a,k));
+  const miss=PERSONAL_REQ.filter(k=>!has(a,k)).map(k=>CARD_LABELS[k]);
+  return html`<div class="cs-card"><div class="cs-card-h"><span class="cs-ic">${ic.file(16)}</span><div><b>Из карточки сделки</b><small>${list.length} ${plural(list.length,'поле','поля','полей')}${miss.length?' · не хватает: '+miss.join(', ').toLowerCase():' · всё на месте'}</small></div>
+      <button class="link" onClick=${onEdit}>${ic.pen(14)} Изменить</button></div>
+    <dl class="cs-dl">${list.map(k=>html`<div key=${k}><dt>${CARD_LABELS[k]}</dt><dd>${a[k]}</dd></div>`)}</dl></div>`;
+}
 function Personal(){
   const app=useApp(); const {a,setA,files,setFiles,markDone,sber,say,who}=app; const v=useValidation();
   const set=(k,val)=>{setA(o=>({...o,[k]:val}));v.clear(k)};
   const [recog,setRecog]=useState(false);
+  /* поля из карточки сделки показываем сводкой; в форме — только недостающие. «Изменить» раскрывает всю форму */
+  const [edit,setEdit]=useState(false); const ck=a.cardKeys||[]; const need=k=>edit||!a.fromCard||!ck.includes(k)||!has(a,k);
   const uploadPassport=fs=>{if(!fs.length)return;setFiles(o=>({...o,passport:[...o.passport,...fs.map(fileObj)]}));v.setErrs({});
     setRecog(true);setTimeout(()=>{setA(o=>{const card=o.cardId&&personOf(o.cardId);const src=card?(card.full||{...PASSPORT_DATA,fio:card.fio,birthDate:card.birthDate,passNum:card.passNum}):(who==='main'?PASSPORT_DATA:CO_PASSPORT);return {...o,...src,recognized:true,fromPrescore:false}});setRecog(false);say('Паспорт распознан — данные подставлены в поля')},1500)};
   const R=a.recognized;
@@ -1072,7 +1083,7 @@ function Personal(){
       ...(a.prevPassport&&!a.firstPassport?{prevSer:digits(a.prevSer||'').length!==4?'Серия — 4 цифры':'',prevNo:digits(a.prevNo||'').length!==6?'Номер — 6 цифр':'',prevDate:!/^\d{2}\.\d{2}\.\d{4}$/.test(a.prevDate||'')?'Введите дату в формате дд.мм.гггг':''}:{}),
       ...(sber?{income:!+digits(a.income||'')?'Укажите ежемесячный доход после вычета налогов':'',monthsHere:a.monthsHere===''||a.monthsHere==null?'Укажите, сколько месяцев клиент работает на текущем месте':''}:{})})){markDone('personal');app.flowNext('personal')} };
   return html`<${AnketaPage} step="personal" onNext=${next} alert=${firstErrAlert(v.errs,'Чтобы перейти дальше, заполните недостающие данные')}>
-    <div class="stack"><h1 class="sec">Персональные данные</h1><p class="desc">Загрузите паспорт и СНИЛС для заполнения данных или введите реквизиты вручную</p>
+    <div class="stack"><h1 class="sec">Персональные данные</h1><p class="desc">${a.fromCard&&!edit?(PERSONAL_REQ.some(need)?'Часть данных уже есть в карточке сделки — заполните недостающее':'Все персональные данные есть в карточке сделки — проверьте и продолжайте'):'Загрузите паспорт и СНИЛС для заполнения данных или введите реквизиты вручную'}</p>
       <div class="grid g2">
         <div class="stack" style=${{gap:'12px'}}><${UploadZone} id="up-pass" title="Паспорт РФ" error=${v.errs.passport} onFiles=${uploadPassport}/>
           ${recog&&html`<p class="helper" role="status">${ic.clock(14)} Распознаём паспорт — заполним поля автоматически…</p>`}
@@ -1080,25 +1091,25 @@ function Personal(){
         <div class="stack" style=${{gap:'12px'}}><${UploadZone} id="up-snils" title="СНИЛС" onFiles=${fs=>{setFiles(o=>({...o,snils:[...o.snils,...fs.map(fileObj)]}));set('snils',who==='main'?'123-456-789 01':'234-567-890 12');say('Номер СНИЛС распознан и подставлен в поле')}}/>
           ${files.snils.map((f,i)=>html`<${FileItem} f=${f} onRemove=${()=>setFiles(o=>({...o,snils:o.snils.filter((_,j)=>j!==i)}))}/>`)}</div>
       </div>
-      ${a.fromCard&&!R&&html`<${Alert} title="Данные из карточки физлица">ФИО, дата рождения, серия и номер паспорта, телефон и почта — из карточки сделки. Загрузите скан паспорта и СНИЛС, остальное заполним по ним<//>`}
+      ${a.fromCard&&!edit&&html`<${CardSummary} a=${a} keys=${ck} onEdit=${()=>setEdit(true)}/>`}
       ${R&&html`<${Alert} title=${a.fromPrescore&&files.passport.some(f=>f.from)?'Данные паспорта подтянуты из прескоринга':'Данные распознаны из паспорта'}>Проверьте их — если что-то не так, загрузите более чёткий скан<//>`}
       <div class="grid g2" style=${{marginTop:'8px'}}>
-        ${man('fio','p-fio','ФИО','Фамилия, имя, отчество','Как в паспорте','name')}
-        <${Field} id="p-phone" label="Номер телефона" value=${a.phone} placeholder="+7 (000) 000-00-00" inputMode="tel" mask="phone" error=${v.errs.phone} onChange=${x=>set('phone',x)}/>
+        ${need('fio')&&man('fio','p-fio','ФИО','Фамилия, имя, отчество','Как в паспорте','name')}
+        ${need('phone')&&html`<${Field} id="p-phone" label="Номер телефона" value=${a.phone} placeholder="+7 (000) 000-00-00" inputMode="tel" mask="phone" error=${v.errs.phone} onChange=${x=>set('phone',x)}/>`}
       </div>
-      <${SelectField} label="Менялась фамилия, имя, отчество" value=${a.changedName} items=${['Не менялось','Менялась фамилия','Менялось имя','Менялось отчество']} onPick=${x=>set('changedName',x)}/>
-      <div class="grid g2">${man('birthPlace','p-place','Место рождения','Город или населённый пункт')}${man('birthDate','p-bd','Дата рождения','дд.мм.гггг',null,'date','numeric')}</div>
-      <div class="grid g2"><${SelectField} label="Пол" value=${a.gender} items=${['Мужской','Женский']} onPick=${x=>set('gender',x)}/>${R?html`<${Field} id="p-cit" label="Гражданство" value=${a.citizenship} disabled helper="Распознано из паспорта"/>`:html`<${SelectField} label="Гражданство" value=${a.citizenship} items=${['Российская Федерация','Другое']} onPick=${x=>set('citizenship',x)}/>`}</div>
-      <div class="grid g2"><${Field} id="p-inn" label="ИНН физлица" value=${a.inn} placeholder="000000000000" inputMode="numeric" mask="inn12" helper="12 цифр, необязательно" error=${v.errs.inn} onChange=${x=>set('inn',x)}/></div>
+      ${need('changedName')&&html`<${SelectField} label="Менялась фамилия, имя, отчество" value=${a.changedName} items=${['Не менялось','Менялась фамилия','Менялось имя','Менялось отчество']} onPick=${x=>set('changedName',x)}/>`}
+      <div class="grid g2">${need('birthPlace')&&man('birthPlace','p-place','Место рождения','Город или населённый пункт')}${need('birthDate')&&man('birthDate','p-bd','Дата рождения','дд.мм.гггг',null,'date','numeric')}</div>
+      ${(need('birthPlace')||need('gender'))&&html`<div class="grid g2"><${SelectField} label="Пол" value=${a.gender} items=${['Мужской','Женский']} onPick=${x=>set('gender',x)}/>${R?html`<${Field} id="p-cit" label="Гражданство" value=${a.citizenship} disabled helper="Распознано из паспорта"/>`:html`<${SelectField} label="Гражданство" value=${a.citizenship} items=${['Российская Федерация','Другое']} onPick=${x=>set('citizenship',x)}/>`}</div>`}
+      ${need('inn')&&html`<div class="grid g2"><${Field} id="p-inn" label="ИНН физлица" value=${a.inn} placeholder="000000000000" inputMode="numeric" mask="inn12" helper="12 цифр, необязательно" error=${v.errs.inn} onChange=${x=>set('inn',x)}/></div>`}
     </div>
     <div class="stack"><h1 class="sec">Паспорт и СНИЛС</h1>
-      <div class="grid g3">${man('passNum','p-ser','Серия и номер','0000 000000','10 цифр','pass','numeric')}${man('passDate','p-iss','Когда выдан','дд.мм.гггг',null,'date','numeric')}${man('passCode','p-code','Код подразделения','000-000','6 цифр','code','numeric')}</div>
-      ${man('passWho','p-who','Кем выдан','Как указано в паспорте')}
-      <div class="grid g2">${man('regAddr','p-addr','Адрес регистрации','Город, улица, дом, квартира')}
-        <${Field} id="p-snils" label="СНИЛС" value=${a.snils} placeholder="000-000-000 00" inputMode="numeric" mask="snils" helper="11 цифр" error=${v.errs.snils} onChange=${x=>set('snils',x)}/></div>
+      <div class="grid g3">${need('passNum')&&man('passNum','p-ser','Серия и номер','0000 000000','10 цифр','pass','numeric')}${need('passDate')&&man('passDate','p-iss','Когда выдан','дд.мм.гггг',null,'date','numeric')}${need('passCode')&&man('passCode','p-code','Код подразделения','000-000','6 цифр','code','numeric')}</div>
+      ${need('passWho')&&man('passWho','p-who','Кем выдан','Как указано в паспорте')}
+      <div class="grid g2">${need('regAddr')&&man('regAddr','p-addr','Адрес регистрации','Город, улица, дом, квартира')}
+        ${need('snils')&&html`<${Field} id="p-snils" label="СНИЛС" value=${a.snils} placeholder="000-000-000 00" inputMode="numeric" mask="snils" helper="11 цифр" error=${v.errs.snils} onChange=${x=>set('snils',x)}/>`}</div>
       <${Switch} checked=${a.factDiff} onChange=${x=>set('factDiff',x)} label="Фактический адрес отличается от регистрации"/>
       ${a.factDiff&&html`<${Field} id="p-fact" label="Фактический адрес" value=${a.factAddr} placeholder="Город, улица, дом, квартира" mask="text" error=${v.errs.factAddr} onChange=${x=>set('factAddr',x)}/>`}
-      <${Field} id="p-mail" label="Электронная почта контактного лица" value=${a.email} placeholder="name@example.com" inputMode="email" mask="email" helper="Сюда придут уведомления по заявке" error=${v.errs.email} onChange=${x=>set('email',x)}/>
+      ${need('email')&&html`<${Field} id="p-mail" label="Электронная почта контактного лица" value=${a.email} placeholder="name@example.com" inputMode="email" mask="email" helper="Сюда придут уведомления по заявке" error=${v.errs.email} onChange=${x=>set('email',x)}/>`}
       <div class="stack" style=${{gap:'12px'}}>
         <${Switch} checked=${!!a.firstPassport} onChange=${x=>{set('firstPassport',x);if(x)set('prevPassport',false)}} label="Паспорт РФ получен впервые" helper="Ранее паспорт РФ не выдавался, например при получении гражданства РФ"/>
         <${Switch} checked=${a.prevPassport} disabled=${!!a.firstPassport} onChange=${x=>set('prevPassport',x)} label="Есть предыдущий паспорт"/>
@@ -1142,6 +1153,7 @@ function Family(){
     if(v.run(r)){markDone('family');go('income')}};
   return html`<${AnketaPage} step="family" onNext=${next} alert=${firstErrAlert(v.errs,'Не хватает данных о семье')}>
     <div class="stack"><h1 class="sec">Семейное положение</h1><p class="desc">Укажите семейное положение и количество несовершеннолетних детей</p>
+      ${(a.cardKeys||[]).includes('marital')&&html`<${Alert} title="Из карточки сделки">Семейное положение и дети уже есть в карточке — проверьте, не изменилось ли что-то<//>`}
       ${fam&&html`<${Alert} title="Выбрана семейная ипотека">Нужен хотя бы один ребёнок младше 7 лет на дату кредитного договора или ребёнок с инвалидностью до 18 лет. Свидетельства о рождении обязательны<//>`}
       <div class="grid g3">
         <${SelectField} label="Семейное положение" value=${a.marital} items=${['Холост / не замужем','Женат / замужем','В разводе','Вдовец / вдова','Гражданский брак']} onPick=${x=>set('marital',x)}/>
@@ -1478,12 +1490,25 @@ function Client(){
 /* ================= Легаси: обзор.сделка.рф =================
    Листинг и карточка сделки живут на существующей платформе. Наш процесс стартует из карточки сделки
    по сервису «Ипотека»: физлица уже заведены в карточке, их данные приходят в подбор, прескоринг и анкету */
+/* Карточки физлиц на платформе заполнены по-разному: от «ФИО и паспорт для прескоринга» до почти полной анкеты.
+   card — поля, которые уже есть в карточке; docs — сканы в карточке. По ним решаем, какие шаги анкеты брокеру заполнять */
+const CARD_P1={...PASSPORT_DATA,phone:'+7 (900) 123-45-67',email:'ivanov@example.com',gender:'Мужской',snils:'123-456-789 01',inn:'771234567890',changedName:'Не менялось',
+  marital:'Женат / замужем',spouseExcluded:'Нет',kids:'2',children:[{bd:'12.03.2017',docs:[{name:'Свидетельство о рождении 1.pdf',size:'0,9 МБ'}],dis:false},{bd:'01.06.2021',docs:[{name:'Свидетельство о рождении 2.pdf',size:'1,1 МБ'}],dis:false}]};
+const CARD_P2={...CO_PASSPORT,phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',gender:'Женский'};
 const LEGACY_PEOPLE=[
-  {id:'p1',score:902,kind:'ok',fio:'Иванов Иван Иванович',birthDate:'17.04.1986',passNum:'6915 482731',phone:'+7 (900) 123-45-67',email:'ivanov@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',full:PASSPORT_DATA},
-  {id:'p2',score:744,kind:'fine',fio:'Иванова Мария Петровна',birthDate:'02.09.1988',passNum:'6917 305114',phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',sex:'Женский',ep:null,full:CO_PASSPORT},
-  {id:'p3',score:815,kind:'ok',fio:'Тестовый Покупатель Покупатьевич',birthDate:'01.01.1980',passNum:'0001 010101',phone:'+7 (900) 000-00-01',email:'buyer@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)'},
-  {id:'p4',score:968,kind:'ok',fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',passNum:'4511 654321',phone:'+7 (912) 555-12-34',email:'a.smirnova@example.com',sex:'Женский',ep:null},
-  {id:'p5',score:655,kind:'fine',fio:'Горская Елена Сергеевна',birthDate:'30.11.1990',passNum:'6510 778899',phone:'+7 (922) 101-20-30',email:'gorskaya@example.com',sex:'Женский',ep:null}];
+  {id:'p1',score:902,kind:'ok',level:'full',fio:'Иванов Иван Иванович',birthDate:'17.04.1986',passNum:'6915 482731',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',card:CARD_P1,
+    docs:{passport:[{name:'Паспорт.pdf',size:'1,8 МБ'}],snils:[{name:'СНИЛС.pdf',size:'0,4 МБ'}]}},
+  {id:'p2',score:744,kind:'fine',level:'half',fio:'Иванова Мария Петровна',birthDate:'02.09.1988',passNum:'6917 305114',sex:'Женский',ep:null,card:CARD_P2,docs:{passport:[{name:'Паспорт.pdf',size:'2,1 МБ'}],snils:[]}},
+  {id:'p3',score:815,kind:'ok',level:'min',fio:'Тестовый Покупатель Покупатьевич',birthDate:'',passNum:'0001 010101',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',card:{fio:'Тестовый Покупатель Покупатьевич',passNum:'0001 010101'},docs:{passport:[],snils:[]}},
+  {id:'p4',score:968,kind:'ok',level:'half',fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',passNum:'4511 654321',sex:'Женский',ep:null,
+    card:{fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',birthPlace:'г. Екатеринбург',passNum:'4511 654321',passDate:'20.05.2012',passCode:'660-003',passWho:'ГУ МВД России по Свердловской области',regAddr:'г. Екатеринбург, ул. Малышева, д. 5, кв. 12',phone:'+7 (912) 555-12-34',gender:'Женский'},docs:{passport:[],snils:[]}},
+  {id:'p5',score:655,kind:'fine',level:'min',fio:'Горская Елена Сергеевна',birthDate:'',passNum:'6510 778899',sex:'Женский',ep:null,card:{fio:'Горская Елена Сергеевна',passNum:'6510 778899'},docs:{passport:[],snils:[]}}];
+const CARD_LEVEL={min:['Минимальная','ФИО и паспорт — только для прескоринга',1],half:['Частичная','Паспорт и контакты, без СНИЛС и семьи',2],full:['Почти полная','Не хватает дохода и образования',3]};
+const PERSONAL_REQ=['fio','birthDate','birthPlace','passNum','passDate','passCode','passWho','regAddr','phone','snils','email'];
+const has=(o,k)=>o[k]!=null&&String(o[k]).trim()!=='';
+/* какие шаги анкеты закрыты карточкой */
+const cardSteps=p=>({personal:PERSONAL_REQ.every(k=>has(p.card,k))&&p.docs.passport.length>0,family:has(p.card,'marital')&&has(p.card,'kids')});
+const todoOf=(p,isMain)=>{const c=cardSteps(p);return [!c.personal&&'персональные данные',isMain&&!c.family&&'семья','доход и образование'].filter(Boolean)};
 const personOf=id=>LEGACY_PEOPLE.find(p=>p.id===id);
 const shortFio=f=>{const [l,n='',m='']=f.split(' ');return l+' '+(n?n[0]+'. ':'')+(m?m[0]+'.':'')};
 const LEGACY_DEALS=[
@@ -1548,11 +1573,11 @@ function LegacyDeal(){
       <div class="lg-input">${ic.search(22)}<span>Найдите и выберите ЛПР или <a>создайте нового</a></span></div>
       <h2 class="lg-cap">Участники сделки</h2>
       ${ps.map(p=>html`<div class="lg-person" key=${p.id}><span class="lg-ava">${p.fio.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
-        <div class="lg-pt"><b>${p.fio}</b><span>Дата рождения: ${p.birthDate}</span><span>Паспорт: ${p.passNum}</span>${p.ep?html`<span class="lg-ep">${ic.key(12)} Есть ЭП (${p.ep})</span>`:html`<span class="lg-noep">Нет ЭП</span>`}</div>
+        <div class="lg-pt"><b>${p.fio}</b><span>Дата рождения: ${p.birthDate||'не указана'}</span><span>Паспорт: ${p.passNum}</span>${p.ep?html`<span class="lg-ep">${ic.key(12)} Есть ЭП (${p.ep})</span>`:html`<span class="lg-noep">Нет ЭП</span>`}<span class=${'lg-fill l'+CARD_LEVEL[p.level][2]} title=${CARD_LEVEL[p.level][1]}><i></i><i></i><i></i>Карточка: ${CARD_LEVEL[p.level][0].toLowerCase()}</span></div>
         <span class="lg-acts"><button aria-label="Выпуск ЭП" onClick=${()=>say('Выпуск ЭП — функция существующей платформы')}>${ic.key(22)}</button><button aria-label="Редактировать" onClick=${()=>say('Редактирование физлица — функция существующей платформы')}>${ic.edit(22)}</button>
           <button class="del" aria-label="Удалить участника" onClick=${()=>setLdeal(o=>({...o,parts:o.parts.filter(x=>x!==p.id)}))}>${ic.trash(22)}</button></span></div>`)}
       ${adding||!ps.length?html`<div class="lg-pick" ref=${box}><label class=${'lg-input'+(focus?' on':'')}>${ic.search(22)}<input value=${q} onFocus=${()=>setFocus(true)} onInput=${e=>{setQ(e.target.value);setFocus(true)}} placeholder="Найдите и выберите покупателя из базы или создайте нового" aria-label="Поиск участника"/></label>
-          ${focus&&html`<div class="lg-drop" role="listbox">${found.map(p=>html`<button role="option" onClick=${()=>pick(p)}>${p.fio} • ${p.birthDate}</button>`)}${!found.length&&html`<p class="lg-mute">Никого не нашли</p>`}
+          ${focus&&html`<div class="lg-drop" role="listbox">${found.map(p=>html`<button role="option" onClick=${()=>pick(p)}>${p.fio}${p.birthDate?' • '+p.birthDate:''}</button>`)}${!found.length&&html`<p class="lg-mute">Никого не нашли</p>`}
             <div class="lg-drop-f"><button onClick=${()=>say('Создание физлица — функция существующей платформы')}>Создать нового покупателя</button></div></div>`}</div>`
         :html`<button class="lg-add" onClick=${()=>setAdding(true)}><span>${ic.plus(22)}</span>Добавить ещё одного участника сделки</button>`}
       <h2 class="lg-cap">Объект недвижимости</h2>
@@ -1576,7 +1601,7 @@ function MortgageStart({people,onClose}){
   const err=!hasMain?'Выберите заёмщика':cnt>4?'В ипотечной заявке — до 4 участников: заёмщик и до 3 созаёмщиков':'';
   return html`<${ModalShell} title="Ипотека по сделке" sub="Данные участников возьмём из карточки сделки — заново вводить не нужно" onClose=${onClose}>
     <div class="stack">${people.map(p=>html`<div class="ms-row" key=${p.id}><span class="avatar">${p.fio.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
-      <div class="ms-t"><b>${p.fio}</b><small>${p.birthDate} · паспорт ${p.passNum}</small></div>
+      <div class="ms-t"><b>${p.fio}</b><small>Карточка: ${CARD_LEVEL[p.level][0].toLowerCase()} · заполнить ${todoOf(p,roles[p.id]==='main').join(', ')}</small></div>
       <div class="ms-seg" role="radiogroup" aria-label=${'Роль: '+p.fio}>${[['main','Заёмщик'],['co','Созаёмщик'],['none','Не участвует']].map(([k,l])=>html`<button role="radio" aria-checked=${roles[p.id]===k} class=${roles[p.id]===k?'on':''} onClick=${()=>setRole(p.id,k)}>${l}</button>`)}</div></div>`)}
       ${err&&html`<${FieldError} text=${err}/>`}
       <p class="hint" style=${{margin:0}}>Доход созаёмщиков по умолчанию не учитываем — это можно изменить в анкете</p></div>
@@ -1619,7 +1644,7 @@ function Root(){
   const loan=Math.max(0,f.price-f.down-(f.certOn?f.certAmount:0));
   const cut=f.subsidyOn&&f.domrf?f.domrf.cut:0;
   const offers=useMemo(()=>BANKS.map(([name,ini,d],i)=>{const sc=f.salaryBank===name?SALARY_CUT[name]||0:0;const rate=Math.max(0.1,prog.r+d-cut-sc);const pay=annuity(loan,rate,f.term);return {name,ini,delta:d,rate,pay,income:pay/0.6,salaryCut:sc,commission:(i*7)%11}}),[f.program,loan,f.term,cut,f.salaryBank]);
-  const fromCard=p=>({...DEFAULT_ANKETA,fio:p.fio,birthDate:p.birthDate,passNum:p.passNum,phone:p.phone,email:p.email,gender:p.sex,fromCard:true,cardId:p.id});
+  const fromCard=p=>{const keys=Object.keys(p.card).filter(k=>has(p.card,k));return {...DEFAULT_ANKETA,...p.card,gender:p.sex,fromCard:true,cardId:p.id,cardKeys:keys,cardDone:cardSteps(p)}};
   const flowStep=()=>sent.length?'status':(STEPS.map(x=>x[0]).find(k=>!done[k])||'signing');
   const legacy={ldeal,setLdeal,
     newDeal:()=>{setLdeal({id:'new',parts:[],created:today,mortgage:false});go('deal')},
@@ -1627,11 +1652,11 @@ function Root(){
     mortgageRoute:flowStep, mortgageStage:()=>sent.length?'отправлена в банки':(STEPS.find(x=>x[0]===flowStep())||[,''])[1],
     /* запуск ипотеки: участники из карточки становятся заёмщиком и созаёмщиками, их данные — в анкеты, подбор и прескоринг */
     startMortgage:ppl=>{const [m,...cs]=ppl;
-      setA(fromCard(m));setFiles({passport:[],snils:[]});setCo(cs.map(p=>({id:p.id,name:p.fio})));
-      setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[],snils:[]},done:{}}])));
+      setA(fromCard(m));setFiles({passport:[...m.docs.passport],snils:[...m.docs.snils]});setCo(cs.map(p=>({id:p.id,name:p.fio})));
+      setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[...p.docs.passport],snils:[...p.docs.snils]},done:{personal:cardSteps(p).personal}}])));
       setPrescore(cardPrescore(ppl));
-      setDone({});setSent([]);setSelected(new Set());setWho('main');
-      setClient({name:m.fio,phone:m.phone,email:m.email});setF(o=>({...o,birth:m.birthDate,sex:m.sex}));
+      {const c=cardSteps(m);setDone({personal:c.personal,family:c.family});}setSent([]);setSelected(new Set());setWho('main');
+      setClient({name:m.fio,phone:m.card.phone||'',email:m.card.email||''});setF(o=>({...o,birth:m.birthDate,sex:m.sex}));
       setLdeal(o=>({...o,mortgage:true}));go('podbor');
       setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
   const value={...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
@@ -1660,7 +1685,7 @@ function Root(){
     flowNext:step=>{const cur=isMain?'main':who, i=parts.findIndex(p=>p.id===cur);
       if(step==='personal'){if(isMain)return go(nextOf('personal'));return go('income')}
       if(step==='income'){const n=parts[i+1];
-        if(n){setWho(n.id);setToast(isMain?'Анкета заёмщика заполнена — теперь анкета созаёмщика':'Анкета созаёмщика заполнена — следующий участник');go('personal');return toTop()}
+        if(n){setWho(n.id);const pd=ent(n.id).done.personal;setToast((isMain?'Анкета заёмщика заполнена — теперь анкета созаёмщика':'Анкета созаёмщика заполнена — следующий участник')+(pd?'. Персональные данные — из карточки сделки':''));go(pd?'income':'personal');return toTop()}
         if(!isMain){setWho('main');const k=STEPS.map(x=>x[0]).find(x=>['personal','family','income'].includes(x)&&!done[x]);
           if(k){setToast('Анкета созаёмщика заполнена — продолжим анкету заёмщика');go(k);return toTop()}}
         setToast(parts.length>1?'Анкеты всех участников заполнены':'');return go('signing')}
