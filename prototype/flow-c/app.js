@@ -1195,8 +1195,8 @@ function FamilySection({v}){
       ${a.marital==='Женат / замужем'&&!co.length&&html`<${Switch} checked=${a.spouseCo} onChange=${x=>set('spouseCo',x)} label="Супруг(а) участвует как созаёмщик"/>`}
       ${n>0&&html`<div class="kids-grid">${kids.map((k,i)=>{const d=parseD(k.bd),age=d&&d<=new Date()?ageOf(d):null;return html`<div class="kid-card" key=${'kid'+i}>
         <div class="kid-h"><h3>Ребёнок ${i+1}</h3>${age!=null&&age<18&&html`<span class="kid-age">${age===0?'до года':age+' '+plural(age,'год','года','лет')}</span>`}</div>
-        <${Field} id=${'k-bd'+i} label=${'Дата рождения ребёнка '+(i+1)} value=${k.bd} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" error=${v.errs['cbd'+i]} onChange=${x=>updK(i,'bd',x)}/>
-        <${UploadZone} id=${'k-doc'+i} title=${'Свидетельство о рождении ребёнка '+(i+1)} error=${v.errs['cdoc'+i]} onFiles=${fs=>updK(i,'docs',o=>[...o,...fs.map(fileObj)])}/>
+        <${Field} id=${'k-bd'+i} label="Дата рождения" value=${k.bd} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" error=${v.errs['cbd'+i]} onChange=${x=>updK(i,'bd',x)}/>
+        <${UploadZone} id=${'k-doc'+i} title="Свидетельство о рождении" error=${v.errs['cdoc'+i]} onFiles=${fs=>updK(i,'docs',o=>[...o,...fs.map(fileObj)])}/>
         ${(!fam||spouseIn)&&!k.docs.length&&html`<p class="helper" style=${{margin:'-4px 0 0'}}>${fam?'Можно приложить в анкете супруги':'Необязательно для выбранной программы'}</p>`}
         ${k.docs.map((x,j)=>html`<${FileItem} f=${x} onRemove=${()=>updK(i,'docs',o=>o.filter((_,q)=>q!==j))}/>`)}
         <${Switch} checked=${k.dis} onChange=${x=>updK(i,'dis',x)} label=${'Ребёнок '+(i+1)+' с инвалидностью'}/></div>`})}</div>`}
@@ -1227,7 +1227,7 @@ function SharedKids({v}){
   const rm=(i,j)=>setMainA(o=>{const c=[...(o.children||[])];c[i]={...c[i],docs:c[i].docs.filter((_,q)=>q!==j)};return {...o,children:c}});
   return html`<div class="stack"><h1 class="sec">Дети</h1><p class="desc">Указаны в анкете заёмщика${/Семейная/.test(f.program)?' — приложите свидетельства о рождении, если их нет':''}</p>
     <div class="kids-grid">${kids.map((k,i)=>html`<div class="kid-card" key=${'sk'+i}><div class="kid-h"><h3>Ребёнок ${i+1}</h3>${k.bd&&html`<span class="kid-age">${k.bd}</span>`}</div>
-      <${UploadZone} id=${'s-doc'+i} title=${'Свидетельство о рождении ребёнка '+(i+1)} error=${v.errs['sdoc'+i]} onFiles=${fs=>add(i,fs)}/>
+      <${UploadZone} id=${'s-doc'+i} title="Свидетельство о рождении" error=${v.errs['sdoc'+i]} onFiles=${fs=>add(i,fs)}/>
       ${k.docs.map((x,j)=>html`<${FileItem} f=${x} onRemove=${()=>rm(i,j)}/>`)}</div>`)}</div></div>`;
 }
 function Income(){

@@ -914,3 +914,17 @@ body{margin:0}
 .appr-note svg{flex:none;margin-top:1px}.appr-note b{display:block;font-size:14px}.appr-note span{font-size:13px;line-height:18px;color:var(--color-text-secondary)}
 .appr-grid .diff b{color:var(--color-warning-text)}
 .appr-grid .diff small{display:block;font-size:12px;color:var(--color-text-secondary);text-decoration:line-through}
+/* дети: карточки одна под другой, внутри — дата и свидетельство в ряд */
+.kids-grid{grid-template-columns:1fr}
+.kid-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
+.kid-card>*{grid-column:1/-1}
+.kid-card>.anchor,.kid-card>div:has(>label.field){grid-column:1}
+.kid-card>div:has(>.upz){grid-column:2;grid-row:2}
+.kid-card>div:has(>label.field){grid-row:2}
+.kid-card .upz .act{flex-basis:auto;padding-left:0}
+@media(max-width:640px){.kid-card{grid-template-columns:1fr}.kid-card>div:has(>.upz){grid-column:1;grid-row:auto}}
+.kid-card .upz{flex-wrap:nowrap}.kid-card .upz .tx{flex:1 1 auto}
+@media(max-width:640px){.kid-card .upz{flex-wrap:wrap}}
+.kid-card{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
+.kid-card .upz{padding:12px 16px}.kid-card .upz .icon-tile{display:none}
+@media(max-width:640px){.kid-card{grid-template-columns:1fr}}

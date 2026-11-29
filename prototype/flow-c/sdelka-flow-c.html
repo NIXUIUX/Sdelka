@@ -1093,6 +1093,20 @@ body{margin:0}
 .appr-note svg{flex:none;margin-top:1px}.appr-note b{display:block;font-size:14px}.appr-note span{font-size:13px;line-height:18px;color:var(--color-text-secondary)}
 .appr-grid .diff b{color:var(--color-warning-text)}
 .appr-grid .diff small{display:block;font-size:12px;color:var(--color-text-secondary);text-decoration:line-through}
+/* дети: карточки одна под другой, внутри — дата и свидетельство в ряд */
+.kids-grid{grid-template-columns:1fr}
+.kid-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
+.kid-card>*{grid-column:1/-1}
+.kid-card>.anchor,.kid-card>div:has(>label.field){grid-column:1}
+.kid-card>div:has(>.upz){grid-column:2;grid-row:2}
+.kid-card>div:has(>label.field){grid-row:2}
+.kid-card .upz .act{flex-basis:auto;padding-left:0}
+@media(max-width:640px){.kid-card{grid-template-columns:1fr}.kid-card>div:has(>.upz){grid-column:1;grid-row:auto}}
+.kid-card .upz{flex-wrap:nowrap}.kid-card .upz .tx{flex:1 1 auto}
+@media(max-width:640px){.kid-card .upz{flex-wrap:wrap}}
+.kid-card{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
+.kid-card .upz{padding:12px 16px}.kid-card .upz .icon-tile{display:none}
+@media(max-width:640px){.kid-card{grid-template-columns:1fr}}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -2296,8 +2310,8 @@ function FamilySection({v}){
       ${a.marital==='Женат / замужем'&&!co.length&&html`<${Switch} checked=${a.spouseCo} onChange=${x=>set('spouseCo',x)} label="Супруг(а) участвует как созаёмщик"/>`}
       ${n>0&&html`<div class="kids-grid">${kids.map((k,i)=>{const d=parseD(k.bd),age=d&&d<=new Date()?ageOf(d):null;return html`<div class="kid-card" key=${'kid'+i}>
         <div class="kid-h"><h3>Ребёнок ${i+1}</h3>${age!=null&&age<18&&html`<span class="kid-age">${age===0?'до года':age+' '+plural(age,'год','года','лет')}</span>`}</div>
-        <${Field} id=${'k-bd'+i} label=${'Дата рождения ребёнка '+(i+1)} value=${k.bd} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" error=${v.errs['cbd'+i]} onChange=${x=>updK(i,'bd',x)}/>
-        <${UploadZone} id=${'k-doc'+i} title=${'Свидетельство о рождении ребёнка '+(i+1)} error=${v.errs['cdoc'+i]} onFiles=${fs=>updK(i,'docs',o=>[...o,...fs.map(fileObj)])}/>
+        <${Field} id=${'k-bd'+i} label="Дата рождения" value=${k.bd} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" error=${v.errs['cbd'+i]} onChange=${x=>updK(i,'bd',x)}/>
+        <${UploadZone} id=${'k-doc'+i} title="Свидетельство о рождении" error=${v.errs['cdoc'+i]} onFiles=${fs=>updK(i,'docs',o=>[...o,...fs.map(fileObj)])}/>
         ${(!fam||spouseIn)&&!k.docs.length&&html`<p class="helper" style=${{margin:'-4px 0 0'}}>${fam?'Можно приложить в анкете супруги':'Необязательно для выбранной программы'}</p>`}
         ${k.docs.map((x,j)=>html`<${FileItem} f=${x} onRemove=${()=>updK(i,'docs',o=>o.filter((_,q)=>q!==j))}/>`)}
         <${Switch} checked=${k.dis} onChange=${x=>updK(i,'dis',x)} label=${'Ребёнок '+(i+1)+' с инвалидностью'}/></div>`})}</div>`}
@@ -2328,7 +2342,7 @@ function SharedKids({v}){
   const rm=(i,j)=>setMainA(o=>{const c=[...(o.children||[])];c[i]={...c[i],docs:c[i].docs.filter((_,q)=>q!==j)};return {...o,children:c}});
   return html`<div class="stack"><h1 class="sec">Дети</h1><p class="desc">Указаны в анкете заёмщика${/Семейная/.test(f.program)?' — приложите свидетельства о рождении, если их нет':''}</p>
     <div class="kids-grid">${kids.map((k,i)=>html`<div class="kid-card" key=${'sk'+i}><div class="kid-h"><h3>Ребёнок ${i+1}</h3>${k.bd&&html`<span class="kid-age">${k.bd}</span>`}</div>
-      <${UploadZone} id=${'s-doc'+i} title=${'Свидетельство о рождении ребёнка '+(i+1)} error=${v.errs['sdoc'+i]} onFiles=${fs=>add(i,fs)}/>
+      <${UploadZone} id=${'s-doc'+i} title="Свидетельство о рождении" error=${v.errs['sdoc'+i]} onFiles=${fs=>add(i,fs)}/>
       ${k.docs.map((x,j)=>html`<${FileItem} f=${x} onRemove=${()=>rm(i,j)}/>`)}</div>`)}</div></div>`;
 }
 function Income(){
