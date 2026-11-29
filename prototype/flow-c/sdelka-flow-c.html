@@ -934,6 +934,80 @@ body{margin:0}
 .kid-card .upz{flex-wrap:wrap;row-gap:4px}
 .kid-card .upz .tx{flex:1 1 160px;min-width:0}
 .kid-card .upz .act{flex-basis:100%;padding-left:52px;text-align:left}
+/* ===== Легаси-платформа (обзор.сделка.рф): воспроизводим их вид, а не наш ===== */
+.lg{min-height:100vh;background:var(--color-surface-white);color:var(--color-text-primary)}
+.lg-note{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));background:#2b2f36;color:#e8eaee;font-size:12px;text-align:center}
+.lg-wrap{max-width:1360px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.lg-head{border-bottom:1px solid #eceef0}
+.lg-head .lg-wrap{display:flex;align-items:center;gap:16px;min-height:80px;flex-wrap:wrap;padding-block:8px}
+.lg-burger,.lg-ic{width:44px;height:44px;border-radius:50%;border:1px solid #e3e6e8;background:#fff;display:grid;place-items:center;cursor:pointer;color:#111}
+.lg-ic{border:0}
+.lg-logo{font-size:28px;font-weight:600;color:var(--color-action-primary);text-decoration:none;letter-spacing:-.02em}
+.lg-crumb{display:grid;color:#111}.lg-title{font-size:24px;font-weight:600}
+.lg-sp{flex:1}
+.lg-btn{height:44px;padding:0 24px;border:0;border-radius:4px;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+.lg-btn.primary{background:var(--color-action-primary);color:#fff}
+.lg-org{display:flex;flex-direction:column;font-size:14px;line-height:18px}.lg-org b{font-weight:600}
+.lg-bar{background:#f6f7f7;padding-block:16px}
+.lg-search{display:flex;align-items:center;gap:12px;max-width:460px;height:48px;padding:0 16px;border:1px solid #dfe2e5;border-radius:4px;background:#fff}
+.lg-search:focus-within{border-color:var(--color-action-primary);box-shadow:0 0 0 1px var(--color-action-primary)}
+.lg-search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;background:none}
+.lg-tablewrap{overflow-x:auto;padding-block:8px 48px}
+.lg-table{width:100%;border-collapse:collapse;min-width:860px}
+.lg-table th{text-align:left;font-weight:400;font-size:14px;color:#8a9096;padding:20px 16px 12px 0}
+.lg-table td{padding:22px 16px 22px 0;vertical-align:top;font-size:16px}
+.lg-table td b{font-weight:500}.lg-table td small{display:block;margin-top:6px;font-size:14px;color:#5c636a}
+.lg-table tbody tr{cursor:pointer;border-top:1px solid #f0f1f2}.lg-table tbody tr:hover{background:#fafbfb}
+.lg-table tbody tr:focus-visible{outline:2px solid var(--color-action-primary);outline-offset:-2px}
+.lg-more{color:var(--color-action-primary);font-weight:500}.lg-mute{color:#a3a8ad}
+.lg-svc{display:inline-flex;gap:4px}.lg-svc i{font-style:normal;width:26px;text-align:center;font-size:14px;color:#b9bdc1;border-bottom:2px solid #dcdfe2;padding-bottom:3px}
+.lg-svc i.on{color:#2f9e63;border-color:#2f9e63;font-weight:600}.lg-svc i.done{color:#111;border-color:#111;font-weight:600}
+.lg-date{white-space:nowrap}.lg-lkp{margin-left:10px;padding:2px 8px;border-radius:3px;background:var(--color-action-primary);color:#fff;font-size:12px;font-weight:600;vertical-align:2px}
+.lg-card{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:calc(100vh - 110px)}
+.lg-main{padding:40px max(24px,4vw) 64px;max-width:960px}
+.lg-h1{margin:0 0 12px;font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.01em}
+.lg-meta{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 8px;font-size:15px}.lg-meta a{color:var(--color-action-primary)}
+.lg-status{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--color-action-primary)}
+.lg-cap{display:flex;align-items:center;gap:10px;margin:40px 0 20px;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}.lg-cap svg{color:var(--color-action-primary)}
+.lg-input{display:flex;align-items:center;gap:20px;min-height:72px;padding:0 24px;border:1px solid #e3e6e8;border-radius:3px;font-size:17px;color:#a3a8ad;background:#fff}
+.lg-input svg{color:#111;flex:none}.lg-input a{color:var(--color-action-primary);font-weight:500}
+.lg-input input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:17px;color:#111;background:none}
+.lg-input.on{border-color:var(--color-action-primary);box-shadow:0 0 0 1px var(--color-action-primary)}
+.lg-pick{position:relative}
+.lg-drop{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;box-shadow:0 12px 32px rgba(17,24,39,.12);border:1px solid #eceef0;border-top:0;padding:16px 0 0}
+.lg-drop>button,.lg-drop-f button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 24px 10px 72px;font:inherit;font-size:16px;color:var(--color-action-primary);cursor:pointer}
+.lg-drop>button:hover,.lg-drop>button:focus-visible{background:#f4f6ff}
+.lg-drop .lg-mute{padding:10px 24px 10px 72px;margin:0}
+.lg-drop-f{margin-top:12px;border-top:1px solid #eceef0;padding:8px 0}.lg-drop-f button{font-weight:600}
+.lg-person{display:flex;align-items:center;gap:20px;padding:20px 24px;border:1px solid #e3e6e8;border-radius:3px;margin-bottom:12px}
+.lg-ava{flex:none;width:52px;height:52px;border-radius:50%;background:#fbf3c8;display:grid;place-items:center;font-size:18px;font-weight:500}
+.lg-pt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;font-size:15px;color:#8a9096}.lg-pt b{flex-basis:100%;font-size:19px;font-weight:500;color:#111}
+.lg-ep,.lg-noep{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.lg-ep{background:#e7f6ee;color:#2f9e63}.lg-noep{background:#f1f2f3;color:#8a9096}
+.lg-acts{display:flex;gap:14px}.lg-acts button{border:0;background:none;color:var(--color-action-primary);cursor:pointer;padding:4px;display:grid}.lg-acts .del{color:#e5484d}
+.lg-add{display:inline-flex;align-items:center;gap:18px;border:0;background:none;font:inherit;font-size:19px;color:var(--color-action-primary);cursor:pointer;padding:12px 0 0 28px}
+.lg-add>span{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--color-action-primary);display:grid;place-items:center}
+.lg-side{position:relative;background:#eef0ef;padding:120px 40px 40px;display:flex;flex-direction:column;gap:24px}
+.lg-x{position:absolute;top:32px;right:32px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);display:grid;place-items:center;cursor:pointer}
+.lg-svc-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:12px 24px;border:0;border-radius:3px;background:#fff;font:inherit;font-size:19px;text-align:left;cursor:pointer;color:#111}
+.lg-svc-tile b{font-weight:600}.lg-plus{color:var(--color-action-primary);display:grid}
+.lg-svc-tile.off{background:none;border:1.5px dashed #c9cdd1;color:#a3a8ad;cursor:default}.lg-svc-tile.off b{font-weight:500}
+.lg-svc-tile.on{box-shadow:inset 4px 0 0 #2f9e63}.lg-svc-tile.on span:first-child{display:flex;flex-direction:column;gap:2px}.lg-svc-tile.on small{font-size:13px;color:#5c636a}
+.lg-open{display:inline-flex;align-items:center;gap:2px;font-size:15px;color:var(--color-action-primary);white-space:nowrap}
+.lg-side-hint{margin:0;font-size:13px;color:#8a9096}
+@media(max-width:960px){.lg-card{grid-template-columns:1fr}.lg-side{padding:24px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));gap:12px}.lg-x{top:-56px;right:16px}}
+@media(max-width:640px){.lg-wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .lg-org,.lg-crumb,.lg-title{display:none}.lg-logo{font-size:22px}.lg-btn{padding:0 14px;font-size:14px}
+  .lg-main{padding:24px 16px 40px}.lg-h1{font-size:28px;line-height:34px}.lg-input{padding:0 14px;gap:12px;font-size:15px;min-height:60px}
+  .lg-person{flex-wrap:wrap;padding:16px}.lg-acts{width:100%;justify-content:flex-end}.lg-add{font-size:16px;padding-left:0}.lg-add>span{width:44px;height:44px}
+  .lg-drop>button,.lg-drop-f button,.lg-drop .lg-mute{padding-left:16px}.lg-svc-tile{font-size:16px;min-height:60px}}
+/* модалка запуска ипотеки */
+.ms-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--color-border-default)}
+.ms-t{flex:1;min-width:180px;display:flex;flex-direction:column}.ms-t b{font-weight:600}.ms-t small{font-size:12px;color:var(--color-text-secondary)}
+.ms-seg{display:flex;padding:3px;border-radius:12px;background:var(--color-surface-page);gap:2px}
+.ms-seg button{border:0;background:none;padding:7px 12px;border-radius:9px;font:inherit;font-size:13px;color:var(--color-text-secondary);cursor:pointer;white-space:nowrap}
+.ms-seg button.on{background:var(--color-surface-white);color:var(--color-action-primary);font-weight:600;box-shadow:0 1px 3px rgba(17,24,39,.1)}
+@media(max-width:640px){.lg-head .lg-ic{display:none}.lg-x{display:none}.lg-add{text-align:left}.lg-head .lg-wrap{flex-wrap:nowrap}}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -975,6 +1049,10 @@ const ic={
   unarchive:s=>I('M3 4h18v4H3z|M5 8v11c0 1 1 2 2 2h10c1 0 2-1 2-2V8|M12 18v-7|M9 14l3-3 3 3',s),
   gauge:s=>I('m12 14 4-4|M3.34 19a10 10 0 1 1 17.32 0',s),
   minus:s=>I('M5 12h14',s),
+  key:s=>I('m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4|m21 2-9.6 9.6|M2 15.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0',s),
+  edit:s=>I('M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7|M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z',s),
+  trash:s=>I('M3 6h18|M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2',s),
+  logout:s=>I('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|m16 17 5-5-5-5|M21 12H9',s),
   clip:s=>I('m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48',s),
   plus:s=>I('M5 12h14|M12 5v14',s), arrowR:s=>I('M5 12h14|m12 5 7 7-7 7',s), trash:s=>I('M3 6h18|M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2',s),
   badgeCheck:s=>I('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20|m9 12 2 2 4-4',s),
@@ -1005,7 +1083,7 @@ const SBER_STEPS=[['podbor','Подбор условий'],['personal','Перс
 const isSberOnly=sel=>sel.size===1&&sel.has('Сбербанк');
 let STEPS=FULL_STEPS;
 const nextOf=k=>{const i=STEPS.findIndex(s=>s[0]===k);return STEPS[i+1]?STEPS[i+1][0]:'status'};
-const SCREENS=[['','0.0 Ипотечные заявки'],['podbor','1.0 Подбор условий'],['personal','1.1 Персональные данные'],['family','1.2 Семейное положение'],['income','1.3 Доход и работа'],['signing','1.4 Подписание и отправка'],['status','1.5 Статус в банках'],['client','Клиент · загрузка документов']];
+const SCREENS=[['','0.1 Легаси · Все сделки'],['deal','0.2 Легаси · Карточка сделки'],['podbor','1.0 Подбор условий'],['personal','1.1 Персональные данные'],['family','1.2 Семейное положение'],['income','1.3 Доход и работа'],['signing','1.4 Подписание и отправка'],['status','1.5 Статус в банках'],['client','Клиент · загрузка документов']];
 
 const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const pct=n=>(Math.round(n*100)/100).toString().replace('.',',')+'%';
@@ -1165,7 +1243,7 @@ function AppHeader(){
   const [open,setOpen]=useState(false); const ref=useRef(); const route=useRoute(); const {devJump}=useApp();
   useOutside(ref,()=>setOpen(false),open);
   return html`<header class="header"><div class="wrap">
-    <button class="icon-btn" aria-label="Меню" onClick=${()=>go('')}>${ic.menu(22)}</button>
+    <button class="icon-btn" aria-label="Все сделки" onClick=${()=>go('')}>${ic.menu(22)}</button>
     <a class="logo" href="#" onClick=${e=>{e.preventDefault();go('')}} style=${{textDecoration:'none'}}>сделка.рф</a><span class="vdiv"></span><span class="section-name">Ипотека</span>
     <div class="org"><span class="org-name"><b>ООО «Сделка.РФ» ▾</b>Дмитрий Сорокин</span>
       <div class="anchor pop-right" ref=${ref}><button class="icon-btn" aria-label="Экраны прототипа" aria-expanded=${open} onClick=${()=>setOpen(!open)}>${ic.help(20)}</button>
@@ -1385,7 +1463,7 @@ function FlowHead({current,steps,inParts}){
   const {done,dealId,prescore}=useApp(); const idx=STEPS.findIndex(s=>s[0]===current);
   const {psOpen:pm,setPsOpen:setPm}=useApp();
   return html`<div class="flow-head">
-    <a class="link back" href="#" onClick=${e=>{e.preventDefault();go('')}}>${ic.chevL(16)} Ипотечные заявки</a>
+    <a class="link back" href="#" onClick=${e=>{e.preventDefault();go('deal')}}>${ic.chevL(16)} Карточка сделки</a>
     <div class="flow-row"><div class="flow-title"><h1>Заявка № ${dealId}</h1></div>
 </div>
     ${pm&&html`<${PrescoreModal} onClose=${()=>setPm(false)}/>`}
@@ -1691,7 +1769,7 @@ function PrescoreModal({onClose}){
   /* участники прескоринга: заёмщик и до 3 созаёмщиков. Заёмщик — из анкеты, если паспорт уже распознан; созаёмщики заявки — по именам */
   const split=n=>{const [last='',first='',middle='']=(n||'').split(' ');return {last,first,middle}};
   const initPpl=()=>{const prev=prescore?prescore.people:[];
-    const main={...PS_EMPTY,pid:'main',...(a.recognized?psFromPassport({fio:a.fio,passNum:a.passNum}):{})};
+    const main={...PS_EMPTY,pid:'main',...(a.fio&&digits(a.passNum).length===10?psFromPassport({fio:a.fio,passNum:a.passNum}):{})};
     const cos=app.parts.filter(p=>p.id!=='main').map(p=>{const x=app.partOf(p.id);return {...PS_EMPTY,pid:p.id,...split(x.name),...(x.a.passNum?(([s1,n1])=>({series:MASKS.passSer(s1||''),number:n1||''}))(x.a.passNum.split(' ')):{})}});
     return [main,...cos].map(p=>{const d=prev.find(x=>x.pid===p.pid);return d?{...p,...d.form,score:d.score,report:d.report,checks:d.checks,name:d.name}:p})};
   const [phase,setPhase]=useState(prescore?'result':'form');
@@ -1966,7 +2044,7 @@ function Personal(){
   const set=(k,val)=>{setA(o=>({...o,[k]:val}));v.clear(k)};
   const [recog,setRecog]=useState(false);
   const uploadPassport=fs=>{if(!fs.length)return;setFiles(o=>({...o,passport:[...o.passport,...fs.map(fileObj)]}));v.setErrs({});
-    setRecog(true);setTimeout(()=>{setA(o=>({...o,...(who==='main'?PASSPORT_DATA:CO_PASSPORT),recognized:true,fromPrescore:false}));setRecog(false);say('Паспорт распознан — данные подставлены в поля')},1500)};
+    setRecog(true);setTimeout(()=>{setA(o=>{const card=o.cardId&&personOf(o.cardId);const src=card?(card.full||{...PASSPORT_DATA,fio:card.fio,birthDate:card.birthDate,passNum:card.passNum}):(who==='main'?PASSPORT_DATA:CO_PASSPORT);return {...o,...src,recognized:true,fromPrescore:false}});setRecog(false);say('Паспорт распознан — данные подставлены в поля')},1500)};
   const R=a.recognized;
   const man=(k,id,label,ph,helper,mask='text',im)=>R?html`<${Field} id=${id} label=${label} value=${a[k]} disabled helper="Распознано из паспорта"/>`:html`<${Field} id=${id} label=${label} value=${a[k]} placeholder=${ph} helper=${helper} mask=${mask} inputMode=${im} error=${v.errs[k]} onChange=${x=>set(k,x)}/>`;
   const req=(k,msg)=>!R&&!String(a[k]).trim()?msg:'';
@@ -1992,6 +2070,7 @@ function Personal(){
         <div class="stack" style=${{gap:'12px'}}><${UploadZone} id="up-snils" title="СНИЛС" onFiles=${fs=>{setFiles(o=>({...o,snils:[...o.snils,...fs.map(fileObj)]}));set('snils',who==='main'?'123-456-789 01':'234-567-890 12');say('Номер СНИЛС распознан и подставлен в поле')}}/>
           ${files.snils.map((f,i)=>html`<${FileItem} f=${f} onRemove=${()=>setFiles(o=>({...o,snils:o.snils.filter((_,j)=>j!==i)}))}/>`)}</div>
       </div>
+      ${a.fromCard&&!R&&html`<${Alert} title="Данные из карточки физлица">ФИО, дата рождения, серия и номер паспорта, телефон и почта — из карточки сделки. Загрузите скан паспорта и СНИЛС, остальное заполним по ним<//>`}
       ${R&&html`<${Alert} title=${a.fromPrescore&&files.passport.some(f=>f.from)?'Данные паспорта подтянуты из прескоринга':'Данные распознаны из паспорта'}>Проверьте их — если что-то не так, загрузите более чёткий скан<//>`}
       <div class="grid g2" style=${{marginTop:'8px'}}>
         ${man('fio','p-fio','ФИО','Фамилия, имя, отчество','Как в паспорте','name')}
@@ -2385,11 +2464,118 @@ function Client(){
 }
 
 /* ---------- root ---------- */
+
+/* ================= Легаси: обзор.сделка.рф =================
+   Листинг и карточка сделки живут на существующей платформе. Наш процесс стартует из карточки сделки
+   по сервису «Ипотека»: физлица уже заведены в карточке, их данные приходят в подбор, прескоринг и анкету */
+const LEGACY_PEOPLE=[
+  {id:'p1',fio:'Иванов Иван Иванович',birthDate:'17.04.1986',passNum:'6915 482731',phone:'+7 (900) 123-45-67',email:'ivanov@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',full:PASSPORT_DATA},
+  {id:'p2',fio:'Иванова Мария Петровна',birthDate:'02.09.1988',passNum:'6917 305114',phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',sex:'Женский',ep:null,full:CO_PASSPORT},
+  {id:'p3',fio:'Тестовый Покупатель Покупатьевич',birthDate:'01.01.1980',passNum:'0001 010101',phone:'+7 (900) 000-00-01',email:'buyer@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)'},
+  {id:'p4',fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',passNum:'4511 654321',phone:'+7 (912) 555-12-34',email:'a.smirnova@example.com',sex:'Женский',ep:null},
+  {id:'p5',fio:'Горская Елена Сергеевна',birthDate:'30.11.1990',passNum:'6510 778899',phone:'+7 (922) 101-20-30',email:'gorskaya@example.com',sex:'Женский',ep:null}];
+const personOf=id=>LEGACY_PEOPLE.find(p=>p.id===id);
+const shortFio=f=>{const [l,n='',m='']=f.split(' ');return l+' '+(n?n[0]+'. ':'')+(m?m[0]+'.':'')};
+const LEGACY_DEALS=[
+  {id:'L-2611',parts:['p1','p2'],obj:'',contract:'',svc:{И:'on'},created:'25.11.26'},
+  {id:'L-2610',parts:['p4','p5'],obj:'',contract:'',svc:{И:'on'},created:'25.11.26'},
+  {id:'L-2609',parts:['p3'],obj:'',contract:'',svc:{И:'on'},created:'25.11.26'},
+  {id:'L-2602',parts:['p3'],obj:'',contract:'',svc:{И:'done'},created:'02.11.26'},
+  {id:'L-2584',parts:[],obj:'',contract:'ДДУ 56|от 12.06.2026',svc:{И:'done'},created:'20.08.26',lkp:true},
+  {id:'L-2571',parts:['p3'],obj:'г Москва, поселок Коммунарка|г Екатеринбург, ул. Профсоюзная, 1, «Жилой Комплекс №1»',contract:'',svc:{},created:'29.07.26',lkp:true,org:true}];
+const SERVICES=['Ипотека','Подписание документов','Аккредитив','Счёт эскроу','Безопасные расчеты','Массовая регистрация','Регистрация'];
+
+function ScreensMenu(){
+  const [open,setOpen]=useState(false); const ref=useRef(); const route=useRoute(); const {devJump}=useApp();
+  useOutside(ref,()=>setOpen(false),open);
+  return html`<div class="anchor pop-right" ref=${ref}><button class="icon-btn" aria-label="Экраны прототипа" aria-expanded=${open} onClick=${()=>setOpen(!open)}>${ic.help(20)}</button>
+    ${open&&html`<div class="pop screens" style=${{minWidth:'280px'}}><small>Экраны прототипа</small>${SCREENS.map(([h,n])=>html`<a href=${'#'+h} class=${route===h?'on':''} onClick=${e=>{e.preventDefault();setOpen(false);devJump(h)}}>${n}</a>`)}<small>Для просмотра: предыдущие шаги заполнятся демо-данными</small></div>`}</div>`;
+}
+function LegacyHeader({title}){
+  const {newDeal}=useApp();
+  return html`<div class="lg-note" role="note">${ic.info(14)} Существующая платформа · обзор.сделка.рф — листинг и карточка сделки остаются там</div>
+  <header class="lg-head"><div class="lg-wrap">
+    <button class="lg-burger" aria-label="Все сделки" onClick=${()=>go('')}>${ic.menu(22)}</button>
+    <a class="lg-logo" href="#" onClick=${e=>{e.preventDefault();go('')}}>сделка.рф</a><span class="lg-crumb">${ic.chevR(20)}</span><span class="lg-title">${title}</span>
+    <span class="lg-sp"></span>
+    <button class="lg-btn primary" onClick=${newDeal}>Новая сделка</button>
+    <span class="lg-org"><b>ООО «Сделка.РФ»</b>Дмитрий Сорокин</span>
+    <${ScreensMenu}/><button class="lg-ic" aria-label="Выйти" onClick=${()=>{}}>${ic.logout(22)}</button>
+  </div></header>`;
+}
+function LegacyList(){
+  const {openDeal,ldeal}=useApp(); const [q,setQ]=useState('');
+  const rows=LEGACY_DEALS.map(d=>d.id===ldeal.id?{...d,parts:ldeal.parts,svc:ldeal.mortgage?{...d.svc,И:'on'}:d.svc}:d);
+  const list=rows.filter(d=>!q||d.parts.map(personOf).some(p=>p.fio.toLowerCase().includes(q.toLowerCase())));
+  return html`<div class="lg"><${LegacyHeader} title="Все сделки"/>
+    <div class="lg-bar"><div class="lg-wrap"><label class="lg-search">${ic.search(20)}<input placeholder="Поиск" value=${q} onInput=${e=>setQ(e.target.value)} aria-label="Поиск сделок"/></label></div></div>
+    <div class="lg-wrap lg-tablewrap"><table class="lg-table"><thead><tr><th>Покупатель и продавец</th><th>Объект недвижимости</th><th>Договор</th><th>Сервисы</th><th>Создана</th></tr></thead>
+      <tbody>${list.map(d=>{const ps=d.parts.map(personOf);const [o1,o2]=(d.obj||'').split('|');const [c1,c2]=(d.contract||'').split('|');return html`<tr key=${d.id} onClick=${()=>openDeal(d.id)} tabindex="0" onKeyDown=${e=>e.key==='Enter'&&openDeal(d.id)}>
+        <td>${ps.length?html`<b>${shortFio(ps[0].fio)}</b>${ps.length>1&&html` <span class="lg-more">+${ps.length-1}</span>`}${d.org&&html`<small>↰ ООО «Сделка.РФ»</small>`}`:html`<span class="lg-mute">Не указан</span>`}</td>
+        <td>${o1?html`<b>${o1}</b><small>${o2}</small>`:html`<span class="lg-mute">Не указан</span>`}</td>
+        <td>${c1?html`<b>${c1}</b><small>${c2}</small>`:html`<span class="lg-mute">Не указан</span>`}</td>
+        <td><span class="lg-svc">${['И','А','Э','Р'].map(k=>html`<i class=${d.svc[k]||''} title=${{И:'Ипотека',А:'Аккредитив',Э:'Эскроу',Р:'Регистрация'}[k]}>${k}</i>`)}</span></td>
+        <td class="lg-date">${d.created}${d.lkp&&html`<span class="lg-lkp">ЛКП</span>`}</td></tr>`})}</tbody></table></div></div>`;
+}
+function LegacyDeal(){
+  const app=useApp(); const {ldeal,setLdeal,say,dealId}=app;
+  const [q,setQ]=useState(''); const [focus,setFocus]=useState(false); const [adding,setAdding]=useState(!ldeal.parts.length); const [start,setStart]=useState(false);
+  const box=useRef(); useOutside(box,()=>setFocus(false),focus);
+  const ps=ldeal.parts.map(personOf);
+  const found=LEGACY_PEOPLE.filter(p=>!ldeal.parts.includes(p.id)&&(!q||p.fio.toLowerCase().includes(q.toLowerCase())));
+  const pick=p=>{setLdeal(o=>({...o,parts:[...o.parts,p.id]}));setQ('');setFocus(false);setAdding(false)};
+  const ready=ps.length>0;
+  const onMortgage=()=>{if(!ready){say('Сначала добавьте участника сделки');return}if(ldeal.mortgage){go(app.mortgageRoute());return}setStart(true)};
+  return html`<div class="lg"><${LegacyHeader} title="Карточка сделки"/>
+    <div class="lg-card"><div class="lg-main">
+      <h1 class="lg-h1">Карточка сделки</h1>
+      ${(ldeal.id!=='new'||ps.length>0)&&html`<p class="lg-meta"><span>Создал <a>Д. Сорокин</a>, ООО «Сделка.РФ»</span><span>${ldeal.created}</span><span class="lg-status">Открыта ${ic.chev(16)}</span></p>`}
+      <h2 class="lg-cap">Доступ в личный кабинет покупателя ${ic.info(18)}</h2>
+      <div class="lg-input">${ic.search(22)}<span>Найдите и выберите ЛПР или <a>создайте нового</a></span></div>
+      <h2 class="lg-cap">Участники сделки</h2>
+      ${ps.map(p=>html`<div class="lg-person" key=${p.id}><span class="lg-ava">${p.fio.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
+        <div class="lg-pt"><b>${p.fio}</b><span>Дата рождения: ${p.birthDate}</span><span>Паспорт: ${p.passNum}</span>${p.ep?html`<span class="lg-ep">${ic.key(12)} Есть ЭП (${p.ep})</span>`:html`<span class="lg-noep">Нет ЭП</span>`}</div>
+        <span class="lg-acts"><button aria-label="Выпуск ЭП" onClick=${()=>say('Выпуск ЭП — функция существующей платформы')}>${ic.key(22)}</button><button aria-label="Редактировать" onClick=${()=>say('Редактирование физлица — функция существующей платформы')}>${ic.edit(22)}</button>
+          <button class="del" aria-label="Удалить участника" onClick=${()=>setLdeal(o=>({...o,parts:o.parts.filter(x=>x!==p.id)}))}>${ic.trash(22)}</button></span></div>`)}
+      ${adding||!ps.length?html`<div class="lg-pick" ref=${box}><label class=${'lg-input'+(focus?' on':'')}>${ic.search(22)}<input value=${q} onFocus=${()=>setFocus(true)} onInput=${e=>{setQ(e.target.value);setFocus(true)}} placeholder="Найдите и выберите покупателя из базы или создайте нового" aria-label="Поиск участника"/></label>
+          ${focus&&html`<div class="lg-drop" role="listbox">${found.map(p=>html`<button role="option" onClick=${()=>pick(p)}>${p.fio} • ${p.birthDate}</button>`)}${!found.length&&html`<p class="lg-mute">Никого не нашли</p>`}
+            <div class="lg-drop-f"><button onClick=${()=>say('Создание физлица — функция существующей платформы')}>Создать нового покупателя</button></div></div>`}</div>`
+        :html`<button class="lg-add" onClick=${()=>setAdding(true)}><span>${ic.plus(22)}</span>Добавить ещё одного участника сделки</button>`}
+      <h2 class="lg-cap">Объект недвижимости</h2>
+      <div class="lg-input">${ic.search(22)}<span>Найдите и выберите строительную площадку или <a>создайте новую</a></span></div>
+      <h2 class="lg-cap">Договор и допсоглашения</h2>
+      <button class="lg-add" onClick=${()=>say('Договоры — функция существующей платформы')}><span>${ic.plus(22)}</span>Добавить договор</button>
+    </div>
+    <aside class="lg-side"><button class="lg-x" aria-label="Закрыть карточку" onClick=${()=>go('')}>${ic.x(22)}</button>
+      ${SERVICES.map((n,i)=>i===0&&ldeal.mortgage?html`<button class="lg-svc-tile on" onClick=${onMortgage}><span><b>Ипотека</b><small>Заявка № ${dealId} · ${app.mortgageStage()}</small></span><span class="lg-open">Открыть ${ic.chevR(18)}</span></button>`
+        :html`<button class=${'lg-svc-tile'+(ready?'':' off')} disabled=${!ready} onClick=${()=>i===0?onMortgage():say(n+' — сервис существующей платформы')}><b>${n}</b>${ready&&html`<span class="lg-plus">${ic.plus(22)}</span>`}</button>`)}
+      ${!ready&&html`<p class="lg-side-hint">Сервисы станут доступны, когда в сделке появится участник</p>`}
+    </aside></div>
+    ${start&&html`<${MortgageStart} people=${ps} onClose=${()=>setStart(false)}/>`}</div>`;
+}
+/* Запуск ипотеки из карточки сделки: кто из участников заёмщик, кто созаёмщик (до 4 человек в заявке) */
+function MortgageStart({people,onClose}){
+  const {startMortgage}=useApp();
+  const [roles,setRoles]=useState(()=>Object.fromEntries(people.map((p,i)=>[p.id,i===0?'main':i<4?'co':'none'])));
+  const setRole=(id,r)=>setRoles(o=>{const n={...o};if(r==='main')Object.keys(n).forEach(k=>{if(n[k]==='main')n[k]='co'});n[id]=r;return n});
+  const cnt=Object.values(roles).filter(r=>r!=='none').length, hasMain=Object.values(roles).includes('main');
+  const err=!hasMain?'Выберите заёмщика':cnt>4?'В ипотечной заявке — до 4 участников: заёмщик и до 3 созаёмщиков':'';
+  return html`<${ModalShell} title="Ипотека по сделке" sub="Данные участников возьмём из карточки сделки — заново вводить не нужно" onClose=${onClose}>
+    <div class="stack">${people.map(p=>html`<div class="ms-row" key=${p.id}><span class="avatar">${p.fio.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
+      <div class="ms-t"><b>${p.fio}</b><small>${p.birthDate} · паспорт ${p.passNum}</small></div>
+      <div class="ms-seg" role="radiogroup" aria-label=${'Роль: '+p.fio}>${[['main','Заёмщик'],['co','Созаёмщик'],['none','Не участвует']].map(([k,l])=>html`<button role="radio" aria-checked=${roles[p.id]===k} class=${roles[p.id]===k?'on':''} onClick=${()=>setRole(p.id,k)}>${l}</button>`)}</div></div>`)}
+      ${err&&html`<${FieldError} text=${err}/>`}
+      <p class="hint" style=${{margin:0}}>Доход созаёмщиков по умолчанию не учитываем — это можно изменить в анкете</p></div>
+    <div class="modal-act"><button class="btn outline" onClick=${onClose}>Отмена</button><button class="btn primary" disabled=${!!err} onClick=${()=>{startMortgage(people.filter(p=>roles[p.id]!=='none').sort((x,y)=>(roles[y.id]==='main')-(roles[x.id]==='main')));onClose()}}>Перейти к подбору</button></div><//>`;
+}
 function Root(){
   const route=useRoute();
   const [f,setF]=useState(DEFAULT_FILTERS);
   const [selected,setSelected]=useState(new Set());
   const [client,setClient]=useState({name:'',phone:'',email:''});
+  /* сделка на легаси-платформе, из которой запущена ипотека */
+  const today=new Date().toLocaleDateString('ru-RU');
+  const [ldeal,setLdeal]=useState({id:'new',parts:[],created:today,mortgage:false});
   const [a,setA]=useState(DEFAULT_ANKETA);
   const [files,setFiles]=useState({passport:[],snils:[]});
   const [co,setCo]=useState([]);
@@ -2419,7 +2605,21 @@ function Root(){
   const loan=Math.max(0,f.price-f.down-(f.certOn?f.certAmount:0));
   const cut=f.subsidyOn&&f.domrf?f.domrf.cut:0;
   const offers=useMemo(()=>BANKS.map(([name,ini,d],i)=>{const sc=f.salaryBank===name?SALARY_CUT[name]||0:0;const rate=Math.max(0.1,prog.r+d-cut-sc);const pay=annuity(loan,rate,f.term);return {name,ini,delta:d,rate,pay,income:pay/0.6,salaryCut:sc,commission:(i*7)%11}}),[f.program,loan,f.term,cut,f.salaryBank]);
-  const value={chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
+  const fromCard=p=>({...DEFAULT_ANKETA,fio:p.fio,birthDate:p.birthDate,passNum:p.passNum,phone:p.phone,email:p.email,gender:p.sex,fromCard:true,cardId:p.id});
+  const flowStep=()=>sent.length?'status':(STEPS.map(x=>x[0]).find(k=>!done[k])||'signing');
+  const legacy={ldeal,setLdeal,
+    newDeal:()=>{setLdeal({id:'new',parts:[],created:today,mortgage:false});go('deal')},
+    openDeal:id=>{if(id!==ldeal.id){const d=LEGACY_DEALS.find(x=>x.id===id);setLdeal({id,parts:d.parts,created:d.created.replace(/\.(\d\d)$/,'.20$1'),mortgage:false})}go('deal')},
+    mortgageRoute:flowStep, mortgageStage:()=>sent.length?'отправлена в банки':(STEPS.find(x=>x[0]===flowStep())||[,''])[1],
+    /* запуск ипотеки: участники из карточки становятся заёмщиком и созаёмщиками, их данные — в анкеты, подбор и прескоринг */
+    startMortgage:ppl=>{const [m,...cs]=ppl;
+      setA(fromCard(m));setFiles({passport:[],snils:[]});setCo(cs.map(p=>({id:p.id,name:p.fio})));
+      setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[],snils:[]},done:{}}])));
+      setPrescore(null);setDone({});setSent([]);setSelected(new Set());setWho('main');
+      setClient({name:m.fio,phone:m.phone,email:m.email});setF(o=>({...o,birth:m.birthDate,sex:m.sex}));
+      setLdeal(o=>({...o,mortgage:true}));go('podbor');
+      setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
+  const value={...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
     say:setToast,markDone:k=>setDone(o=>({...o,[k]:true})),calc:(()=>{const downOf=n=>downBy[n]!=null?downBy[n]:f.down;const loanOf=n=>Math.max(0,f.price-downOf(n)-(f.certOn?f.certAmount:0));const termOf=n=>termBy[n]||f.term;
       return {loan,cut,offers,termOf,downOf,loanOf,payOf:(o,minus=0)=>annuity(loanOf(o.name),o.rate-minus,termOf(o.name)),custom:n=>(termBy[n]!=null&&termBy[n]!==f.term)||(downBy[n]!=null&&downBy[n]!==f.down)}})(),
     sendToBanks:names=>setSent(o=>[...o,...names.filter(n=>!o.some(x=>x.name===n)).map(n=>({name:n,status:'sent',at:nowAt()}))])};
@@ -2457,6 +2657,7 @@ function Root(){
   const order=STEPS.map(s=>s[0]);
   const DEMO={...PASSPORT_DATA,recognized:true,phone:'+7 (900) 123-45-67',snils:'123-456-789 01',email:'ivanov@example.com',income:'180000',org:'ООО «Северсталь-Инфо»',orgInn:'7701234567',position:'Ведущий инженер',workPhone:'+7 (495) 123-45-67',startDate:'01.03.2021',edus:[{level:'Высшее',year:'2008',place:'ТвГУ',spec:'Прикладная информатика'}],eduLevel:'Высшее',expYears:'14',jobs3:'1',exp5:'5 лет и более'};
   const devJump=h=>{const i=order.indexOf(h);const need=h==='status'?order.length:i;
+    if(i>=0||h==='status')setLdeal(o=>o.mortgage?o:{...o,parts:o.parts.length?o.parts:['p1'],mortgage:true});
     if(i>0||h==='status'){setA(o=>({...o,...DEMO}));setFiles(o=>o.passport.length?o:{...o,passport:[{name:'Паспорт.pdf',size:'1,8 МБ'}]});setDone(o=>{const n={...o};order.slice(0,need).forEach(k=>n[k]=true);return n})}
     if(h&&h!=='client'&&h!=='podbor'&&!selected.size)setSelected(new Set(['Абсолют Банк','Уралсиб']));
     if(h==='status'){setSign(o=>({...o,status:'signed'}));setSent(s=>s.length?s:[{name:'Абсолют Банк',status:'sent'},{name:'Уралсиб',status:'sent'}])}
@@ -2468,7 +2669,7 @@ function Root(){
   useEffect(()=>{if(target!==route){go(target);setToast(target==='podbor'?'Сначала выберите банки на шаге «Подбор условий»':'Шаги анкеты заполняются по порядку')}},[target,route]);
   value.devJump=devJump;
   useEffect(()=>{if(!['personal','income'].includes(target)&&who!=='main')setWho('main')},[target]);
-  const Page={'':Deals,podbor:Podbor,personal:Personal,family:Family,income:Income,signing:Signing,status:Status,client:Client}[target];
+  const Page={'':LegacyList,deal:LegacyDeal,podbor:Podbor,personal:Personal,family:Family,income:Income,signing:Signing,status:Status,client:Client}[target];
   return html`<${Ctx.Provider} value=${value}><${Page} key=${target}/>${chatOpen&&html`<${ChatModal}/>`}<${Toast}/><//>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
