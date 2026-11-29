@@ -855,3 +855,4 @@ body{margin:0}
 .pc-sc-row b{font-size:20px!important;line-height:24px;font-weight:600}.pc-none{font-size:13px;color:var(--color-text-secondary)}
 .pc .btn svg{margin-right:4px}
 .pc-link{display:inline-flex;align-items:center;gap:2px;align-self:center;font-size:13px}
+.pc-cap small{display:block;font-size:11px;line-height:14px}

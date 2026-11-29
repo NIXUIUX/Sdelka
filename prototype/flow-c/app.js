@@ -360,11 +360,11 @@ function PartiesCard(){
       ${rows.length?html`<dl class="pc-dl">${rows.map(([k,v])=>html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}
         ${card&&html`<div><dt>ЭП</dt><dd>${card.ep?html`<span class="pc-ep">${ic.key(12)} до ${card.ep.replace(/^до /,'').replace(/ \(.*/,'')}</span>`:'Нет'}</dd></div>`}</dl>`
         :html`<p class="desc" style=${{margin:0}}>Данные появятся после заполнения анкеты</p>`}
-      <div class="pc-score">${r?html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><b class=${'num sc-'+lv[1]}>${r.score}</b><span class=${'lvl xs '+lv[1]}>${lv[0]}</span></div>
+      <div class="pc-score">${r?html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг<small>на ${prescore.date}</small></span><b class=${'num sc-'+lv[1]}>${r.score}</b><span class=${'lvl xs '+lv[1]}>${lv[0]}</span></div>
           <div class="ps-scale"><i style=${{left:(r.score/999*100)+'%'}}></i></div>`
-        :html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><span class="pc-none">не проверяли</span></div>`}</div>
+        :html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><span class="pc-none">нет данных</span></div>`}</div>
     </div>
-    <button class="btn outline s" onClick=${()=>setPsOpen(true)}>${ic.gauge(16)} ${!checked?(parts.length>1?'Прескоринг всех · '+parts.length:'Проверить рейтинг'):checked<parts.length?'Прескоринг · проверить новых':'Отчёт по прескорингу'}</button>
+    ${checked>0&&html`<button class="btn outline s" onClick=${()=>setPsOpen(true)}>${ic.gauge(16)} Отчёт по рейтингу</button>`}
     ${card&&html`<a class="link pc-link" href="#" onClick=${e=>{e.preventDefault();go('deal')}}>Данные из карточки сделки ${ic.chevR(14)}</a>`}
   </section>`;
 }
@@ -463,9 +463,9 @@ function Participants({step}){
     <div class="parts-list">${list.map((p,i)=>html`<div class=${'part'+(p.cur?' cur':' sw')} key=${p.id} aria-current=${p.cur?'true':null} onClick=${()=>!p.cur&&switchTo(p.id,step)}>
       <span class="avatar">${p.name?initials(p.name):i+1}</span>
       <div class="tx"><b title=${p.name}>${p.name||(p.id==='spouse'?'Супруг(а)':'Новый участник')}</b><div class="meta"><small>${p.id==='spouse'&&!p.name?'Созаёмщик':p.role}</small><${Badge} tone=${p.state[1]}>${p.state[0]}<//>${p.id!=='main'&&!p.a.useIncome&&html`<span class="noinc">Доход не учитывается</span>`}</div>
-        <div class="part-acts">${(()=>{const r=ps(p.id);if(!r)return html`<button class="ps-link" onClick=${e=>{e.stopPropagation();setPsOpen(true)}}>${ic.gauge(14)} Прескоринг</button>`;
+        <div class="part-acts">${(()=>{const r=ps(p.id);if(!r)return null;
           const lv=scoreLvl(r.score),warn=r.checks.length;
-          return html`<button class="ps-mini" onClick=${e=>{e.stopPropagation();setPsOpen(true)}} title="Открыть результат прескоринга">${ic.gauge(14)}<span>Прескоринг</span><b class=${'num sc-'+lv[1]}>${r.score}</b><span class=${'lvl xs '+lv[1]}>${lv[0]}</span>${warn?html`<span class="ps-warn">${ic.info(12)} ${warn} ${plural(warn,'замечание','замечания','замечаний')}</span>`:''}</button>`})()}</div></div>
+          return html`<button class="ps-mini" onClick=${e=>{e.stopPropagation();setPsOpen(true)}} title="Открыть отчёт по рейтингу">${ic.gauge(14)}<span>Рейтинг</span><b class=${'num sc-'+lv[1]}>${r.score}</b><span class=${'lvl xs '+lv[1]}>${lv[0]}</span>${warn?html`<span class="ps-warn">${ic.info(12)} ${warn} ${plural(warn,'замечание','замечания','замечаний')}</span>`:''}</button>`})()}</div></div>
       ${p.removable&&html`<button class="part-x" aria-label="Убрать созаёмщика" onClick=${e=>{e.stopPropagation();removePart(p.id);p.id==='spouse'&&say('Супруг(а) больше не созаёмщик — переключатель в «Семейном положении» выключен')}}>${ic.x(16)}</button>`}
     </div>`)}</div></section>`;
 }
@@ -815,7 +815,7 @@ function PrescoreModal({onClose}){
         return {...m,[p.pid]:{...e,a:docs.length&&!e.a.recognized?{...e.a,...CO_PASSPORT,fio,passNum,recognized:true,fromPrescore:true}:{...e.a,fio:e.a.fio||fio,passNum:e.a.passNum||passNum},files:e.files.passport.length||!docs.length?e.files:{...e.files,passport:docs}}}})});
     onClose();say(r.people.length>1?'Данные участников перенесены в анкету — проверьте их на шаге «Персональные данные»':'Данные заёмщика перенесены в анкету')};
   const r=prescore;
-  return html`<${ModalShell} wide=${phase==='result'} title="Прескоринг" sub=${phase==='result'?'Предварительная оценка по данным БКИ от '+r.date:null} onClose=${onClose}>
+  return html`<${ModalShell} wide=${phase==='result'} title="Прескоринг" sub=${phase==='result'?'Оценка по данным БКИ от '+r.date+' · получена при оформлении сделки на платформе':null} onClose=${onClose}>
     ${phase==='form'&&html`<div class="stack">
       ${ppl.some(done)&&html`<p class="hint" style=${{margin:0}}>Проверенных участников заново не запрашиваем — бюро проверит только новых</p>`}
       ${ppl.map((p,i)=>done(p)?html`<div class="ps-done" key=${p.pid}><span class="avatar">${initials([p.last,p.first].join(' '))}</span>
@@ -830,11 +830,10 @@ function PrescoreModal({onClose}){
     ${phase==='loading'&&html`<div class="ps-load"><span class="spinner"></span><b>Запрашиваем кредитную историю</b><span class="desc">Обычно это занимает несколько секунд</span></div>`}
     ${phase==='result'&&html`<div class="stack">
       ${r.people.map((p,i)=>html`<${PsResult} key=${p.pid} p=${p} i=${i}/>`)}
-      ${r.people.length<4&&html`<button class="ps-add-btn" onClick=${add}>${ic.plus(16)}<b>Добавить созаёмщика</b><span>можно ещё ${4-r.people.length} — проверим только нового</span></button>`}
-      <div class="ps-reco">${r.people.length>1?'С учётом всех участников — ':''}${(m=>m>=861?'высокая':m>=633?'хорошая':'низкая')(Math.min(...r.people.map(p=>p.score)))} вероятность одобрения в ${r.banks} из ${r.total} банков подборки</div>
+      <div class="ps-reco">${r.people.length>1?'С учётом всех участников — ':''}${(m=>m>=861?'высокая':m>=633?'хорошая':'низкая')(Math.min(...r.people.map(p=>p.score)))} вероятность одобрения в ${r.banks??Math.round(calc.offers.length*(Math.min(...r.people.map(p=>p.score))>=861?0.8:Math.min(...r.people.map(p=>p.score))>=633?0.6:0.25))} из ${r.total??calc.offers.length} банков подборки</div>
     </div>
     <div class="modal-act"><button class="btn outline" style=${{marginRight:'auto'}} disabled=${pdfBusy} onClick=${downloadPdf}>${pdfBusy?html`<span class="spinner sm"></span>Готовим PDF`:html`${ic.download(16)}PDF для клиента`}</button>
-      <button class="btn outline" onClick=${newClient}>Проверить нового клиента</button><button class="btn primary" onClick=${toAnketa}>Продолжить · в анкету</button></div>`}
+      <button class="btn primary" onClick=${onClose}>Закрыть</button></div>`}
   <//>`;
 }
 /* Карточка банка из списка предложений. Значения — демо, детерминированы от позиции банка */
@@ -1480,11 +1479,11 @@ function Client(){
    Листинг и карточка сделки живут на существующей платформе. Наш процесс стартует из карточки сделки
    по сервису «Ипотека»: физлица уже заведены в карточке, их данные приходят в подбор, прескоринг и анкету */
 const LEGACY_PEOPLE=[
-  {id:'p1',fio:'Иванов Иван Иванович',birthDate:'17.04.1986',passNum:'6915 482731',phone:'+7 (900) 123-45-67',email:'ivanov@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',full:PASSPORT_DATA},
-  {id:'p2',fio:'Иванова Мария Петровна',birthDate:'02.09.1988',passNum:'6917 305114',phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',sex:'Женский',ep:null,full:CO_PASSPORT},
-  {id:'p3',fio:'Тестовый Покупатель Покупатьевич',birthDate:'01.01.1980',passNum:'0001 010101',phone:'+7 (900) 000-00-01',email:'buyer@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)'},
-  {id:'p4',fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',passNum:'4511 654321',phone:'+7 (912) 555-12-34',email:'a.smirnova@example.com',sex:'Женский',ep:null},
-  {id:'p5',fio:'Горская Елена Сергеевна',birthDate:'30.11.1990',passNum:'6510 778899',phone:'+7 (922) 101-20-30',email:'gorskaya@example.com',sex:'Женский',ep:null}];
+  {id:'p1',score:902,kind:'ok',fio:'Иванов Иван Иванович',birthDate:'17.04.1986',passNum:'6915 482731',phone:'+7 (900) 123-45-67',email:'ivanov@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',full:PASSPORT_DATA},
+  {id:'p2',score:744,kind:'fine',fio:'Иванова Мария Петровна',birthDate:'02.09.1988',passNum:'6917 305114',phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',sex:'Женский',ep:null,full:CO_PASSPORT},
+  {id:'p3',score:815,kind:'ok',fio:'Тестовый Покупатель Покупатьевич',birthDate:'01.01.1980',passNum:'0001 010101',phone:'+7 (900) 000-00-01',email:'buyer@example.com',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)'},
+  {id:'p4',score:968,kind:'ok',fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',passNum:'4511 654321',phone:'+7 (912) 555-12-34',email:'a.smirnova@example.com',sex:'Женский',ep:null},
+  {id:'p5',score:655,kind:'fine',fio:'Горская Елена Сергеевна',birthDate:'30.11.1990',passNum:'6510 778899',phone:'+7 (922) 101-20-30',email:'gorskaya@example.com',sex:'Женский',ep:null}];
 const personOf=id=>LEGACY_PEOPLE.find(p=>p.id===id);
 const shortFio=f=>{const [l,n='',m='']=f.split(' ');return l+' '+(n?n[0]+'. ':'')+(m?m[0]+'.':'')};
 const LEGACY_DEALS=[
@@ -1496,6 +1495,10 @@ const LEGACY_DEALS=[
   {id:'L-2571',parts:['p3'],obj:'г Москва, поселок Коммунарка|г Екатеринбург, ул. Профсоюзная, 1, «Жилой Комплекс №1»',contract:'',svc:{},created:'29.07.26',lkp:true,org:true}];
 const SERVICES=['Ипотека','Подписание документов','Аккредитив','Счёт эскроу','Безопасные расчеты','Массовая регистрация','Регистрация'];
 
+/* рейтинг участников уже посчитан на платформе при оформлении сделки — приходит вместе с карточками физлиц */
+const cardPrescore=ppl=>({date:new Date(Date.now()-2*864e5).toLocaleDateString('ru-RU'),banks:null,total:null,score:ppl[0].score,
+  people:ppl.map((p,i)=>{const rep=psReport(p.kind);const [ser,num]=p.passNum.split(' ');
+    return {pid:i?p.id:'main',name:p.fio,role:i?'Созаёмщик'+(ppl.length>2?' '+i:''):'Заёмщик',passport:p.passNum,score:p.score,report:rep,checks:psFlags(rep),form:{last:'',first:'',middle:'',series:ser,number:num,docs:[]}}})});
 function ScreensMenu(){
   const [open,setOpen]=useState(false); const ref=useRef(); const route=useRoute(); const {devJump}=useApp();
   useOutside(ref,()=>setOpen(false),open);
@@ -1626,7 +1629,8 @@ function Root(){
     startMortgage:ppl=>{const [m,...cs]=ppl;
       setA(fromCard(m));setFiles({passport:[],snils:[]});setCo(cs.map(p=>({id:p.id,name:p.fio})));
       setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[],snils:[]},done:{}}])));
-      setPrescore(null);setDone({});setSent([]);setSelected(new Set());setWho('main');
+      setPrescore(cardPrescore(ppl));
+      setDone({});setSent([]);setSelected(new Set());setWho('main');
       setClient({name:m.fio,phone:m.phone,email:m.email});setF(o=>({...o,birth:m.birthDate,sex:m.sex}));
       setLdeal(o=>({...o,mortgage:true}));go('podbor');
       setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
@@ -1669,6 +1673,7 @@ function Root(){
   const DEMO={...PASSPORT_DATA,recognized:true,phone:'+7 (900) 123-45-67',snils:'123-456-789 01',email:'ivanov@example.com',income:'180000',org:'ООО «Северсталь-Инфо»',orgInn:'7701234567',position:'Ведущий инженер',workPhone:'+7 (495) 123-45-67',startDate:'01.03.2021',edus:[{level:'Высшее',year:'2008',place:'ТвГУ',spec:'Прикладная информатика'}],eduLevel:'Высшее',expYears:'14',jobs3:'1',exp5:'5 лет и более'};
   const devJump=h=>{const i=order.indexOf(h);const need=h==='status'?order.length:i;
     if(i>=0||h==='status')setLdeal(o=>o.mortgage?o:{...o,parts:o.parts.length?o.parts:['p1'],mortgage:true});
+    if((i>=0||h==='status')&&!prescore)setPrescore(cardPrescore([personOf('p1')]));
     if(i>0||h==='status'){setA(o=>({...o,...DEMO}));setFiles(o=>o.passport.length?o:{...o,passport:[{name:'Паспорт.pdf',size:'1,8 МБ'}]});setDone(o=>{const n={...o};order.slice(0,need).forEach(k=>n[k]=true);return n})}
     if(h&&h!=='client'&&h!=='podbor'&&!selected.size)setSelected(new Set(['Абсолют Банк','Уралсиб']));
     if(h==='status'){setSign(o=>({...o,status:'signed'}));setSent(s=>s.length?s:[{name:'Абсолют Банк',status:'sent'},{name:'Уралсиб',status:'sent'}])}
