@@ -1414,9 +1414,11 @@ function PickedBanks({onRemove}){
 /* Прескоринг в боковой колонке: до проверки — короткое объяснение и кнопка, после — рейтинг и вход в отчёт */
 /* Боковая карточка «Участники заявки»: данные физлиц из карточки сделки, переключение между ними и прескоринг.
    Данные для прескоринга уже есть, поэтому это не отдельный блок прескоринга, а блок участников с рейтингом */
-function PartiesCard(){
-  const {parts,partOf,prescore,setPsOpen}=useApp();
-  const [sel,setSel]=useState('main'); const id=parts.some(p=>p.id===sel)?sel:'main';
+function PartiesCard({step}){
+  const {parts,partOf,prescore,setPsOpen,who,switchTo}=useApp();
+  const inAnketa=['personal','family','income'].includes(step);
+  const [sel0,setSel0]=useState('main'); const sel=inAnketa?who:sel0; const setSel=inAnketa?(x=>x!==who&&switchTo(x,step)):setSel0;
+  const id=parts.some(p=>p.id===sel)?sel:'main';
   const p=partOf(id), card=p.a.cardId&&personOf(p.a.cardId), r=pplOf(prescore).find(x=>x.pid===id), lv=r&&scoreLvl(r.score);
   const checked=pplOf(prescore).length, noInc=id!=='main'&&!p.a.useIncome;
   const rows=[['Дата рождения',p.a.birthDate],['Паспорт',p.a.passNum],['Телефон',p.a.phone],['Почта',p.a.email]].filter(x=>x[1]);
@@ -1460,7 +1462,7 @@ function StepsNav({current}){
   return html`<section class="side-card"><h4>Шаги анкеты</h4><div class="steps">${STEPS.map(([k,n],i)=>{const cur=k===current, d=done[k]&&!cur;
     /* у созаёмщика этого шага нет — данные о семье берём у заёмщика */
     if(pd&&k==='family')return html`<div class="step skip" aria-disabled="true"><span class="n">${ic.minus(14)}</span><span class="t">${n}<small>Берём из анкеты заёмщика</small></span></div>`;
-    return d?html`<button class="step done" onClick=${()=>go(k)}><span class="n">${ic.check(14)}</span><span class="t">${n}${cd[k]&&html`<small>Из карточки сделки</small>`}</span>${ic.chevR(18)}</button>`
+    return d?html`<button class="step done" onClick=${()=>go(k)}><span class="n">${ic.check(14)}</span><span class="t">${n}</span>${ic.chevR(18)}</button>`
       :html`<div class=${'step'+(cur?' cur':' locked')} aria-current=${cur?'step':null} aria-disabled=${!cur}><span class="n">${i+1}</span><span class="t">${n}</span></div>`})}</div></section>`;
 }
 /* Помощь: компактная строка с экспертом; чат открывается в модалке, история и непрочитанные живут в Root */
@@ -1564,11 +1566,12 @@ function WhoBar({step}){
       <small>${p.a.useIncome?'Доход созаёмщика добавим к доходу заёмщика — заполните его на шаге «Доход и работа»':'Банк оценит платёжеспособность по доходу заёмщика. У созаёмщика заполним только занятость, место работы и стаж'}</small></div>`}</div>`;
 }
 function AnketaPage({step,children,onNext,extraSide,alert,primary='Продолжить'}){
-  const {flowBack,who}=useApp(); const idx=STEPS.findIndex(s=>s[0]===step);
+  const {flowBack,who,selected,setSelected,sent,say}=useApp(); const idx=STEPS.findIndex(s=>s[0]===step);
+  const rmBank=n=>{if(sent.some(x=>x.name===n)){say('В '+n+' заявка уже отправлена — убрать банк нельзя');return}if(selected.size<2){say('В заявке должен остаться хотя бы один банк');return}setSelected(o=>{const x=new Set(o);x.delete(n);return x})};
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
-    <div class="main-col">${step!=='signing'&&html`<${Participants} step=${step}/>`}<section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
-    <aside class="side">${step==='signing'&&html`<${PartiesCard}/>`}<${CreditParams}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
+    <div class="main-col"><section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
+    <aside class="side"><${PartiesCard} step=${step}/><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
     <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
 }
 /* run validation; returns true if ok */
@@ -2218,7 +2221,7 @@ const KID_N=['Нет','1','2','3','4','5','6'];
 const parseD=s=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s||'');if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()===+m[1]&&d.getMonth()===+m[2]-1?d:null};
 const ageOf=d=>{const n=new Date();let y=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))y--;return y};
 function Family(){
-  const {a,setA,markDone,f}=useApp(); const v=useValidation();
+  const {a,setA,markDone,f,co}=useApp(); const v=useValidation();
   const set=(k,val)=>{setA(o=>({...o,[k]:val}));v.clear(k)};
   const fam=/Семейная/.test(f.program);
   const n=a.kids==='Нет'?0:+a.kids||0;
@@ -2237,15 +2240,13 @@ function Family(){
     if(v.run(r)){markDone('family');go('income')}};
   return html`<${AnketaPage} step="family" onNext=${next} alert=${firstErrAlert(v.errs,'Не хватает данных о семье')}>
     <div class="stack"><h1 class="sec">Семейное положение</h1><p class="desc">Укажите семейное положение и количество несовершеннолетних детей</p>
-      ${(a.cardKeys||[]).includes('marital')&&html`<${Alert} title="Из карточки сделки">В карточке: «${a.maritalL}». Уточните детей и исключение супруга из сделки — в карточке их нет<//>`}
       ${fam&&html`<${Alert} title="Выбрана семейная ипотека">Нужен хотя бы один ребёнок младше 7 лет на дату кредитного договора или ребёнок с инвалидностью до 18 лет. Свидетельства о рождении обязательны<//>`}
       <div class="grid g3">
         <${SelectField} label="Семейное положение" value=${a.marital} items=${['Холост / не замужем','Женат / замужем','В разводе','Вдовец / вдова','Гражданский брак']} onPick=${x=>set('marital',x)}/>
         <${SelectField} label="Супруг исключён из сделки" value=${a.spouseExcluded} items=${['Нет','Да, по брачному договору','Да, по нотариальному согласию']} onPick=${x=>set('spouseExcluded',x)}/>
         <${SelectField} label="Несовершеннолетние дети" value=${KID_N.includes(a.kids)?a.kids:'Нет'} items=${KID_N} error=${v.errs.kids} helper=${fam?'Обязательно для семейной ипотеки':null} onPick=${x=>{setKids(x);v.clear('kids')}}/>
       </div>
-      ${a.marital==='Женат / замужем'&&html`<${Switch} checked=${a.spouseCo} onChange=${x=>set('spouseCo',x)} label="Супруг(а) участвует как созаёмщик"/>`}
-      ${a.spouseCo&&html`<${Alert} title="Добавим созаёмщика после основной анкеты">Ссылку на анкету для супруга(и) можно будет отправить на шаге подписания<//>`}
+      ${a.marital==='Женат / замужем'&&!co.length&&html`<${Switch} checked=${a.spouseCo} onChange=${x=>set('spouseCo',x)} label="Супруг(а) участвует как созаёмщик"/>`}
       ${n>0&&html`<div class="kids-grid">${kids.map((k,i)=>{const d=parseD(k.bd),age=d&&d<=new Date()?ageOf(d):null;return html`<div class="kid-card" key=${'kid'+i}>
         <div class="kid-h"><h3>Ребёнок ${i+1}</h3>${age!=null&&age<18&&html`<span class="kid-age">${age===0?'до года':age+' '+plural(age,'год','года','лет')}</span>`}</div>
         <${Field} id=${'k-bd'+i} label=${'Дата рождения ребёнка '+(i+1)} value=${k.bd} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" error=${v.errs['cbd'+i]} onChange=${x=>updK(i,'bd',x)}/>
