@@ -2174,15 +2174,11 @@ function CardSummary({a,keys,onEdit}){
 /* Карточка неполная: алерт со списком недостающего (по клику — к полю) и оранжевая подсветка этих полей */
 const GAP_IDS={fio:'p-fio',birthDate:'p-bd',birthPlace:'p-place',passNum:'p-ser',passDate:'p-iss',passCode:'p-code',passWho:'p-who',regAddr:'p-addr',phone:'p-phone',snils:'p-snils',email:'p-mail'};
 function CardGaps({a,files}){
-  const miss=PERSONAL_REQ.filter(k=>!has(a,k)); const noScan=!files.passport.length;
-  const from=(a.cardKeys||[]).filter(k=>CARD_LABELS[k]&&has(a,k)).length;
-  const items=[...(noScan?[['up-pass','Скан паспорта']]:[]),...miss.map(k=>[GAP_IDS[k],CARD_LABELS[k]])];
-  const toField=id=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.focus&&el.focus(),300)};
-  const css=items.map(([id])=>id==='up-pass'?'.upz:has(+#up-pass)':'.field:has(#'+id+')').join(',');
-  return html`${items.length?html`<style>${css}{border-color:var(--color-warning-text)!important;box-shadow:0 0 0 1px var(--color-warning-text)}</style>`:null}
-    <div class=${'alert'+(items.length?' warning':'')} role="note">${items.length?ic.warn(20):ic.check(20)}<div><b>${items.length?'Дозаполните данные из карточки сделки':'Карточка сделки полная — проверьте данные'}</b>
-      <p style=${{margin:'2px 0 0'}}>Из карточки подставлено ${from} ${plural(from,'поле','поля','полей')}.${items.length?' Не хватает — поля подсвечены:':''}</p>
-      ${items.length?html`<div class="gap-chips">${items.map(([id,l])=>html`<button class="gap-chip" onClick=${()=>toField(id)}>${l}</button>`)}</div>`:null}</div></div>`;
+  /* неполная карточка: без алерта — только подсвечиваем незаполненные поля */
+  const ids=[...(!files.passport.length?['up-pass']:[]),...PERSONAL_REQ.filter(k=>!has(a,k)).map(k=>GAP_IDS[k])];
+  if(!ids.length)return null;
+  const css=ids.map(id=>id==='up-pass'?'.upz:has(+#up-pass)':'.field:has(#'+id+')').join(',');
+  return html`<style>${css}{border-color:var(--color-warning-text)!important;box-shadow:0 0 0 1px var(--color-warning-text)}</style>`;
 }
 function Personal(){
   const app=useApp(); const {a,setA,files,setFiles,markDone,sber,say,who}=app; const v=useValidation();
@@ -2703,7 +2699,9 @@ function LegacyDeal(){
   const found=LEGACY_PEOPLE.filter(p=>!ldeal.parts.includes(p.id)&&(!q||p.fio.toLowerCase().includes(q.toLowerCase())));
   const pick=p=>{setLdeal(o=>({...o,parts:[...o.parts,p.id]}));setQ('');setFocus(false);setAdding(false)};
   const ready=ps.length>0;
-  const onMortgage=()=>{if(!ready){say('Сначала добавьте участника сделки');return}if(ldeal.mortgage){go(app.mortgageRoute());return}setStart(true)};
+  const onMortgage=()=>{if(!ready){say('Сначала добавьте участника сделки');return}if(ldeal.mortgage){go(app.mortgageRoute());return}
+    /* первый участник сделки — заёмщик, остальные — созаёмщики (до 4 человек в заявке) */
+    app.startMortgage(ps.slice(0,4))};
   return html`<div class="lg"><${LegacyHeader} title="Карточка сделки"/>
     <div class="lg-card"><div class="lg-main">
       <h1 class="lg-h1">Карточка сделки</h1>
