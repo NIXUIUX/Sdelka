@@ -1536,7 +1536,7 @@ function StepsNav({current}){
   return html`<section class="side-card"><h4>Шаги анкеты</h4><div class="steps">${items.map((x,i)=>{const cur=isCur(x);
     const t=html`<span class="t">${x.n}${x.sub&&html`<small>${x.sub}</small>`}</span>`;
     return x.d&&!cur?html`<button class="step done" key=${i} onClick=${()=>open(x)}><span class="n">${ic.check(14)}</span>${t}${ic.chevR(18)}</button>`
-      :!cur&&x.k!=='signing'&&(x===firstOpen||items.find(y=>y.pid===x.pid&&y.k!=='podbor'&&!y.d)===x)?html`<button class="step next" key=${i} onClick=${()=>open(x)}><span class="n">${i+1}</span>${t}${ic.chevR(18)}</button>`
+      :!cur&&(x===firstOpen||(x.k!=='signing'&&items.find(y=>y.pid===x.pid&&y.k!=='podbor'&&!y.d)===x))?html`<button class="step next" key=${i} onClick=${()=>open(x)}><span class="n">${i+1}</span>${t}${ic.chevR(18)}</button>`
       :html`<div class=${'step'+(cur?' cur':' locked')} key=${i} aria-current=${cur?'step':null} aria-disabled=${!cur}><span class="n">${i+1}</span>${t}</div>`})}</div></section>`;
 }
 /* Помощь: компактная строка с экспертом; чат открывается в модалке, история и непрочитанные живут в Root */
