@@ -1441,7 +1441,7 @@ function ApprovedParams({b,o,onSave}){
   const [edit,setEdit]=useState(false); const [d,setD]=useState({sum:String(base.sum),rate:String(base.rate).replace('.',','),term:String(base.term)});
   const pay=annuity(base.sum,base.rate,base.term); const until=new Date(Date.now()+90*864e5).toLocaleDateString('ru-RU');
   const save=()=>{const sum=+digits(d.sum),rate=parseFloat(d.rate.replace(',','.')),term=+digits(d.term);if(!sum||!rate||!term)return;onSave({sum,rate,term});setEdit(false)};
-  return html`<div class=${'appr'+(less&&!edit?' appr-less':'')}>
+  return html`<div class="appr">
     <div class="row" style=${{justifyContent:'space-between'}}><div class="row" style=${{gap:'8px'}}><span class="appr-ic">${ic.badgeCheck(18)}</span><h3>Параметры одобрения</h3></div>
       ${!edit&&html`<button class="btn outline s" onClick=${()=>setEdit(true)}>Изменить</button>`}</div>
     ${edit?html`<div class="grid g3">
@@ -1449,11 +1449,10 @@ function ApprovedParams({b,o,onSave}){
         <${Field} id="ap-rate" label="Ставка, %" value=${d.rate} inputMode="decimal" onChange=${x=>setD({...d,rate:x.replace(/[^\d,.]/g,'').slice(0,5)})}/>
         <${Field} id="ap-term" label="Срок, лет" value=${d.term} mask="years" onChange=${x=>setD({...d,term:x})}/></div>
       <div class="row-btns"><button class="btn outline s" onClick=${()=>setEdit(false)}>Отмена</button><button class="btn primary s" onClick=${save}>Сохранить</button></div>`
-    :html`${less&&html`<div class="appr-note">${ic.warn(18)}<div><b>Банк одобрил меньшую сумму — на ${rub(gap)}</b><span>Чтобы сохранить сделку, первый взнос нужно увеличить до ${rub(f.down+gap)}. Обсудите с клиентом или отправьте заявку в другой банк</span></div></div>`}
-      <div class="appr-grid num">
+    :html`<div class="appr-grid num">
         <div class=${less?'diff':''}><span>Сумма кредита</span><b>${rub(base.sum)}</b>${less&&html`<small>Запрашивали ${rub(req)}</small>`}</div><div><span>Ставка</span><b class="ok">${pct(base.rate)}</b></div>
-        <div><span>Срок</span><b>${years(base.term)}</b></div><div class=${less?'diff':''}><span>Платёж в месяц</span><b>${rub(pay)}</b>${less&&html`<small>Было ${rub(annuity(req,o.rate,calc.termOf(b.name)))}</small>`}</div>
-        <div class=${less?'diff':''}><span>Первый взнос</span><b>${rub(f.down+(less?gap:0))}</b>${less&&html`<small>Было ${rub(f.down)}</small>`}</div><div><span>Решение действует до</span><b>${until}</b></div></div>
+        <div><span>Срок</span><b>${years(base.term)}</b></div><div><span>Платёж в месяц</span><b>${rub(pay)}</b></div>
+        <div><span>Первый взнос</span><b>${rub(f.down)}</b></div><div><span>Решение действует до</span><b>${until}</b></div></div>
       <p class="desc" style=${{fontSize:'12px',margin:0}}>Направляли: ${pct(o.rate)} · ${rub(calc.loanOf(b.name))} · ${years(calc.termOf(b.name))}${b.appr?' · параметры изменены вручную':''}</p>`}
   </div>`;
 }
@@ -1469,7 +1468,7 @@ function Status(){
     if(idx<0){say('Новых решений пока нет');return}
     const nl=list.map((x,i)=>i===idx?{...x,status:'approved'}:x);setSent(nl);say(nl[idx].name+': заявка одобрена')};
   const saveAppr=v=>{setSent(list.map(x=>x.name===b.name?{...x,appr:v}:x));say('Параметры одобрения сохранены')};
-  const badge=(s,n)=>s==='approved'&&n&&!(sent.find(x=>x.name===n)||{}).appr&&bankDecision(n,offer(n),calc,f,app.parts).cut?html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Одобрено частично</span>`:s==='approved'?html`<${Badge} tone="success">Одобрено<//>`:html`<${Badge} tone="accent">Отправлено<//>`;
+  const badge=(s,n)=>s==='approved'?html`<${Badge} tone="success">Одобрено<//>`:html`<${Badge} tone="accent">Отправлено<//>`;
   const files=['Анкета и согласие.pdf','Паспорт.pdf','СНИЛС.pdf','Справка о доходах.pdf','Свидетельство.pdf'];
   const myMails=mails[b.name]||[];
   const sendMail=()=>{if(!draft.trim()&&!att.length){say('Напишите текст письма или приложите файл');return}const t=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
