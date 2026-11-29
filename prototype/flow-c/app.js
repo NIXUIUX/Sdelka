@@ -361,7 +361,7 @@ function AddCoModal({onClose,onPicked}){
     </div><//>`;
 }
 function PartiesCard({step,readOnly}){
-  const {parts,partOf,prescore,setPsOpen,who,switchTo,removePart,say}=useApp(); const [addOpen,setAddOpen]=useState(false);
+  const {parts,partOf,prescore,setPsOpen,who,switchTo,removePart,say}=useApp(); const [addOpen,setAddOpen]=useState(false); const [more,setMore]=useState(false);
   const inAnketa=['personal','family','income'].includes(step);
   const [sel0,setSel0]=useState('main'); const sel=inAnketa?who:sel0; const setSel=inAnketa?(x=>x!==who&&switchTo(x,step)):setSel0;
   const id=parts.some(p=>p.id===sel)?sel:'main';
@@ -376,8 +376,9 @@ function PartiesCard({step,readOnly}){
         ${s&&html`<i class=${'pc-dot sc-bg-'+scoreLvl(s.score)[1]} aria-label=${'Рейтинг '+s.score}></i>`}</button>`})}</div>`}
     <div class="pc-body" role="tabpanel">
       <div class="pc-name"><b>${p.name||'Новый участник'}</b><span class="pc-tags"><span class="pc-role">${p.role}</span>${noInc&&html`<span class="noinc">Доход не учитывается</span>`}</span></div>
-      ${rows.length?html`<dl class="pc-dl">${rows.map(([k,v])=>html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}
-        ${card&&html`<div><dt>ЭП</dt><dd>${card.ep?html`<span class="pc-ep">${ic.key(12)} до ${card.ep.replace(/^до /,'').replace(/ \(.*/,'')}</span>`:'Нет'}</dd></div>`}</dl>`
+      ${rows.length?html`<button class="pc-more" aria-expanded=${more} onClick=${()=>setMore(!more)}>${more?'Скрыть данные':'Данные участника'}<span class=${'cp-chev'+(more?' up':'')}>${ic.chev(16)}</span></button>
+      ${more&&html`<dl class="pc-dl">${rows.map(([k,v])=>html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}
+        ${card&&html`<div><dt>ЭП</dt><dd>${card.ep?html`<span class="pc-ep">${ic.key(12)} до ${card.ep.replace(/^до /,'').replace(/ \(.*/,'')}</span>`:'Нет'}</dd></div>`}</dl>`}`
         :html`<p class="desc" style=${{margin:0}}>Данные появятся после заполнения анкеты</p>`}
       <div class="pc-score">${r?html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг<small>на ${prescore.date}</small></span><b class=${'num sc-'+lv[1]}>${r.score}</b><span class=${'lvl xs '+lv[1]}>${lv[0]}</span></div>
           <div class="ps-scale"><i style=${{left:(r.score/999*100)+'%'}}></i></div>`
