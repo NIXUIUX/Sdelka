@@ -905,3 +905,6 @@ body{margin:0}
 .sign-phone{flex-wrap:nowrap;align-items:center;gap:20px}.sign-phone>.stack{min-width:0}
 @media(max-width:640px){.sign-phone{flex-wrap:wrap;gap:12px}.sign-phone .btn{white-space:normal}}
 @media(max-width:640px){.anketa .btn{max-width:100%;white-space:normal;height:auto;min-height:44px}}
+.mail-att{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mail-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--color-border-default);border-radius:10px;font-size:13px;background:var(--color-surface-white);max-width:100%;overflow-wrap:anywhere}
+.mail-chip small{color:var(--color-text-secondary)}

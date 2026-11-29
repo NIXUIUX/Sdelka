@@ -1456,7 +1456,7 @@ function Status(){
   const app=useApp(); const {sent,setSent,calc,f,say,setSelected}=app;
   const list=sent.length?sent:[{name:'Абсолют Банк',status:'sent'},{name:'Уралсиб',status:'sent'}];
   const [cur,setCur]=useState(list[0].name); const [openMail,setOpenMail]=useState(true); const [ans,setAns]=useState(false);
-  const [exp,setExp]=useState(null); const [compose,setCompose]=useState(false); const [mails,setMails]=useState({}); const [draft,setDraft]=useState('');
+  const [exp,setExp]=useState(null); const [compose,setCompose]=useState(false); const [mails,setMails]=useState({}); const [draft,setDraft]=useState(''); const [att,setAtt]=useState([]);
   const [updated,setUpdated]=useState('сегодня в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
   const offer=n=>calc.offers.find(o=>o.name===n)||calc.offers[0];
   const b=list.find(x=>x.name===cur)||list[0]; const o=offer(b.name); const ini=(BANKS.find(x=>x[0]===b.name)||['','??'])[1];
@@ -1467,8 +1467,8 @@ function Status(){
   const badge=s=>s==='approved'?html`<${Badge} tone="success">Одобрено<//>`:html`<${Badge} tone="accent">Отправлено<//>`;
   const files=['Анкета и согласие.pdf','Паспорт.pdf','СНИЛС.pdf','Справка о доходах.pdf','Свидетельство.pdf'];
   const myMails=mails[b.name]||[];
-  const sendMail=()=>{if(!draft.trim()){say('Напишите текст письма');return}const t=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-    setMails(m=>({...m,[b.name]:[...(m[b.name]||[]),{text:draft.trim(),t}]}));setDraft('');setCompose(false);say('Письмо отправлено в '+b.name)};
+  const sendMail=()=>{if(!draft.trim()&&!att.length){say('Напишите текст письма или приложите файл');return}const t=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    setMails(m=>({...m,[b.name]:[...(m[b.name]||[]),{text:draft.trim(),t,files:att}]}));setDraft('');setAtt([]);setCompose(false);say('Письмо отправлено в '+b.name)};
   const bankRows=x=>{const ox=offer(x.name),ap=x.appr||(x.status==='approved'?{sum:calc.loanOf(x.name),rate:+(ox.rate-0.4).toFixed(2),term:calc.termOf(x.name)}:null);
     const r=ap?{sum:ap.sum,rate:ap.rate,term:ap.term}:{sum:calc.loanOf(x.name),rate:ox.rate,term:calc.termOf(x.name)};
     return [['Ставка',pct(r.rate)],['Платёж в месяц',rub(annuity(r.sum,r.rate,r.term))],['Сумма кредита',rub(r.sum)],['Срок',years(r.term)],['Первый взнос',rub(f.down)],['Программа',f.program]]};
@@ -1487,9 +1487,11 @@ function Status(){
           ${compose&&html`<div class="compose">
             <p class="desc" style=${{fontSize:'13px',margin:0}}><b style=${{color:'var(--color-text-primary)'}}>Кому:</b> ${b.name} · ${app.recipsOf(b.name).join(', ')}<br/><b style=${{color:'var(--color-text-primary)'}}>Тема:</b> Re: Новая заявка на ипотеку № ${app.dealId}</p>
             <label class="field ta" for="mail-text"><span class="lab">Текст письма</span><textarea id="mail-text" rows="4" placeholder="Например: направляем дополнительные документы по заявке" value=${draft} onInput=${e=>setDraft(e.target.value)}></textarea></label>
-            <div class="row-btns"><button class="btn outline s" onClick=${()=>{setCompose(false);setDraft('')}}>Отмена</button><button class="btn primary s" onClick=${sendMail}>${ic.send(16)} Отправить</button></div></div>`}
+            <${UploadZone} id="mail-att" title="Вложения" multiple onFiles=${fs=>setAtt(o=>[...o,...fs.map(fileObj)])}/>
+            ${att.length?html`<div class="grid g2">${att.map((x,i)=>html`<${FileItem} f=${x} onRemove=${()=>setAtt(o=>o.filter((_,j)=>j!==i))}/>`)}</div>`:null}
+            <div class="row-btns"><button class="btn outline s" onClick=${()=>{setCompose(false);setDraft('');setAtt([])}}>Отмена</button><button class="btn primary s" onClick=${sendMail}>${ic.send(16)} Отправить</button></div></div>`}
           ${myMails.slice().reverse().map(m=>html`<div class="mail"><div class="row" style=${{flexWrap:'nowrap'}}><span class="icon-tile">${ic.send(18)}</span><div style=${{flex:1}}><b style=${{fontSize:'14px'}}>Письмо в банк</b><div class="desc" style=${{fontSize:'12px'}}>Дмитрий Сорокин</div></div><span class="desc" style=${{fontSize:'12px'}}>${m.t}</span></div>
-            <div class="mail-body"><p style=${{whiteSpace:'pre-wrap'}}>${m.text}</p></div></div>`)}
+            <div class="mail-body">${m.text&&html`<p style=${{whiteSpace:'pre-wrap'}}>${m.text}</p>`}${m.files&&m.files.length?html`<div class="mail-att">${m.files.map(x=>html`<span class="mail-chip">${ic.clip(14)} ${x.name} <small>${x.size}</small></span>`)}</div>`:null}</div></div>`)}
           <div class="mail"><button class="row" style=${{flexWrap:'nowrap',width:'100%',textAlign:'left'}} onClick=${()=>setOpenMail(!openMail)} aria-expanded=${openMail}>
               <span class="icon-tile">${ic.send(18)}</span><div style=${{flex:1}}><b style=${{fontSize:'14px'}}>Письмо с заявкой</b><div class="desc" style=${{fontSize:'12px'}}>Исходный пакет и направленные условия</div></div><span class="desc" style=${{fontSize:'12px'}}>${fmtAt(b.at).split(', ')[1]}</span><span class=${'cp-chev'+(openMail?' up':'')}>${ic.chev(18)}</span></button>
             ${openMail&&html`<div class="mail-body"><p><b>Получатели:</b> ${app.recipsOf(b.name).join(', ')}</p><p><b>Тема:</b> Новая заявка на ипотеку № ${app.dealId}</p>
