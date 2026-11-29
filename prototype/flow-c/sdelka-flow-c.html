@@ -2484,16 +2484,6 @@ function Signing(){
     <div class="stack"><h1 class="sec">Получатели в банках</h1><p class="desc">На какие почты банка отправить анкету — можно выбрать несколько</p>
       <div class="grid g2">${banks.map(n=>html`<${MultiSelectField} key=${n} label=${n} options=${mailsOf(n)} value=${app.recipsOf(n)} error=${mailErr[n]}
         onChange=${v=>{app.setRecipsOf(n,v);setMailErr(o=>({...o,[n]:''}))}} note="Доступные адреса получателей определяются настройками пользователя и подразделения банка"/>`)}</div></div>
-    <div class="stack"><h1 class="sec">Кратко по заявке</h1>
-      <div class="mini-sum">${app.parts.map(p=>{const x=app.partOf(p.id),pa=x.a;
-        const inc=+digits(pa.income||'')+(pa.jobs||[]).reduce((t,j)=>t+(+digits(j.income||'')||0),0);
-        const kids=pa.kids&&pa.kids!=='Нет'?'детей: '+pa.kids:'без детей';
-        const line=[pa.birthDate&&'род. '+pa.birthDate,pa.passNum&&'паспорт '+pa.passNum,p.id==='main'&&pa.marital&&pa.marital.toLowerCase()+', '+kids,
-          pa.empType&&(p.id!=='main'&&!pa.useIncome?pa.empType+', доход не учитывается':pa.empType+(inc?', '+rub(inc)+' / мес':'')),pa.org].filter(Boolean).join(' · ');
-        return html`<div class="ms-i" key=${p.id}><span class="avatar">${x.name?initials(x.name):x.i+1}</span><div class="tx"><b>${x.name||'Новый участник'} <small>${x.role}</small></b><span>${line||'Анкета не заполнена'}</span></div>
-          ${!x.filled&&html`<span class="ms-warn">Анкета не заполнена</span>`}</div>`})}
-        <div class="ms-i ms-credit"><span class="avatar">${ic.file(16)}</span><div class="tx"><b>${f.program} <small>кредит</small></b><span>${rub(calc.loan)} · ${years(f.term)} · ${banks.length} ${plural(banks.length,'банк','банка','банков')}</span></div></div>
-      </div></div>
 <//>`;
 }
 /* ---------- 1.6 Статус ---------- */
