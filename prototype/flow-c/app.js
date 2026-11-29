@@ -1372,27 +1372,13 @@ function Signing(){
     <b style=${{marginTop:'8px'}}>Банки-получатели</b>${banks.map(b=>html`<div class="row" style=${{justifyContent:'space-between'}}><span>${b}</span><${Badge} tone=${sign.status==='signed'?'success':'neutral'}>${sign.status==='signed'?'Готово':'Ждёт подписи'}<//></div>`)}</section>`;
   return html`<${AnketaPage} step="signing" onNext=${toBanks} primary="Отправить в банки" extraSide=${pkg}
       alert=${needSign&&html`<${Alert} type="warning" title="Документы ещё не подписаны">Выберите способ подписания для участника и завершите его — после этого пакет уйдёт в ${banks.length} ${plural(banks.length,'банк','банка','банков')}.<//>`}>
-    <div class="stack"><h1 class="sec">Проверьте данные заявки</h1><p class="desc">Краткая сводка по шагам анкеты. Если что-то не так — вернитесь к нужному разделу</p>
-      <div class="sum">${summary.map(([k,t,d])=>html`<div class="sum-row" key=${t}><span class=${'tick'+(app.done[k]?'':' no')}>${app.done[k]?ic.check(14):'!'}</span><div class="tx"><b>${t}</b><small>${d}</small></div><a class="link" href=${'#'+k}>Изменить</a></div>`)}</div></div>
-    <div class="stack"><h1 class="sec">Участники анкеты</h1><p class="desc">На кого оформляется анкета — данные из анкет участников</p>
-      <div class="sign-parts">${app.parts.map(p=>{const x=app.partOf(p.id),pa=x.a;
-        const inc=+digits(pa.income||'')+(pa.jobs||[]).reduce((t,j)=>t+(+digits(j.income||'')||0),0);
-        const rows=[['Дата рождения',pa.birthDate],['Паспорт',pa.passNum],['Телефон',pa.phone],['СНИЛС',pa.snils],['Доход',inc?rub(inc)+' / мес':''],['Работа',pa.org]];
-        return html`<div class="sp" key=${p.id}><div class="sp-h"><span class="avatar">${x.name?initials(x.name):x.i+1}</span>
-            <div class="tx"><b>${x.name||'Новый участник'}</b><small>${x.role}</small></div>
-            ${x.filled?html`<${Badge} tone="success">Анкета заполнена<//>`:html`<button class="btn outline s" onClick=${()=>app.switchTo(p.id,'personal')||go('personal')}>Заполнить анкету</button>`}</div>
-          ${x.filled&&html`<div class="sp-dl num">${rows.filter(r=>r[1]).map(([k,v])=>html`<div class="sp-i"><span>${k}</span><b>${v}</b></div>`)}</div>`}</div>`})}</div></div>
-    <div class="stack"><h1 class="sec">Документы</h1><div class="grid g2">${docs.map(d=>html`<${FileItem} f=${d}/>`)}</div></div>
-    <div class="stack"><h1 class="sec">Получатели в банках</h1><p class="desc">На какие почты банка отправить анкету — можно выбрать несколько</p>
-      <div class="grid g2">${banks.map(n=>html`<${MultiSelectField} key=${n} label=${n} options=${mailsOf(n)} value=${app.recipsOf(n)} error=${mailErr[n]}
-        onChange=${v=>{app.setRecipsOf(n,v);setMailErr(o=>({...o,[n]:''}))}} note="Доступные адреса получателей определяются настройками пользователя и подразделения банка"/>`)}</div></div>
     <div class="stack"><h1 class="sec">Способ подписания</h1><p class="desc">Каждый участник выбирает удобный способ подписания анкеты и согласия</p>
       <div class="participant">
         <div class="p-head"><span class="avatar">ИИ</span><div class="tx"><h3>${a.fio||'Заёмщик'}</h3><small>Заёмщик · анкета и согласие</small></div>${statusBadge}</div>
         ${sign.status==='signed'?html`<div class="hero-blue ok"><span class="icon-tile">${ic.badgeCheck(24)}</span><h3>Документы подписаны</h3><p>Анкета и согласие готовы к отправке. Нажмите «Отправить в банки»</p>
             <button class="link" onClick=${()=>{setS({status:'none',agree:false,drawn:false,paperFiles:[]});setClearKey(k=>k+1)}}>Подписать заново</button></div>`
         :html`<div class="segtabs" role="tablist">${[['phone','На телефоне'],['paper','Бумажная версия'],['screen','На экране']].map(([k,n])=>html`<button role="tab" aria-selected=${sign.method===k} class=${sign.method===k?'on':''} onClick=${()=>{setS({method:k});v.setErrs({})}}>${n}</button>`)}</div>
-        ${sign.method==='phone'&&html`<div class="row" style=${{flexWrap:'nowrap',alignItems:'center',gap:'20px'}}><span class="icon-tile blue" style=${{width:'72px',height:'72px',borderRadius:'16px'}}>${ic.phone(28)}</span>
+        ${sign.method==='phone'&&html`<div class="row sign-phone"><span class="icon-tile blue" style=${{width:'72px',height:'72px',borderRadius:'16px'}}>${ic.phone(28)}</span>
           <div class="stack" style=${{gap:'12px'}}><h3>Отправьте ссылку участнику</h3><p class="desc" style=${{fontSize:'13px'}}>+7 (900) 123-45-67 · отдельная ссылка на анкету и согласие</p>
             <div>${sign.status==='sent'?html`<span class="desc" style=${{fontSize:'13px'}}>${ic.clock(14)} Ждём, пока клиент подпишет по ссылке…</span>`:html`<button class="btn outline" onClick=${sendSms}>${ic.send(16)} Отправить ссылку по СМС</button>`}</div></div></div>`}
         ${sign.method==='paper'&&html`<div class="stack">
@@ -1407,7 +1393,21 @@ function Signing(){
           <div><${Checkbox} showLabel checked=${sign.agree} onChange=${x=>{setS({agree:x});v.clear('agree')}} label="Ознакомлен с документами"/><${FieldError} text=${v.errs.agree}/></div>
           <div><${SignaturePad} clearKey=${clearKey} error=${v.errs.drawn} onDraw=${d=>{setSign(o=>({...o,drawn:d}));if(d)v.clear('drawn')}}/><${FieldError} text=${v.errs.drawn}/></div>
           <div class="row-btns"><button class="btn outline" onClick=${()=>setClearKey(k=>k+1)}>Очистить</button><button class="btn outline" onClick=${()=>{setS({drawn:true});v.clear('drawn');say('Подпись из профиля клиента вставлена')}}>Вставить подпись</button><button class="btn outline" onClick=${signScreen}>${ic.check(16)} Подписать документы</button></div></div>`}`}
-      </div></div><//>`;
+      </div></div>
+    <div class="stack"><h1 class="sec">Получатели в банках</h1><p class="desc">На какие почты банка отправить анкету — можно выбрать несколько</p>
+      <div class="grid g2">${banks.map(n=>html`<${MultiSelectField} key=${n} label=${n} options=${mailsOf(n)} value=${app.recipsOf(n)} error=${mailErr[n]}
+        onChange=${v=>{app.setRecipsOf(n,v);setMailErr(o=>({...o,[n]:''}))}} note="Доступные адреса получателей определяются настройками пользователя и подразделения банка"/>`)}</div></div>
+    <div class="stack"><h1 class="sec">Кратко по заявке</h1>
+      <div class="mini-sum">${app.parts.map(p=>{const x=app.partOf(p.id),pa=x.a;
+        const inc=+digits(pa.income||'')+(pa.jobs||[]).reduce((t,j)=>t+(+digits(j.income||'')||0),0);
+        const kids=pa.kids&&pa.kids!=='Нет'?'детей: '+pa.kids:'без детей';
+        const line=[pa.birthDate&&'род. '+pa.birthDate,pa.passNum&&'паспорт '+pa.passNum,p.id==='main'&&pa.marital&&pa.marital.toLowerCase()+', '+kids,
+          pa.empType&&(p.id!=='main'&&!pa.useIncome?pa.empType+', доход не учитывается':pa.empType+(inc?', '+rub(inc)+' / мес':'')),pa.org].filter(Boolean).join(' · ');
+        return html`<div class="ms-i" key=${p.id}><span class="avatar">${x.name?initials(x.name):x.i+1}</span><div class="tx"><b>${x.name||'Новый участник'} <small>${x.role}</small></b><span>${line||'Анкета не заполнена'}</span></div>
+          ${!x.filled&&html`<span class="ms-warn">Анкета не заполнена</span>`}</div>`})}
+        <div class="ms-i ms-credit"><span class="avatar">${ic.file(16)}</span><div class="tx"><b>${f.program} <small>кредит</small></b><span>${rub(calc.loan)} · ${years(f.term)} · ${banks.length} ${plural(banks.length,'банк','банка','банков')}</span></div></div>
+      </div></div>
+<//>`;
 }
 /* ---------- 1.6 Статус ---------- */
 /* Параметры, на которых банк одобрил заявку; брокер может поправить их по ответу банка */
