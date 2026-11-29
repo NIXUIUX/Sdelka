@@ -559,6 +559,11 @@ const firstErrAlert=(errs,title)=>{const keys=Object.keys(errs);if(!keys.length)
   return html`<${Alert} type="warning" title=${title}>${txt}<//>`};
 
 /* ---------- 1.0 Подбор условий ---------- */
+/* «Клиент и платёжеспособность» из подбора → те же поля анкеты заёмщика */
+const clientToAnketa=(f,o)=>({...o,
+  ...(f.birth?{birthDate:f.birth}:{}),gender:f.sex||o.gender,empType:f.emp||o.empType,
+  proof:f.proof==='Без подтверждения дохода'?'По 2 документам | Без подтверждения дохода':(f.proof||o.proof),
+  ...(f.salaryBank&&f.salaryBank!=='Не выбран'?{salaryBank:f.salaryBank}:{}),...(f.income>0?{income:String(f.income)}:{})});
 function Podbor(){
   const app=useApp(); const {f:s,setF,selected,setSelected,calc,say,sent}=app;
   const set=p=>setF(o=>({...o,...p}));
@@ -689,7 +694,7 @@ function Podbor(){
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}
     secondary="Отправить предложение на почту" onSecondary=${()=>goNext(()=>setModal('offer'))}
-    primary="Продолжить" onPrimary=${()=>goNext(()=>{app.markDone('podbor');go(['personal','family','income'].filter(k=>STEPS.some(x=>x[0]===k)).find(k=>!app.done[k])||'personal')})}/>
+    primary="Продолжить" onPrimary=${()=>goNext(()=>{app.markDone('podbor');app.setMainA(o=>clientToAnketa(s,o));go(['personal','family','income'].filter(k=>STEPS.some(x=>x[0]===k)).find(k=>!app.done[k])||'personal')})}/>
   ${modal==='domrf'&&html`<${DomrfModal} initial=${s.domrf} onClose=${()=>setModal(null)} onApply=${d=>{set({domrf:d,subsidyOn:true});setModal(null);say('Условия ДОМ.РФ применены')}}/>`}
   ${modal==='offer'&&html`<${OfferModal} onClose=${()=>setModal(null)}/>`}
   ${bankInfo&&html`<${BankModal} name=${bankInfo} onClose=${()=>setBankInfo(null)} onToggle=${toggleSel}/>`}`;
