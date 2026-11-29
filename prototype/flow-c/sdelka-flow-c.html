@@ -1071,6 +1071,10 @@ body{margin:0}
 .ac-row:hover,.ac-row:focus-visible{background:var(--color-surface-card)}
 .ac-t{flex:1;min-width:0;display:flex;flex-direction:column}.ac-t b{font-weight:600;font-size:14px}.ac-t small{font-size:12px;color:var(--color-text-secondary)}
 .ac-sc{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.ac-wrap{display:flex;flex-direction:column}
+.ac-search.open{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.ac-drop{border:1px solid var(--color-action-primary);border-top:0;border-radius:0 0 16px 16px;padding:6px;display:flex;flex-direction:column;max-height:280px;overflow-y:auto;box-shadow:0 12px 24px rgba(17,24,39,.08)}
+.ac-empty{margin:8px;font-size:13px}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1427,16 +1431,16 @@ function AddCoModal({onClose,onPicked}){
   const {parts,addPart}=useApp(); const [q,setQ]=useState(''); const ref=useRef();
   useEffect(()=>{ref.current&&ref.current.focus()},[]);
   const inApp=new Set(parts.map(p=>p.id)); const base=LEGACY_PEOPLE.filter(p=>!inApp.has(p.id)&&!(inApp.has('main')&&false));
-  const list=base.filter(p=>!q.trim()||p.fio.toLowerCase().includes(q.trim().toLowerCase()));
+  const qq=q.trim().toLowerCase(); const list=qq.length<2?[]:base.filter(p=>p.fio.toLowerCase().split(' ').some(w=>w.startsWith(qq))||p.fio.toLowerCase().includes(qq)).slice(0,6);
   const pick=p=>onPicked(addPart(p));
-  return html`<${ModalShell} title="Добавить созаёмщика" sub=${'Найдите человека в базе физлиц или добавьте нового · можно ещё '+(4-parts.length)} onClose=${onClose}>
+  return html`<${ModalShell} title="Добавить созаёмщика" onClose=${onClose}>
     <div class="stack" style=${{gap:'12px'}}>
-      <label class="field ac-search">${ic.search(18)}<input ref=${ref} value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Фамилия, имя или отчество" aria-label="Поиск по базе физлиц"/></label>
-      <div class="ac-list" role="listbox">${list.map(p=>html`<button role="option" class="ac-row" onClick=${()=>pick(p)}><span class="avatar">${initials(p.fio)}</span>
+      <div class="ac-wrap"><label class=${'field ac-search'+(qq.length>=2?' open':'')}>${ic.search(18)}<input ref=${ref} value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Фамилия, имя или отчество" aria-label="Поиск по базе физлиц"/></label>
+      ${qq.length>=2&&html`<div class="ac-drop" role="listbox">${list.map(p=>html`<button role="option" class="ac-row" onClick=${()=>pick(p)}><span class="avatar">${initials(p.fio)}</span>
           <span class="ac-t"><b>${p.fio}</b><small>${[p.birthDate&&'род. '+p.birthDate,p.passNum&&'паспорт '+p.passNum].filter(Boolean).join(' · ')}</small></span>
           ${p.score&&html`<span class=${'ac-sc sc-'+scoreLvl(p.score)[1]}>${p.score}</span>`}</button>`)}
-        ${!list.length&&html`<p class="desc" style=${{margin:'8px 0'}}>В базе никого не нашли${q?' по запросу «'+q+'»':''}</p>`}</div>
-      <button class="ps-add-btn" onClick=${()=>onPicked(addPart(null,q))}>${ic.plus(16)}<b>Добавить нового участника</b><span>анкету заполните здесь, после остальных или переключившись на него</span></button>
+        ${!list.length&&html`<p class="desc ac-empty">В базе никого не нашли по запросу «${q.trim()}»</p>`}</div>`}</div>
+      <button class="ps-add-btn" onClick=${()=>onPicked(addPart(null,q))}>${ic.plus(16)}<b>Добавить нового участника</b></button>
     </div><//>`;
 }
 function PartiesCard({step}){
