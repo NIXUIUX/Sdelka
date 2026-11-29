@@ -2511,7 +2511,7 @@ function Signing(){
   const pkg=html`<section class="side-card"><span class="icon-tile blue">${ic.shield(20)}</span><div><h4>Пакет к отправке</h4><p class="desc" style=${{fontSize:'13px'}}>Каждый участник подписывает свою анкету и согласие</p></div>
     <div class="row" style=${{flexWrap:'nowrap'}}><span style=${{color:'var(--color-text-secondary)'}}>${ic.file(20)}</span><div style=${{flex:1}}><b style=${{fontSize:'14px'}}>${a.fio||'Заёмщик'}</b><div class="desc" style=${{fontSize:'12px'}}>Анкета и согласие · ${sign.status==='signed'?'подписаны':'ожидают подпись'}</div></div><span style=${{color:sign.status==='signed'?'var(--color-success)':'var(--color-text-secondary)'}}>${sign.status==='signed'?ic.badgeCheck(18):ic.clock(18)}</span></div>
     <b style=${{marginTop:'8px'}}>Банки-получатели</b>${banks.map(b=>html`<div class="row" style=${{justifyContent:'space-between'}}><span>${b}</span><${Badge} tone=${sign.status==='signed'?'success':'neutral'}>${sign.status==='signed'?'Готово':'Ждёт подписи'}<//></div>`)}</section>`;
-  return html`<${AnketaPage} step="signing" onNext=${toBanks} primary="Отправить в банки" extraSide=${pkg}
+  return html`<${AnketaPage} step="signing" onNext=${toBanks} primary="Отправить в банки"
       alert=${needSign&&html`<${Alert} type="warning" title="Документы ещё не подписаны">Выберите способ подписания для каждого участника и завершите его — после этого пакет уйдёт в ${banks.length} ${plural(banks.length,'банк','банка','банков')}.<//>`}>
     <div class="stack"><h1 class="sec">Способ подписания</h1><p class="desc">Каждый участник выбирает удобный способ подписания анкеты и согласия</p>
       ${app.parts.map(p=>html`<${SignCard} key=${p.id} pid=${p.id}/>`)}
