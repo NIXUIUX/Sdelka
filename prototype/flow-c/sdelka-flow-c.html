@@ -1048,6 +1048,21 @@ body{margin:0}
 .lg-fill{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:#5c636a}.lg-fill i{width:14px;height:5px;border-radius:2px;background:#dcdfe2}.lg-fill i:nth-child(3){margin-right:6px}
 .lg-fill.l1 i:nth-child(-n+1),.lg-fill.l2 i:nth-child(-n+2),.lg-fill.l3 i:nth-child(-n+3){background:#2f9e63}
 .lg-fill.l1 i:nth-child(1){background:#e5a00d}
+.lg-pcard{width:min(880px,calc(100vw - 32px));padding:0;gap:0;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.lg-pcard-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 28px 16px;border-bottom:1px solid var(--color-border-default)}
+.lg-pcard-h h2{margin:0 0 6px;font-size:24px}.lg-pcard-h p{margin:0}
+.lg-pcard-b{overflow-y:auto;padding:0 28px 24px;display:flex;flex-direction:column}
+.lg-pcard-b section{display:flex;flex-direction:column;gap:12px}
+.lg-pcard-b .lg-cap{margin:28px 0 4px}
+.lg-pcard-b .hint,.lg-pcard-b .desc{margin:0}
+.lg-pcard .modal-act{padding:16px 28px;border-top:1px solid var(--color-border-default);margin:0}
+.pc-row{display:flex;align-items:center;gap:16px}.pc-lab{font-size:14px;color:var(--color-text-secondary)}
+.pc-seg{align-self:flex-start}
+@media(max-width:640px){.lg-pcard{width:100%;max-height:100vh;border-radius:0}.lg-pcard-h,.lg-pcard-b,.lg-pcard .modal-act{padding-left:16px;padding-right:16px}}
+.alert p{font-size:13px;line-height:18px;color:var(--color-text-secondary)}
+.gap-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gap-chip{border:1px solid var(--color-warning-text);background:var(--color-surface-white);color:var(--color-warning-text);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.gap-chip:hover{background:var(--color-warning-bg)}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -2114,14 +2129,27 @@ function CardSummary({a,keys,onEdit}){
       <button class="link" onClick=${onEdit}>${ic.pen(14)} Изменить</button></div>
     <dl class="cs-dl">${list.map(k=>html`<div key=${k}><dt>${CARD_LABELS[k]}</dt><dd>${a[k]}</dd></div>`)}</dl></div>`;
 }
+/* Карточка неполная: алерт со списком недостающего (по клику — к полю) и оранжевая подсветка этих полей */
+const GAP_IDS={fio:'p-fio',birthDate:'p-bd',birthPlace:'p-place',passNum:'p-ser',passDate:'p-iss',passCode:'p-code',passWho:'p-who',regAddr:'p-addr',phone:'p-phone',snils:'p-snils',email:'p-mail'};
+function CardGaps({a,files}){
+  const miss=PERSONAL_REQ.filter(k=>!has(a,k)); const noScan=!files.passport.length;
+  const from=(a.cardKeys||[]).filter(k=>CARD_LABELS[k]&&has(a,k)).length;
+  const items=[...(noScan?[['up-pass','Скан паспорта']]:[]),...miss.map(k=>[GAP_IDS[k],CARD_LABELS[k]])];
+  const toField=id=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.focus&&el.focus(),300)};
+  const css=items.map(([id])=>id==='up-pass'?'.upz:has(+#up-pass)':'.field:has(#'+id+')').join(',');
+  return html`${items.length?html`<style>${css}{border-color:var(--color-warning-text)!important;box-shadow:0 0 0 1px var(--color-warning-text)}</style>`:null}
+    <div class=${'alert'+(items.length?' warning':'')} role="note">${items.length?ic.warn(20):ic.check(20)}<div><b>${items.length?'Дозаполните данные из карточки сделки':'Карточка сделки полная — проверьте данные'}</b>
+      <p style=${{margin:'2px 0 0'}}>Из карточки подставлено ${from} ${plural(from,'поле','поля','полей')}.${items.length?' Не хватает — поля подсвечены:':''}</p>
+      ${items.length?html`<div class="gap-chips">${items.map(([id,l])=>html`<button class="gap-chip" onClick=${()=>toField(id)}>${l}</button>`)}</div>`:null}</div></div>`;
+}
 function Personal(){
   const app=useApp(); const {a,setA,files,setFiles,markDone,sber,say,who}=app; const v=useValidation();
   const set=(k,val)=>{setA(o=>({...o,[k]:val}));v.clear(k)};
   const [recog,setRecog]=useState(false);
   /* поля из карточки сделки показываем сводкой; в форме — только недостающие. «Изменить» раскрывает всю форму */
-  const [edit,setEdit]=useState(false); const ck=a.cardKeys||[]; const need=k=>edit||!a.fromCard||!ck.includes(k)||!has(a,k);
+  const [edit,setEdit]=useState(false); const ck=a.cardKeys||[]; const need=k=>true;
   const uploadPassport=fs=>{if(!fs.length)return;setFiles(o=>({...o,passport:[...o.passport,...fs.map(fileObj)]}));v.setErrs({});
-    setRecog(true);setTimeout(()=>{setA(o=>{const card=o.cardId&&personOf(o.cardId);const src=card?(card.full||{...PASSPORT_DATA,fio:card.fio,birthDate:card.birthDate,passNum:card.passNum}):(who==='main'?PASSPORT_DATA:CO_PASSPORT);return {...o,...src,recognized:true,fromPrescore:false}});setRecog(false);say('Паспорт распознан — данные подставлены в поля')},1500)};
+    setRecog(true);setTimeout(()=>{setA(o=>{const card=o.cardId&&personOf(o.cardId);const src=card?{...(card.id==='p1'?PASSPORT_DATA:card.id==='p2'?CO_PASSPORT:PASSPORT_DATA),...card.card}:(who==='main'?PASSPORT_DATA:CO_PASSPORT);return {...o,...src,recognized:true,fromPrescore:false}});setRecog(false);say('Паспорт распознан — данные подставлены в поля')},1500)};
   const R=a.recognized;
   const man=(k,id,label,ph,helper,mask='text',im)=>R?html`<${Field} id=${id} label=${label} value=${a[k]} disabled helper="Распознано из паспорта"/>`:html`<${Field} id=${id} label=${label} value=${a[k]} placeholder=${ph} helper=${helper} mask=${mask} inputMode=${im} error=${v.errs[k]} onChange=${x=>set(k,x)}/>`;
   const req=(k,msg)=>!R&&!String(a[k]).trim()?msg:'';
@@ -2139,7 +2167,7 @@ function Personal(){
       ...(a.prevPassport&&!a.firstPassport?{prevSer:digits(a.prevSer||'').length!==4?'Серия — 4 цифры':'',prevNo:digits(a.prevNo||'').length!==6?'Номер — 6 цифр':'',prevDate:!/^\d{2}\.\d{2}\.\d{4}$/.test(a.prevDate||'')?'Введите дату в формате дд.мм.гггг':''}:{}),
       ...(sber?{income:!+digits(a.income||'')?'Укажите ежемесячный доход после вычета налогов':'',monthsHere:a.monthsHere===''||a.monthsHere==null?'Укажите, сколько месяцев клиент работает на текущем месте':''}:{})})){markDone('personal');app.flowNext('personal')} };
   return html`<${AnketaPage} step="personal" onNext=${next} alert=${firstErrAlert(v.errs,'Чтобы перейти дальше, заполните недостающие данные')}>
-    <div class="stack"><h1 class="sec">Персональные данные</h1><p class="desc">${a.fromCard&&!edit?(PERSONAL_REQ.some(need)?'Часть данных уже есть в карточке сделки — заполните недостающее':'Все персональные данные есть в карточке сделки — проверьте и продолжайте'):'Загрузите паспорт и СНИЛС для заполнения данных или введите реквизиты вручную'}</p>
+    <div class="stack"><h1 class="sec">Персональные данные</h1><p class="desc">${a.fromCard?'Данные из карточки сделки уже подставлены в поля — проверьте их и заполните недостающее':'Загрузите паспорт и СНИЛС для заполнения данных или введите реквизиты вручную'}</p>
       <div class="grid g2">
         <div class="stack" style=${{gap:'12px'}}><${UploadZone} id="up-pass" title="Паспорт РФ" error=${v.errs.passport} onFiles=${uploadPassport}/>
           ${recog&&html`<p class="helper" role="status">${ic.clock(14)} Распознаём паспорт — заполним поля автоматически…</p>`}
@@ -2147,7 +2175,7 @@ function Personal(){
         <div class="stack" style=${{gap:'12px'}}><${UploadZone} id="up-snils" title="СНИЛС" onFiles=${fs=>{setFiles(o=>({...o,snils:[...o.snils,...fs.map(fileObj)]}));set('snils',who==='main'?'123-456-789 01':'234-567-890 12');say('Номер СНИЛС распознан и подставлен в поле')}}/>
           ${files.snils.map((f,i)=>html`<${FileItem} f=${f} onRemove=${()=>setFiles(o=>({...o,snils:o.snils.filter((_,j)=>j!==i)}))}/>`)}</div>
       </div>
-      ${a.fromCard&&!edit&&html`<${CardSummary} a=${a} keys=${ck} onEdit=${()=>setEdit(true)}/>`}
+      ${a.fromCard&&html`<${CardGaps} a=${a} files=${files}/>`}
       ${R&&html`<${Alert} title=${a.fromPrescore&&files.passport.some(f=>f.from)?'Данные паспорта подтянуты из прескоринга':'Данные распознаны из паспорта'}>Проверьте их — если что-то не так, загрузите более чёткий скан<//>`}
       <div class="grid g2" style=${{marginTop:'8px'}}>
         ${need('fio')&&man('fio','p-fio','ФИО','Фамилия, имя, отчество','Как в паспорте','name')}
@@ -2209,7 +2237,7 @@ function Family(){
     if(v.run(r)){markDone('family');go('income')}};
   return html`<${AnketaPage} step="family" onNext=${next} alert=${firstErrAlert(v.errs,'Не хватает данных о семье')}>
     <div class="stack"><h1 class="sec">Семейное положение</h1><p class="desc">Укажите семейное положение и количество несовершеннолетних детей</p>
-      ${(a.cardKeys||[]).includes('marital')&&html`<${Alert} title="Из карточки сделки">Семейное положение и дети уже есть в карточке — проверьте, не изменилось ли что-то<//>`}
+      ${(a.cardKeys||[]).includes('marital')&&html`<${Alert} title="Из карточки сделки">В карточке: «${a.maritalL}». Уточните детей и исключение супруга из сделки — в карточке их нет<//>`}
       ${fam&&html`<${Alert} title="Выбрана семейная ипотека">Нужен хотя бы один ребёнок младше 7 лет на дату кредитного договора или ребёнок с инвалидностью до 18 лет. Свидетельства о рождении обязательны<//>`}
       <div class="grid g3">
         <${SelectField} label="Семейное положение" value=${a.marital} items=${['Холост / не замужем','Женат / замужем','В разводе','Вдовец / вдова','Гражданский брак']} onPick=${x=>set('marital',x)}/>
@@ -2546,25 +2574,37 @@ function Client(){
 /* ================= Легаси: обзор.сделка.рф =================
    Листинг и карточка сделки живут на существующей платформе. Наш процесс стартует из карточки сделки
    по сервису «Ипотека»: физлица уже заведены в карточке, их данные приходят в подбор, прескоринг и анкету */
-/* Карточки физлиц на платформе заполнены по-разному: от «ФИО и паспорт для прескоринга» до почти полной анкеты.
-   card — поля, которые уже есть в карточке; docs — сканы в карточке. По ним решаем, какие шаги анкеты брокеру заполнять */
-const CARD_P1={...PASSPORT_DATA,phone:'+7 (900) 123-45-67',email:'ivanov@example.com',gender:'Мужской',snils:'123-456-789 01',inn:'771234567890',changedName:'Не менялось',
-  marital:'Женат / замужем',spouseExcluded:'Нет',kids:'2',children:[{bd:'12.03.2017',docs:[{name:'Свидетельство о рождении 1.pdf',size:'0,9 МБ'}],dis:false},{bd:'01.06.2021',docs:[{name:'Свидетельство о рождении 2.pdf',size:'1,1 МБ'}],dis:false}]};
-const CARD_P2={...CO_PASSPORT,phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',gender:'Женский'};
+/* Карточка физлица на платформе (как в их форме): ФИО, пол, дата и место рождения, семейное положение (в браке / нет),
+   телефон, почта, паспорт РФ (серия, номер, когда выдан, код, кем выдан, скан), адрес регистрации, ИНН + скан, СНИЛС + скан.
+   Детей, смены ФИО, фактического адреса и прошлых паспортов в карточке нет — их всегда спрашиваем в анкете.
+   Карточки заполнены по-разному: от «ФИО и паспорт для прескоринга» до почти полной */
+const CARD_FIELDS=[['fio','ФИО'],['gender','Пол'],['birthDate','Дата рождения'],['birthPlace','Место рождения'],['maritalL','Семейное положение'],['phone','Телефон'],['email','Email'],
+  ['passNum','Серия и номер паспорта'],['passDate','Когда выдан'],['passCode','Код подразделения'],['passWho','Кем выдан'],['regAddr','Адрес регистрации'],['inn','ИНН'],['snils','СНИЛС']];
+const CARD_DOCS=[['passport','Скан паспорта'],['inn','Скан ИНН'],['snils','Скан СНИЛС']];
+const doc=(n,sz)=>[{name:n,size:sz}];
 const LEGACY_PEOPLE=[
-  {id:'p1',score:902,kind:'ok',level:'full',fio:'Иванов Иван Иванович',birthDate:'17.04.1986',passNum:'6915 482731',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',card:CARD_P1,
-    docs:{passport:[{name:'Паспорт.pdf',size:'1,8 МБ'}],snils:[{name:'СНИЛС.pdf',size:'0,4 МБ'}]}},
-  {id:'p2',score:744,kind:'fine',level:'half',fio:'Иванова Мария Петровна',birthDate:'02.09.1988',passNum:'6917 305114',sex:'Женский',ep:null,card:CARD_P2,docs:{passport:[{name:'Паспорт.pdf',size:'2,1 МБ'}],snils:[]}},
-  {id:'p3',score:815,kind:'ok',level:'min',fio:'Тестовый Покупатель Покупатьевич',birthDate:'',passNum:'0001 010101',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',card:{fio:'Тестовый Покупатель Покупатьевич',passNum:'0001 010101'},docs:{passport:[],snils:[]}},
-  {id:'p4',score:968,kind:'ok',level:'half',fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',passNum:'4511 654321',sex:'Женский',ep:null,
-    card:{fio:'Смирнова Анна Сергеевна',birthDate:'12.05.1992',birthPlace:'г. Екатеринбург',passNum:'4511 654321',passDate:'20.05.2012',passCode:'660-003',passWho:'ГУ МВД России по Свердловской области',regAddr:'г. Екатеринбург, ул. Малышева, д. 5, кв. 12',phone:'+7 (912) 555-12-34',gender:'Женский'},docs:{passport:[],snils:[]}},
-  {id:'p5',score:655,kind:'fine',level:'min',fio:'Горская Елена Сергеевна',birthDate:'',passNum:'6510 778899',sex:'Женский',ep:null,card:{fio:'Горская Елена Сергеевна',passNum:'6510 778899'},docs:{passport:[],snils:[]}}];
-const CARD_LEVEL={min:['Минимальная','ФИО и паспорт — только для прескоринга',1],half:['Частичная','Паспорт и контакты, без СНИЛС и семьи',2],full:['Почти полная','Не хватает дохода и образования',3]};
-const PERSONAL_REQ=['fio','birthDate','birthPlace','passNum','passDate','passCode','passWho','regAddr','phone','snils','email'];
+  {id:'p1',score:902,kind:'ok',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',
+    card:{...PASSPORT_DATA,gender:'Мужской',maritalL:'Состоит в браке',phone:'+7 (900) 123-45-67',email:'ivanov@example.com',inn:'771234567890',snils:'123-456-789 01'},
+    docs:{passport:doc('Паспорт.pdf','1,8 МБ'),inn:doc('ИНН.pdf','0,3 МБ'),snils:doc('СНИЛС.pdf','0,4 МБ')}},
+  {id:'p2',score:744,kind:'fine',sex:'Женский',ep:null,
+    card:{fio:CO_PASSPORT.fio,gender:'Женский',birthDate:CO_PASSPORT.birthDate,birthPlace:CO_PASSPORT.birthPlace,phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',
+      passNum:CO_PASSPORT.passNum,passDate:CO_PASSPORT.passDate,passCode:CO_PASSPORT.passCode,passWho:CO_PASSPORT.passWho},
+    docs:{passport:doc('Паспорт.pdf','2,1 МБ'),inn:[],snils:[]}},
+  {id:'p3',score:815,kind:'ok',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',card:{fio:'Тестовый Покупатель Покупатьевич',passNum:'0001 010101'},docs:{passport:[],inn:[],snils:[]}},
+  {id:'p4',score:968,kind:'ok',sex:'Женский',ep:null,
+    card:{fio:'Смирнова Анна Сергеевна',gender:'Женский',birthDate:'12.05.1992',birthPlace:'г. Екатеринбург',maritalL:'Не состоит в браке',phone:'+7 (912) 555-12-34',
+      passNum:'4511 654321',passDate:'20.05.2012',passCode:'660-003',passWho:'ГУ МВД России по Свердловской области',regAddr:'г. Екатеринбург, ул. Малышева, д. 5, кв. 12'},
+    docs:{passport:[],inn:[],snils:[]}},
+  {id:'p5',score:655,kind:'fine',sex:'Женский',ep:null,card:{fio:'Горская Елена Сергеевна',passNum:'6510 778899'},docs:{passport:[],inn:[],snils:[]}}];
+/* верхние поля для списков — из карточки */
+LEGACY_PEOPLE.forEach(p=>Object.defineProperties(p,{fio:{get(){return this.card.fio}},birthDate:{get(){return this.card.birthDate||''}},passNum:{get(){return this.card.passNum||''}}}));
 const has=(o,k)=>o[k]!=null&&String(o[k]).trim()!=='';
-/* какие шаги анкеты закрыты карточкой */
-const cardSteps=p=>({personal:PERSONAL_REQ.every(k=>has(p.card,k))&&p.docs.passport.length>0,family:has(p.card,'marital')&&has(p.card,'kids')});
-const todoOf=(p,isMain)=>{const c=cardSteps(p);return [!c.personal&&'персональные данные',isMain&&!c.family&&'семья','доход и образование'].filter(Boolean)};
+const cardFill=p=>{const n=CARD_FIELDS.filter(([k])=>has(p.card,k)).length+CARD_DOCS.filter(([k])=>p.docs[k].length).length;return n/(CARD_FIELDS.length+CARD_DOCS.length)};
+const levelOf=p=>{const f=cardFill(p);return f<0.3?['Минимальная',1]:f<0.85?['Частичная',2]:['Почти полная',3]};
+const PERSONAL_REQ=['fio','birthDate','birthPlace','passNum','passDate','passCode','passWho','regAddr','phone','snils','email'];
+/* какие шаги анкеты закрыты карточкой: персональные — если есть все поля и скан паспорта; семья — никогда (детей в карточке нет) */
+const cardSteps=p=>({personal:PERSONAL_REQ.every(k=>has(p.card,k))&&p.docs.passport.length>0,family:false});
+const todoOf=(p,isMain)=>{const c=cardSteps(p);return [!c.personal&&(PERSONAL_REQ.some(k=>has(p.card,k)&&k!=='fio'&&k!=='passNum')?'недостающие персональные данные':'персональные данные'),isMain&&(has(p.card,'maritalL')?'детей':'семью'),'доход и образование'].filter(Boolean)};
 const personOf=id=>LEGACY_PEOPLE.find(p=>p.id===id);
 const shortFio=f=>{const [l,n='',m='']=f.split(' ');return l+' '+(n?n[0]+'. ':'')+(m?m[0]+'.':'')};
 const LEGACY_DEALS=[
@@ -2614,7 +2654,7 @@ function LegacyList(){
 }
 function LegacyDeal(){
   const app=useApp(); const {ldeal,setLdeal,say,dealId}=app;
-  const [q,setQ]=useState(''); const [focus,setFocus]=useState(false); const [adding,setAdding]=useState(!ldeal.parts.length); const [start,setStart]=useState(false);
+  const [q,setQ]=useState(''); const [focus,setFocus]=useState(false); const [adding,setAdding]=useState(!ldeal.parts.length); const [start,setStart]=useState(false); const [editP,setEditP]=useState(null);
   const box=useRef(); useOutside(box,()=>setFocus(false),focus);
   const ps=ldeal.parts.map(personOf);
   const found=LEGACY_PEOPLE.filter(p=>!ldeal.parts.includes(p.id)&&(!q||p.fio.toLowerCase().includes(q.toLowerCase())));
@@ -2629,8 +2669,8 @@ function LegacyDeal(){
       <div class="lg-input">${ic.search(22)}<span>Найдите и выберите ЛПР или <a>создайте нового</a></span></div>
       <h2 class="lg-cap">Участники сделки</h2>
       ${ps.map(p=>html`<div class="lg-person" key=${p.id}><span class="lg-ava">${p.fio.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
-        <div class="lg-pt"><b>${p.fio}</b><span>Дата рождения: ${p.birthDate||'не указана'}</span><span>Паспорт: ${p.passNum}</span>${p.ep?html`<span class="lg-ep">${ic.key(12)} Есть ЭП (${p.ep})</span>`:html`<span class="lg-noep">Нет ЭП</span>`}<span class=${'lg-fill l'+CARD_LEVEL[p.level][2]} title=${CARD_LEVEL[p.level][1]}><i></i><i></i><i></i>Карточка: ${CARD_LEVEL[p.level][0].toLowerCase()}</span></div>
-        <span class="lg-acts"><button aria-label="Выпуск ЭП" onClick=${()=>say('Выпуск ЭП — функция существующей платформы')}>${ic.key(22)}</button><button aria-label="Редактировать" onClick=${()=>say('Редактирование физлица — функция существующей платформы')}>${ic.edit(22)}</button>
+        <div class="lg-pt"><b>${p.fio}</b><span>Дата рождения: ${p.birthDate||'не указана'}</span><span>Паспорт: ${p.passNum}</span>${p.ep?html`<span class="lg-ep">${ic.key(12)} Есть ЭП (${p.ep})</span>`:html`<span class="lg-noep">Нет ЭП</span>`}<span class=${'lg-fill l'+levelOf(p)[1]}><i></i><i></i><i></i>Карточка заполнена на ${Math.round(cardFill(p)*100)}%</span></div>
+        <span class="lg-acts"><button aria-label="Выпуск ЭП" onClick=${()=>say('Выпуск ЭП — функция существующей платформы')}>${ic.key(22)}</button><button aria-label="Редактировать карточку физлица" onClick=${()=>setEditP(p)}>${ic.edit(22)}</button>
           <button class="del" aria-label="Удалить участника" onClick=${()=>setLdeal(o=>({...o,parts:o.parts.filter(x=>x!==p.id)}))}>${ic.trash(22)}</button></span></div>`)}
       ${adding||!ps.length?html`<div class="lg-pick" ref=${box}><label class=${'lg-input'+(focus?' on':'')}>${ic.search(22)}<input value=${q} onFocus=${()=>setFocus(true)} onInput=${e=>{setQ(e.target.value);setFocus(true)}} placeholder="Найдите и выберите покупателя из базы или создайте нового" aria-label="Поиск участника"/></label>
           ${focus&&html`<div class="lg-drop" role="listbox">${found.map(p=>html`<button role="option" onClick=${()=>pick(p)}>${p.fio}${p.birthDate?' • '+p.birthDate:''}</button>`)}${!found.length&&html`<p class="lg-mute">Никого не нашли</p>`}
@@ -2646,7 +2686,48 @@ function LegacyDeal(){
         :html`<button class=${'lg-svc-tile'+(ready?'':' off')} disabled=${!ready} onClick=${()=>i===0?onMortgage():say(n+' — сервис существующей платформы')}><b>${n}</b>${ready&&html`<span class="lg-plus">${ic.plus(22)}</span>`}</button>`)}
       ${!ready&&html`<p class="lg-side-hint">Сервисы станут доступны, когда в сделке появится участник</p>`}
     </aside></div>
-    ${start&&html`<${MortgageStart} people=${ps} onClose=${()=>setStart(false)}/>`}</div>`;
+    ${start&&html`<${MortgageStart} people=${ps} onClose=${()=>setStart(false)}/>`}
+    ${editP&&html`<${PersonCard} p=${editP} onClose=${()=>setEditP(null)} onSave=${(card,docs)=>{editP.card=card;editP.docs=docs;setLdeal(o=>({...o}));setEditP(null);say('Карточка физлица сохранена')}}/>`}</div>`;
+}
+/* Карточка физлица на платформе — их форма: быстрое заполнение по сканам, персональная информация, семейное положение,
+   контакты, паспорт РФ, адрес, ИНН, СНИЛС. Здесь же видно, насколько карточка заполнена */
+function PersonCard({p,onClose,onSave}){
+  const {say}=useApp();
+  const [c,setC]=useState({...p.card}); const [d,setD]=useState({passport:[...p.docs.passport],inn:[...p.docs.inn],snils:[...p.docs.snils]});
+  const [fio0,fio1,fio2]=(c.fio||'').split(' ');
+  const setFio=(i,v)=>{const parts=[fio0||'',fio1||'',fio2||''];parts[i]=v.trim();setC(o=>({...o,fio:parts.join(' ').trim()}))};
+  const set=k=>v=>setC(o=>({...o,[k]:v}));
+  const demo=p.id==='p2'?CO_PASSPORT:PASSPORT_DATA;
+  const upPass=fs=>{if(!fs.length)return;setD(o=>({...o,passport:fs.map(fileObj)}));const fill={};['birthDate','birthPlace','passNum','passDate','passCode','passWho','regAddr'].forEach(k=>{if(!has(c,k))fill[k]=demo[k]});
+    setC(o=>({...o,...fill}));say('Паспорт распознан — пустые поля заполнены')};
+  const upSnils=fs=>{if(!fs.length)return;setD(o=>({...o,snils:fs.map(fileObj)}));if(!has(c,'snils'))setC(o=>({...o,snils:'234-567-890 12'}));say('СНИЛС распознан')};
+  const tmp={card:c,docs:d}; const pct=Math.round(cardFill(tmp)*100);
+  const F=(k,label,o={})=>html`<${Field} id=${'pc-'+k} label=${label} value=${c[k]||''} mask=${o.mask} placeholder=${o.ph} inputMode=${o.im} onChange=${set(k)}/>`;
+  const Seg=(k,items)=>html`<div class="ms-seg pc-seg" role="radiogroup">${items.map(x=>html`<button role="radio" aria-checked=${c[k]===x} class=${c[k]===x?'on':''} onClick=${()=>set(k)(x)}>${x}</button>`)}</div>`;
+  return html`<div class="overlay" onMouseDown=${e=>{if(e.target===e.currentTarget)onClose()}}><div class="modal wide lg-pcard" role="dialog" aria-modal="true" aria-labelledby="pc-t">
+    <div class="lg-pcard-h"><div><h2 id="pc-t">Карточка физлица</h2><p><span class=${'lg-fill l'+levelOf(tmp)[1]}><i></i><i></i><i></i>Заполнена на ${pct}%</span></p></div><button class="close" onClick=${onClose} aria-label="Закрыть">${ic.x(18)}</button></div>
+    <div class="lg-pcard-b">
+      <section><h3 class="lg-cap">Быстрое заполнение</h3><p class="desc">Загрузите скан паспорта РФ — персональные и паспортные данные распознаются и подставятся автоматически. Аналогично со СНИЛС. Паспорт иностранного гражданина автоматически не распознаётся. Если скана нет, введите данные вручную</p>
+        <div class="grid g2"><div class="stack" style=${{gap:'8px'}}><${UploadZone} id="pc-up-pass" title="Скан паспорта РФ" limits="PDF или JPG, макс. 10 МБ" onFiles=${upPass}/>${d.passport.map(f=>html`<${FileItem} f=${f} onRemove=${()=>setD(o=>({...o,passport:[]}))}/>`)}</div>
+          <div class="stack" style=${{gap:'8px'}}><${UploadZone} id="pc-up-snils" title="Скан СНИЛС" limits="PDF или JPG, макс. 10 МБ" onFiles=${upSnils}/>${d.snils.map(f=>html`<${FileItem} f=${f} onRemove=${()=>setD(o=>({...o,snils:[]}))}/>`)}</div></div></section>
+      <section><h3 class="lg-cap">Персональная информация</h3>
+        <div class="grid g3"><${Field} id="pc-l" label="Фамилия" value=${fio0||''} mask="name" onChange=${v=>setFio(0,v)}/><${Field} id="pc-f" label="Имя" value=${fio1||''} mask="name" onChange=${v=>setFio(1,v)}/><${Field} id="pc-m" label="Отчество" value=${fio2||''} mask="name" onChange=${v=>setFio(2,v)}/></div>
+        <div class="pc-row"><span class="pc-lab">Пол</span>${Seg('gender',['Мужской','Женский'])}</div>
+        <div class="grid g2">${F('birthDate','Дата рождения',{mask:'date',ph:'дд.мм.гггг',im:'numeric'})}${F('birthPlace','Место рождения')}</div></section>
+      <section><h3 class="lg-cap">Семейное положение</h3>${Seg('maritalL',['Состоит в браке','Не состоит в браке'])}
+        <p class="hint">При «Не состоит в браке» в пакет документов для регистрации добавится заявление об отсутствии супруга</p></section>
+      <section><h3 class="lg-cap">Контакты</h3><p class="hint">Указывайте реальные контактные данные — к ним будет привязана ЭП. Номер телефона должен принадлежать российскому оператору</p>
+        <div class="grid g2">${F('phone','Номер телефона',{mask:'phone',ph:'+7 (000) 000-00-00',im:'tel'})}${F('email','Email',{mask:'email',ph:'name@example.com',im:'email'})}</div></section>
+      <section><h3 class="lg-cap">Паспорт РФ</h3>
+        <${Checkbox} showLabel checked=${!!c.foreign} onChange=${v=>set('foreign')(v)} label="Использовать паспорт иностранного гражданина"/>
+        <div class="grid g3">${F('passNum','Серия и номер',{mask:'pass',ph:'0000 000000',im:'numeric'})}${F('passDate','Когда выдан',{mask:'date',ph:'дд.мм.гггг',im:'numeric'})}${F('passCode','Код подразделения',{mask:'code',ph:'000-000',im:'numeric'})}</div>
+        ${F('passWho','Кем выдан')}</section>
+      <section><h3 class="lg-cap">Адрес регистрации</h3>${F('regAddr','Адрес из справочника',{ph:'Регион • Населённый пункт • Улица • Дом • Квартира'})}<p class="hint">Если в подсказке нет адреса, выберите ближайший</p></section>
+      <section><h3 class="lg-cap">ИНН</h3><div class="grid g2">${F('inn','ИНН',{mask:'inn12',im:'numeric'})}<div class="stack" style=${{gap:'8px'}}><${UploadZone} id="pc-up-inn" title="Скан ИНН" limits="Бланк ИНН или скриншот с сайта ФНС/Госуслуг" onFiles=${fs=>fs.length&&setD(o=>({...o,inn:fs.map(fileObj)}))}/>${d.inn.map(f=>html`<${FileItem} f=${f} onRemove=${()=>setD(o=>({...o,inn:[]}))}/>`)}</div></div>
+        <p class="hint">Для ускорения проверки СМЭВ рекомендуем приложить бланк ИНН или скриншот с номером и ФИО</p></section>
+      <section><h3 class="lg-cap">СНИЛС</h3><div class="grid g2">${F('snils','СНИЛС',{mask:'snils',ph:'000-000-000 00',im:'numeric'})}<div></div></div></section>
+    </div>
+    <div class="modal-act"><button class="btn outline" onClick=${onClose}>Отмена</button><button class="btn primary" onClick=${()=>onSave(c,d)}>Сохранить</button></div></div></div>`;
 }
 /* Запуск ипотеки из карточки сделки: кто из участников заёмщик, кто созаёмщик (до 4 человек в заявке) */
 function MortgageStart({people,onClose}){
@@ -2657,7 +2738,7 @@ function MortgageStart({people,onClose}){
   const err=!hasMain?'Выберите заёмщика':cnt>4?'В ипотечной заявке — до 4 участников: заёмщик и до 3 созаёмщиков':'';
   return html`<${ModalShell} title="Ипотека по сделке" sub="Данные участников возьмём из карточки сделки — заново вводить не нужно" onClose=${onClose}>
     <div class="stack">${people.map(p=>html`<div class="ms-row" key=${p.id}><span class="avatar">${p.fio.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
-      <div class="ms-t"><b>${p.fio}</b><small>Карточка: ${CARD_LEVEL[p.level][0].toLowerCase()} · заполнить ${todoOf(p,roles[p.id]==='main').join(', ')}</small></div>
+      <div class="ms-t"><b>${p.fio}</b><small>Карточка: ${levelOf(p)[0].toLowerCase()}, ${Math.round(cardFill(p)*100)}% · в анкете: ${todoOf(p,roles[p.id]==='main').join(', ')}</small></div>
       <div class="ms-seg" role="radiogroup" aria-label=${'Роль: '+p.fio}>${[['main','Заёмщик'],['co','Созаёмщик'],['none','Не участвует']].map(([k,l])=>html`<button role="radio" aria-checked=${roles[p.id]===k} class=${roles[p.id]===k?'on':''} onClick=${()=>setRole(p.id,k)}>${l}</button>`)}</div></div>`)}
       ${err&&html`<${FieldError} text=${err}/>`}
       <p class="hint" style=${{margin:0}}>Доход созаёмщиков по умолчанию не учитываем — это можно изменить в анкете</p></div>
@@ -2700,7 +2781,7 @@ function Root(){
   const loan=Math.max(0,f.price-f.down-(f.certOn?f.certAmount:0));
   const cut=f.subsidyOn&&f.domrf?f.domrf.cut:0;
   const offers=useMemo(()=>BANKS.map(([name,ini,d],i)=>{const sc=f.salaryBank===name?SALARY_CUT[name]||0:0;const rate=Math.max(0.1,prog.r+d-cut-sc);const pay=annuity(loan,rate,f.term);return {name,ini,delta:d,rate,pay,income:pay/0.6,salaryCut:sc,commission:(i*7)%11}}),[f.program,loan,f.term,cut,f.salaryBank]);
-  const fromCard=p=>{const keys=Object.keys(p.card).filter(k=>has(p.card,k));return {...DEFAULT_ANKETA,...p.card,gender:p.sex,fromCard:true,cardId:p.id,cardKeys:keys,cardDone:cardSteps(p)}};
+  const fromCard=p=>{const keys=Object.keys(p.card).filter(k=>has(p.card,k));const mar=p.card.maritalL;return {...DEFAULT_ANKETA,...p.card,...(mar?{marital:mar==='Состоит в браке'?'Женат / замужем':'Холост / не замужем'}:{}),gender:p.card.gender||p.sex,fromCard:true,cardId:p.id,cardKeys:mar?[...keys,'marital']:keys,cardDone:cardSteps(p)}};
   const flowStep=()=>sent.length?'status':(STEPS.map(x=>x[0]).find(k=>!done[k])||'signing');
   const legacy={ldeal,setLdeal,
     newDeal:()=>{setLdeal({id:'new',parts:[],created:today,mortgage:false});go('deal')},
@@ -2712,7 +2793,7 @@ function Root(){
       setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[...p.docs.passport],snils:[...p.docs.snils]},done:{personal:cardSteps(p).personal}}])));
       setPrescore(cardPrescore(ppl));
       {const c=cardSteps(m);setDone({personal:c.personal,family:c.family});}setSent([]);setSelected(new Set());setWho('main');
-      setClient({name:m.fio,phone:m.card.phone||'',email:m.card.email||''});setF(o=>({...o,birth:m.birthDate,sex:m.sex}));
+      setClient({name:m.fio,phone:m.card.phone||'',email:m.card.email||''});setF(o=>({...o,birth:m.birthDate,sex:m.card.gender||m.sex}));
       setLdeal(o=>({...o,mortgage:true}));go('podbor');
       setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
   const value={...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
