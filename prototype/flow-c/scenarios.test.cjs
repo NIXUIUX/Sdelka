@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const SC=[
  {n:'01 Стандартная',row:2,program:'Стандартная ипотека',region:'г. Москва',kids:0,proofMain:'2-НДФЛ',spouseInc:null},
  {n:'02 Семейная',row:0,program:'Семейная ипотека',region:'г. Москва',kids:2,proofMain:'2-НДФЛ',spouseInc:false},
- {n:'03 Семейная',row:0,program:'Семейная ипотека',region:'Свердловская область',kids:3,proofMain:'По 2 документам',spouseInc:true,certsToSpouse:true},
+ {n:'03 Семейная',row:0,program:'Семейная ипотека',region:'Свердловская область',kids:3,proofMain:'По 2 документам',spouseInc:true},
 ];
 (async () => { const b = await chromium.launch(); const out=[];
  for (const s of SC.filter(x=>!process.argv[2]||x.n.startsWith(process.argv[2]))) { const log=[]; const errs=[];

@@ -2323,7 +2323,7 @@ function FamilySection({v}){
         <div class="kid-h"><h3>Ребёнок ${i+1}</h3>${age!=null&&age<18&&html`<span class="kid-age">${age===0?'до года':age+' '+plural(age,'год','года','лет')}</span>`}</div>
         <${Field} id=${'k-bd'+i} label="Дата рождения" value=${k.bd} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" error=${v.errs['cbd'+i]} onChange=${x=>updK(i,'bd',x)}/>
         <${UploadZone} id=${'k-doc'+i} title="Свидетельство о рождении" error=${v.errs['cdoc'+i]} onFiles=${fs=>updK(i,'docs',o=>[...o,...fs.map(fileObj)])}/>
-        ${(!fam||spouseIn)&&!k.docs.length&&html`<p class="helper" style=${{margin:'-4px 0 0'}}>${fam?'Можно приложить в анкете супруги':'Необязательно для выбранной программы'}</p>`}
+        ${!fam&&!k.docs.length&&html`<p class="helper" style=${{margin:'-4px 0 0'}}>${'Необязательно для выбранной программы'}</p>`}
         ${k.docs.map((x,j)=>html`<${FileItem} f=${x} onRemove=${()=>updK(i,'docs',o=>o.filter((_,q)=>q!==j))}/>`)}
         <${Switch} checked=${k.dis} onChange=${x=>updK(i,'dis',x)} label=${'Ребёнок '+(i+1)+' с инвалидностью'}/></div>`})}</div>`}
       ${v.errs.kidsRule&&html`<${Alert} type="warning" title="Условия семейной ипотеки не выполнены">${v.errs.kidsRule}. Проверьте даты рождения или выберите другую программу на шаге «Подбор условий»<//>`}
@@ -2374,8 +2374,8 @@ function Income(){
   const dk=docKinds(a.proof,noInc); const spouseIn=app.co.some(c=>c.spouse); const meSpouse=app.co.some(c=>c.id===who&&c.spouse);
   /* дети в анкете супруги — только если у заёмщика не хватает свидетельств (проверяем при открытии шага) */
   const kidsList=(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids||0); const [kidsGap]=useState(()=>kidsList.some(k=>!k.docs.length));
-  const kidRules={};if(meSpouse&&kidsGap&&/Семейная/.test(f.program))(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids).forEach((k,i)=>{kidRules['sdoc'+i]=!k.docs.length?'Приложите свидетельство о рождении — для семейной ипотеки оно обязательно':''});
-  const next=()=>{ if(v.run({...(who==='main'?famRules(a,f,spouseIn):{}),...kidRules,...Object.fromEntries(dk.map(([k,t])=>['doc_'+k,!(files[k]||[]).length?'Загрузите: '+t.toLowerCase():''])),
+  const kidRules={};if(false)(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids).forEach((k,i)=>{kidRules['sdoc'+i]=!k.docs.length?'Приложите свидетельство о рождении — для семейной ипотеки оно обязательно':''});
+  const next=()=>{ if(v.run({...(who==='main'?famRules(a,f,false):{}),...kidRules,...Object.fromEntries(dk.map(([k,t])=>['doc_'+k,!(files[k]||[]).length?'Загрузите: '+t.toLowerCase():''])),
       income:!noInc&&!(+digits(a.income)>0)?'Укажите доход после вычета налогов — от него зависит, какую сумму одобрит банк':'',
       org:!a.org.trim()?'Укажите работодателя так, как в трудовом договоре — банк проверит его по ИНН':'',
       orgInn:digits(a.orgInn).length!==10?'У организации ИНН из 10 цифр. Его можно взять из справки или трудового договора':'',
@@ -2385,7 +2385,7 @@ function Income(){
       jobs3:a.jobs3===''||+a.jobs3<1?'Укажите хотя бы одно место работы за последние 3 года':'',exp5:a.exp5===PICK?'Выберите стаж за последние 5 лет':''})){markDone('income');app.flowNext('income')} };
   return html`<${AnketaPage} step="income" onNext=${next} alert=${firstErrAlert(v.errs,who==='main'?'Не хватает данных о семье и доходе':'Не хватает данных о работе')}>
     ${who==='main'&&html`<${FamilySection} v=${v}/>`}
-    ${meSpouse&&kidsGap&&html`<${SharedKids} v=${v}/>`}
+    
     <div class="stack"><h1 class="sec">${noInc?'Занятость':'Доход участника'}</h1><p class="desc">${noInc?'Доход созаёмщика не учитываем — банку нужны только сведения о работе':'Изменения сразу влияют на расчёт платёжеспособности'}</p>
       <div class="grid g2">
         <${SelectField} label="Тип занятости" value=${a.empType} items=${['По найму','ИП','Самозанятый','Собственник бизнеса','Пенсионер']} onPick=${x=>set('empType',x)}/>
