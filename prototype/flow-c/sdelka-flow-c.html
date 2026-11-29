@@ -1224,8 +1224,8 @@ const DEFAULT_FILTERS={goal:GOALS[0],program:PROGRAMS[0].n,kids:2,kidsDisabled:f
 const CO_PASSPORT={fio:'Иванова Мария Петровна',birthPlace:'г. Тверь',birthDate:'02.09.1988',citizenship:'Российская Федерация',passNum:'6917 305114',passDate:'15.10.2018',passCode:'690-014',passWho:'УМВД России по Тверской области',regAddr:'г. Тверь, ул. Озёрная, д. 18, кв. 42'};
 const PASSPORT_DATA={fio:'Иванов Иван Иванович',birthPlace:'г. Тверь',birthDate:'17.04.1986',citizenship:'Российская Федерация',passNum:'6915 482731',passDate:'23.07.2015',passCode:'690-014',passWho:'УМВД России по Тверской области',regAddr:'г. Тверь, ул. Озёрная, д. 18, кв. 42'};
 const DEFAULT_ANKETA={recognized:false,fio:'',birthPlace:'',birthDate:'',citizenship:'Российская Федерация',passNum:'',passDate:'',passCode:'',passWho:'',regAddr:'',phone:'',changedName:'Не менялось',gender:'Мужской',inn:'',snils:'',email:'',factDiff:false,factAddr:'',prevPassport:false,
-  marital:'Женат / замужем',spouseExcluded:'Нет',kids:'Нет',spouseCo:false,useIncome:false,
-  empType:'По найму',contract:'Бессрочный трудовой договор',proof:'Госуслуги / СФР',income:'',salaryBank:'Не выбран',extraIncome:'Нет',org:'',orgInn:'',position:'',workPhone:'',startDate:'',jobs:[],
+  marital:'Выберите из списка',spouseExcluded:'Нет',kids:'Нет',spouseCo:false,useIncome:false,
+  empType:'Выберите из списка',contract:'Выберите из списка',proof:'Выберите из списка',income:'',salaryBank:'Не выбран',extraIncome:'Нет',org:'',orgInn:'',position:'',workPhone:'',startDate:'',jobs:[],
   edus:[{level:'Выберите',year:'',place:'',spec:''}],eduLevel:'Выберите из списка',expYears:'',jobs3:'',exp5:'Выберите из списка'};
 const go=h=>{location.hash=h?('#'+h):'';window.scrollTo(0,0)};
 function useRoute(){const [r,setR]=useState((location.hash||'').slice(1));useEffect(()=>{const f=()=>setR((location.hash||'').slice(1));addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);return SCREENS.some(s=>s[0]===r)?r:''}
@@ -1661,7 +1661,7 @@ function useValidation(){
   return {errs,tried,run,setErrs,clear:k=>setErrs(o=>{const n={...o};delete n[k];return n})};
 }
 /* Названия полей для плашки ошибок — чтобы было понятно, что именно не заполнено */
-const FIELD_NAMES={doc_ndfl:'Справка о доходах',doc_work:'Трудовая или договор',doc_second:'Второй документ',sdoc:'Свидетельство о рождении',kids:'Несовершеннолетние дети',cbd:'Дата рождения ребёнка',cdoc:'Свидетельство о рождении',kidsRule:'Условия семейной ипотеки',passport:'Паспорт',fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',passNum:'Серия и номер',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',
+const FIELD_NAMES={marital:'Семейное положение',empType:'Тип занятости',contract:'Вид трудового договора',proof:'Подтверждение дохода',doc_ndfl:'Справка о доходах',doc_work:'Трудовая или договор',doc_second:'Второй документ',sdoc:'Свидетельство о рождении',kids:'Несовершеннолетние дети',cbd:'Дата рождения ребёнка',cdoc:'Свидетельство о рождении',kidsRule:'Условия семейной ипотеки',passport:'Паспорт',fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',passNum:'Серия и номер',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',
   phone:'Номер телефона',snils:'СНИЛС',email:'Электронная почта',inn:'ИНН физлица',factAddr:'Фактический адрес',
   income:'Основной доход',org:'Организация',orgInn:'ИНН организации',position:'Должность',workPhone:'Рабочий телефон',startDate:'Дата начала работы',
   eduLevel:'Образование',expYears:'Общий трудовой стаж',jobs3:'Мест работы за 3 года',exp5:'Стаж за последние 5 лет',prevSer:'Серия предыдущего паспорта',prevNo:'Номер предыдущего паспорта',prevDate:'Когда выдан предыдущий паспорт',monthsHere:'Месяцев на текущем месте',level:'Уровень образования',year:'Год окончания',place:'Учебное заведение'};
@@ -1678,7 +1678,7 @@ const firstErrAlert=(errs,title)=>{const keys=Object.keys(errs);if(!keys.length)
 
 /* ---------- 1.0 Подбор условий ---------- */
 /* «Клиент и платёжеспособность» из подбора → те же поля анкеты заёмщика */
-const clientToAnketa=(f,o)=>({...o,
+const clientToAnketa=(f,o)=>!f.clTouched?o:({...o,
   ...(f.birth?{birthDate:f.birth}:{}),gender:f.sex||o.gender,empType:f.emp||o.empType,
   proof:f.proof==='Без подтверждения дохода'?'По 2 документам | Без подтверждения дохода':(f.proof||o.proof),
   ...(f.salaryBank&&f.salaryBank!=='Не выбран'?{salaryBank:f.salaryBank}:{}),...(f.income>0?{income:String(f.income)}:{})});
@@ -1759,15 +1759,15 @@ function Podbor(){
           <span class="pf-more-t"><b>Клиент и платёжеспособность</b><span>${clOpen?'Точнее покажем ставку и доход, который ждёт банк':clFilled?'Заполнено '+clFilled+' из 4 · '+[s.emp,s.salaryBank!=='Не выбран'&&'зарплата в '+s.salaryBank,s.income>0&&'доход '+rub(s.income)].filter(Boolean).join(' · '):'Возраст, занятость, доход и зарплатный банк — необязательно'}</span></span>
           <span class="cp-chev">${ic.chev(18)}</span></button>
         ${clOpen&&html`<div class="pf pf-more-b">
-          <div class="pf-half"><${Field} sm id="f-birth" label="Дата рождения" mask="date" value=${s.birth} onChange=${v=>set({birth:v})}/></div>
-          <div class="pf-half"><${SelectField} sm label="Пол" value=${s.sex} items=${SEXES} onPick=${v=>set({sex:v})}/></div>
-          <${SelectField} sm label="Тип занятости" value=${s.emp} items=${EMPLOYMENTS} onPick=${v=>set({emp:v})}/>
-          <${SelectField} sm label="Подтверждение дохода" value=${s.proof} items=${PROOFS} onPick=${v=>set({proof:v})}/>
-          <${SelectField} sm label="Зарплатный банк" value=${s.salaryBank} items=${['Не выбран',...BANKS.map(b=>b[0])]} onPick=${v=>set({salaryBank:v})}
+          <div class="pf-half"><${Field} sm id="f-birth" label="Дата рождения" mask="date" value=${s.birth} onChange=${v=>set({clTouched:true,birth:v})}/></div>
+          <div class="pf-half"><${SelectField} sm label="Пол" value=${s.sex} items=${SEXES} onPick=${v=>set({clTouched:true,sex:v})}/></div>
+          <${SelectField} sm label="Тип занятости" value=${s.emp} items=${EMPLOYMENTS} onPick=${v=>set({clTouched:true,emp:v})}/>
+          <${SelectField} sm label="Подтверждение дохода" value=${s.proof} items=${PROOFS} onPick=${v=>set({clTouched:true,proof:v})}/>
+          <${SelectField} sm label="Зарплатный банк" value=${s.salaryBank} items=${['Не выбран',...BANKS.map(b=>b[0])]} onPick=${v=>set({clTouched:true,salaryBank:v})}
             helper=${SALARY_CUT[s.salaryBank]?'−'+String(SALARY_CUT[s.salaryBank]).replace('.',',')+' п.п. учтено в ставке':null}/>
-          <${RangeField} id="f-income" label="Доход в месяц" value=${s.income} min=${0} max=${1000000} step=${5000} onCommit=${v=>set({income:v})}/>
+          <${RangeField} id="f-income" label="Доход в месяц" value=${s.income} min=${0} max=${1000000} step=${5000} onCommit=${v=>set({clTouched:true,income:v})}/>
           <div><${RangeField} id="f-oblig" label=${html`Сумма обязательных платежей <span class="tip" tabindex="0" aria-label="Что входит">${ic.info(14)}<span class="tip-b" role="tooltip">Сумма расходов на аренду жилья, ежемесячные платежи по кредитам, алименты при наличии</span></span>`}
-            value=${s.oblig} min=${0} max=${300000} step=${1000} onCommit=${v=>set({oblig:v})}/></div>
+            value=${s.oblig} min=${0} max=${300000} step=${1000} onCommit=${v=>set({clTouched:true,oblig:v})}/></div>
         </div>`}
       </div>
     </section>
@@ -2299,7 +2299,7 @@ const KID_N=['Нет','1','2','3','4','5','6'];
 const parseD=s=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s||'');if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()===+m[1]&&d.getMonth()===+m[2]-1?d:null};
 const ageOf=d=>{const n=new Date();let y=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))y--;return y};
 /* правила семейного блока — проверяются вместе с доходом на шаге «Семья и доход» */
-const famRules=(a,f,spouseInApp)=>{const r={};const fam=/Семейная/.test(f.program);const n=a.kids==='Нет'?0:+a.kids||0;
+const famRules=(a,f,spouseInApp)=>{const r={};if(/^Выберите/.test(a.marital||''))r.marital='Выберите семейное положение';const fam=/Семейная/.test(f.program);const n=a.kids==='Нет'?0:+a.kids||0;
   const kids=Array.from({length:n},(_,i)=>(a.children||[])[i]||{bd:'',docs:[],dis:false});
 
     if(fam&&!n)r.kids='Для семейной ипотеки укажите детей — без них программа недоступна';
@@ -2322,7 +2322,7 @@ function FamilySection({v}){
   return html`<div class="stack"><h1 class="sec">Семейное положение</h1><p class="desc">Укажите семейное положение и количество несовершеннолетних детей</p>
       ${fam&&html`<${Alert} title="Выбрана семейная ипотека">Нужен хотя бы один ребёнок младше 7 лет на дату кредитного договора или ребёнок с инвалидностью до 18 лет. Свидетельства о рождении обязательны<//>`}
       <div class="grid g3">
-        <${SelectField} label="Семейное положение" value=${a.marital} items=${['Холост / не замужем','Женат / замужем','В разводе','Вдовец / вдова','Гражданский брак']} onPick=${x=>set('marital',x)}/>
+        <${SelectField} label="Семейное положение" value=${a.marital} items=${['Холост / не замужем','Женат / замужем','В разводе','Вдовец / вдова','Гражданский брак']} error=${v.errs.marital} onPick=${x=>set('marital',x)}/>
         <${SelectField} label="Супруг исключён из сделки" value=${a.spouseExcluded} items=${['Нет','Да, по брачному договору','Да, по нотариальному согласию']} onPick=${x=>set('spouseExcluded',x)}/>
         <${SelectField} label="Несовершеннолетние дети" value=${KID_N.includes(a.kids)?a.kids:'Нет'} items=${KID_N} error=${v.errs.kids} helper=${fam?'Обязательно для семейной ипотеки':null} onPick=${x=>{setKids(x);v.clear('kids')}}/>
       </div>
@@ -2383,7 +2383,8 @@ function Income(){
   /* дети в анкете супруги — только если у заёмщика не хватает свидетельств (проверяем при открытии шага) */
   const kidsList=(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids||0); const [kidsGap]=useState(()=>kidsList.some(k=>!k.docs.length));
   const kidRules={};if(false)(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids).forEach((k,i)=>{kidRules['sdoc'+i]=!k.docs.length?'Приложите свидетельство о рождении — для семейной ипотеки оно обязательно':''});
-  const next=()=>{ if(v.run({...(who==='main'?famRules(a,f,false):{}),...kidRules,...Object.fromEntries(dk.map(([k,t])=>['doc_'+k,!(files[k]||[]).length?'Загрузите: '+t.toLowerCase():''])),
+  const next=()=>{ if(v.run({...(who==='main'?famRules(a,f,false):{}),
+      empType:/^Выберите/.test(a.empType)?'Выберите тип занятости':'',contract:a.empType==='По найму'&&/^Выберите/.test(a.contract)?'Выберите вид договора':'',proof:!noInc&&/^Выберите/.test(a.proof)?'Выберите способ подтверждения дохода':'',...kidRules,...Object.fromEntries(dk.map(([k,t])=>['doc_'+k,!(files[k]||[]).length?'Загрузите: '+t.toLowerCase():''])),
       income:!noInc&&!(+digits(a.income)>0)?'Укажите доход после вычета налогов — от него зависит, какую сумму одобрит банк':'',
       org:!a.org.trim()?'Укажите работодателя так, как в трудовом договоре — банк проверит его по ИНН':'',
       orgInn:digits(a.orgInn).length!==10?'У организации ИНН из 10 цифр. Его можно взять из справки или трудового договора':'',
@@ -2396,9 +2397,9 @@ function Income(){
     
     <div class="stack"><h1 class="sec">${noInc?'Занятость':'Доход участника'}</h1><p class="desc">${noInc?'Доход созаёмщика не учитываем — банку нужны только сведения о работе':'Изменения сразу влияют на расчёт платёжеспособности'}</p>
       <div class="grid g2">
-        <${SelectField} label="Тип занятости" value=${a.empType} items=${['По найму','ИП','Самозанятый','Собственник бизнеса','Пенсионер']} onPick=${x=>set('empType',x)}/>
-        <${SelectField} label="Вид трудового договора" value=${a.contract} items=${['Бессрочный трудовой договор','Срочный трудовой договор','ГПХ']} onPick=${x=>set('contract',x)}/>
-        ${!noInc&&html`<${SelectField} label="Тип подтверждения дохода" value=${a.proof} items=${PROOF_ITEMS} onPick=${x=>set('proof',x)}/>
+        <${SelectField} label="Тип занятости" value=${a.empType} items=${['По найму','ИП','Самозанятый','Собственник бизнеса','Пенсионер']} error=${v.errs.empType} onPick=${x=>set('empType',x)}/>
+        <${SelectField} label="Вид трудового договора" value=${a.contract} items=${['Бессрочный трудовой договор','Срочный трудовой договор','ГПХ']} error=${v.errs.contract} onPick=${x=>set('contract',x)}/>
+        ${!noInc&&html`<${SelectField} label="Тип подтверждения дохода" value=${a.proof} items=${PROOF_ITEMS} error=${v.errs.proof} onPick=${x=>set('proof',x)}/>
         <${Field} id="i-inc" label="Основной доход, ₽ / мес" value=${a.income?(+digits(a.income)).toLocaleString('ru-RU'):''} placeholder="0" suffix="₽" inputMode="numeric" mask="money" helper="Сумма после вычета налогов" error=${v.errs.income} onChange=${x=>set('income',digits(x))}/>
         <${SelectField} label="Зарплатный банк" value=${a.salaryBank} items=${['Не выбран',...BANKS.slice(0,10).map(b=>b[0])]} onPick=${x=>set('salaryBank',x)}/>
         <${SelectField} label="Дополнительный доход" value=${a.extraIncome} items=${['Нет','Аренда','Совместительство','Пенсия']} onPick=${x=>set('extraIncome',x)}/>`}

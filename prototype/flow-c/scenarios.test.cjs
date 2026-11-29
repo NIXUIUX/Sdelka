@@ -46,6 +46,7 @@ const SC=[
        for(let i=0;i<3;i++){if(await p.locator('#s-doc'+i).count()){if(s.certsToSpouse){await p.locator('#s-doc'+i).setInputFiles('scan.pdf')}}}
        if(await p.locator('#s-doc0').count())log.push('  в анкете супруги блок «Дети», свидетельств у заёмщика: '+(s.certsToSpouse?'нет — грузим здесь':'уже есть'));
      }
+     await pick('Тип занятости','По найму'); await pick('Вид трудового договора','Бессрочный');
      const hasProof=await p.locator('button.field.select',{hasText:'Тип подтверждения дохода'}).count();
      if(hasProof){await pick('Тип подтверждения дохода',isMain?s.proofMain:'По 2 документам'); await p.fill('#i-inc','150000');}
      await p.waitForTimeout(300); for(const k of ['ndfl','work','second']){if(await p.locator('#up-'+k).count()){await p.locator('#up-'+k).setInputFiles('scan.pdf');log.push('  загружен '+k)}}
