@@ -1458,7 +1458,7 @@ function ApprovedParams({b,o,onSave}){
   const save=()=>{const sum=+digits(d.sum),rate=parseFloat(d.rate.replace(',','.')),term=+digits(d.term);if(!sum||!rate||!term)return;onSave({sum,rate,term});setEdit(false)};
   return html`<div class="appr">
     <div class="row" style=${{justifyContent:'space-between'}}><div class="row" style=${{gap:'8px'}}><span class="appr-ic">${ic.badgeCheck(18)}</span><h3>Параметры одобрения</h3></div>
-      ${!edit&&html`<button class="btn outline s" onClick=${()=>setEdit(true)}>Изменить</button>`}</div>
+</div>
     ${edit?html`<div class="grid g3">
         <${Field} id="ap-sum" label="Сумма кредита, ₽" value=${(+digits(d.sum)).toLocaleString('ru-RU')} mask="money" suffix="₽" onChange=${x=>setD({...d,sum:digits(x)})}/>
         <${Field} id="ap-rate" label="Ставка, %" value=${d.rate} inputMode="decimal" onChange=${x=>setD({...d,rate:x.replace(/[^\d,.]/g,'').slice(0,5)})}/>
