@@ -908,3 +908,9 @@ body{margin:0}
 .mail-att{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .mail-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--color-border-default);border-radius:10px;font-size:13px;background:var(--color-surface-white);max-width:100%;overflow-wrap:anywhere}
 .mail-chip small{color:var(--color-text-secondary)}
+/* частичное одобрение: отличающиеся условия — оранжевым */
+.appr.appr-less{background:var(--color-warning-bg)}
+.appr-note{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--color-surface-white);color:var(--color-warning-text)}
+.appr-note svg{flex:none;margin-top:1px}.appr-note b{display:block;font-size:14px}.appr-note span{font-size:13px;line-height:18px;color:var(--color-text-secondary)}
+.appr-grid .diff b{color:var(--color-warning-text)}
+.appr-grid .diff small{display:block;font-size:12px;color:var(--color-text-secondary);text-decoration:line-through}

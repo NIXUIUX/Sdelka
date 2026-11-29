@@ -1431,13 +1431,17 @@ function Signing(){
 }
 /* ---------- 1.6 Статус ---------- */
 /* Параметры, на которых банк одобрил заявку; брокер может поправить их по ответу банка */
+/* Решение банка (демо). Сценарий 01 «Стандартная, один заёмщик»: Альфа-Банк одобряет меньшую сумму — 80% от запрошенной */
+const bankDecision=(name,o,calc,f,parts)=>{const req=calc.loanOf(name);
+  const cut=name==='Альфа-Банк'&&/Стандартная/.test(f.program)&&parts.length===1;
+  return {sum:cut?Math.floor(req*0.8/100000)*100000:req,rate:+(o.rate-0.4).toFixed(2),term:calc.termOf(name),cut,req}};
 function ApprovedParams({b,o,onSave}){
-  const {calc,f}=useApp();
-  const base=b.appr||{sum:calc.loanOf(b.name),rate:+(o.rate-0.4).toFixed(2),term:calc.termOf(b.name)};
+  const {calc,f,parts}=useApp(); const dec=bankDecision(b.name,o,calc,f,parts);
+  const base=b.appr||dec; const req=calc.loanOf(b.name); const less=base.sum<req; const gap=req-base.sum;
   const [edit,setEdit]=useState(false); const [d,setD]=useState({sum:String(base.sum),rate:String(base.rate).replace('.',','),term:String(base.term)});
   const pay=annuity(base.sum,base.rate,base.term); const until=new Date(Date.now()+90*864e5).toLocaleDateString('ru-RU');
   const save=()=>{const sum=+digits(d.sum),rate=parseFloat(d.rate.replace(',','.')),term=+digits(d.term);if(!sum||!rate||!term)return;onSave({sum,rate,term});setEdit(false)};
-  return html`<div class="appr">
+  return html`<div class=${'appr'+(less&&!edit?' appr-less':'')}>
     <div class="row" style=${{justifyContent:'space-between'}}><div class="row" style=${{gap:'8px'}}><span class="appr-ic">${ic.badgeCheck(18)}</span><h3>Параметры одобрения</h3></div>
       ${!edit&&html`<button class="btn outline s" onClick=${()=>setEdit(true)}>Изменить</button>`}</div>
     ${edit?html`<div class="grid g3">
@@ -1445,10 +1449,11 @@ function ApprovedParams({b,o,onSave}){
         <${Field} id="ap-rate" label="Ставка, %" value=${d.rate} inputMode="decimal" onChange=${x=>setD({...d,rate:x.replace(/[^\d,.]/g,'').slice(0,5)})}/>
         <${Field} id="ap-term" label="Срок, лет" value=${d.term} mask="years" onChange=${x=>setD({...d,term:x})}/></div>
       <div class="row-btns"><button class="btn outline s" onClick=${()=>setEdit(false)}>Отмена</button><button class="btn primary s" onClick=${save}>Сохранить</button></div>`
-    :html`<div class="appr-grid num">
-        <div><span>Сумма кредита</span><b>${rub(base.sum)}</b></div><div><span>Ставка</span><b class="ok">${pct(base.rate)}</b></div>
-        <div><span>Срок</span><b>${years(base.term)}</b></div><div><span>Платёж в месяц</span><b>${rub(pay)}</b></div>
-        <div><span>Первый взнос</span><b>${rub(f.down)}</b></div><div><span>Решение действует до</span><b>${until}</b></div></div>
+    :html`${less&&html`<div class="appr-note">${ic.warn(18)}<div><b>Банк одобрил меньшую сумму — на ${rub(gap)}</b><span>Чтобы сохранить сделку, первый взнос нужно увеличить до ${rub(f.down+gap)}. Обсудите с клиентом или отправьте заявку в другой банк</span></div></div>`}
+      <div class="appr-grid num">
+        <div class=${less?'diff':''}><span>Сумма кредита</span><b>${rub(base.sum)}</b>${less&&html`<small>Запрашивали ${rub(req)}</small>`}</div><div><span>Ставка</span><b class="ok">${pct(base.rate)}</b></div>
+        <div><span>Срок</span><b>${years(base.term)}</b></div><div class=${less?'diff':''}><span>Платёж в месяц</span><b>${rub(pay)}</b>${less&&html`<small>Было ${rub(annuity(req,o.rate,calc.termOf(b.name)))}</small>`}</div>
+        <div class=${less?'diff':''}><span>Первый взнос</span><b>${rub(f.down+(less?gap:0))}</b>${less&&html`<small>Было ${rub(f.down)}</small>`}</div><div><span>Решение действует до</span><b>${until}</b></div></div>
       <p class="desc" style=${{fontSize:'12px',margin:0}}>Направляли: ${pct(o.rate)} · ${rub(calc.loanOf(b.name))} · ${years(calc.termOf(b.name))}${b.appr?' · параметры изменены вручную':''}</p>`}
   </div>`;
 }
@@ -1464,19 +1469,19 @@ function Status(){
     if(idx<0){say('Новых решений пока нет');return}
     const nl=list.map((x,i)=>i===idx?{...x,status:'approved'}:x);setSent(nl);say(nl[idx].name+': заявка одобрена')};
   const saveAppr=v=>{setSent(list.map(x=>x.name===b.name?{...x,appr:v}:x));say('Параметры одобрения сохранены')};
-  const badge=s=>s==='approved'?html`<${Badge} tone="success">Одобрено<//>`:html`<${Badge} tone="accent">Отправлено<//>`;
+  const badge=(s,n)=>s==='approved'&&n&&!(sent.find(x=>x.name===n)||{}).appr&&bankDecision(n,offer(n),calc,f,app.parts).cut?html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Одобрено частично</span>`:s==='approved'?html`<${Badge} tone="success">Одобрено<//>`:html`<${Badge} tone="accent">Отправлено<//>`;
   const files=['Анкета и согласие.pdf','Паспорт.pdf','СНИЛС.pdf','Справка о доходах.pdf','Свидетельство.pdf'];
   const myMails=mails[b.name]||[];
   const sendMail=()=>{if(!draft.trim()&&!att.length){say('Напишите текст письма или приложите файл');return}const t=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
     setMails(m=>({...m,[b.name]:[...(m[b.name]||[]),{text:draft.trim(),t,files:att}]}));setDraft('');setAtt([]);setCompose(false);say('Письмо отправлено в '+b.name)};
-  const bankRows=x=>{const ox=offer(x.name),ap=x.appr||(x.status==='approved'?{sum:calc.loanOf(x.name),rate:+(ox.rate-0.4).toFixed(2),term:calc.termOf(x.name)}:null);
+  const bankRows=x=>{const ox=offer(x.name),ap=x.appr||(x.status==='approved'?bankDecision(x.name,ox,calc,f,app.parts):null);
     const r=ap?{sum:ap.sum,rate:ap.rate,term:ap.term}:{sum:calc.loanOf(x.name),rate:ox.rate,term:calc.termOf(x.name)};
     return [['Ставка',pct(r.rate)],['Платёж в месяц',rub(annuity(r.sum,r.rate,r.term))],['Сумма кредита',rub(r.sum)],['Срок',years(r.term)],['Первый взнос',rub(f.down)],['Программа',f.program]]};
   const toOther=()=>{setSelected(o=>{const x=new Set(o);list.forEach(q=>x.add(q.name));return x});go('podbor')};
   return html`<${AppHeader}/><main class="wrap">
     <div class="layout">
       <section class="card pad32 stack-24">
-        <div class="p-head"><span class="avatar">${ini}</span><div class="tx"><h2>${b.name}</h2><small>Заявка № ${app.dealId} · отправлена ${fmtAt(b.at)}</small></div>${badge(b.status)}</div>
+        <div class="p-head"><span class="avatar">${ini}</span><div class="tx"><h2>${b.name}</h2><small>Заявка № ${app.dealId} · отправлена ${fmtAt(b.at)}</small></div>${badge(b.status,b.name)}</div>
         ${b.status==='approved'
           ?html`<${ApprovedParams} key=${b.name} b=${b} o=${o} onSave=${saveAppr}/>`
           :html`<div class="cond num"><div><span>Ставка</span><b class="acc">${pct(o.rate)}*</b></div><div><span>Платёж в месяц</span><b>${rub(calc.payOf(o))}</b></div><div><span>Сумма кредита</span><b>${rub(calc.loanOf(b.name))}</b></div><div><span>Срок</span><b>${years(calc.termOf(b.name))}</b></div></div>
@@ -1500,13 +1505,13 @@ function Status(){
               <p class="desc">С уважением, ООО «Сделка.РФ», Дмитрий Сорокин, +7 900 000-00-00</p></div>
               <b style=${{fontSize:'13px'}}>Вложения · ${files.length}</b><div class="grid g2">${files.map(n=>html`<${FileItem} f=${{name:n}} owner="Иванов Иван Иванович"/>`)}</div>`}</div>
           <button class="collapse" onClick=${()=>setAns(!ans)} aria-expanded=${ans}><b>Ответ банка</b>${b.status==='approved'?html`<${Badge} tone="success">Получен<//>`:html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Ожидаем</span>`}</button>
-          ${ans&&html`<div class="mail-body">${b.status==='approved'?html`<p>Заявка одобрена. Ставка ${pct(o.rate-0.4)}, сумма ${rub(calc.loan)}, срок ${years(calc.termOf(b.name))}. Решение действует 90 дней</p>`:html`<p class="desc">Ответа пока нет. Нажмите «Обновить статусы», чтобы проверить</p>`}</div>`}
+          ${ans&&html`<div class="mail-body">${b.status==='approved'?html`<p>Заявка одобрена. Ставка ${pct(o.rate-0.4)}, сумма ${rub(bankDecision(b.name,o,calc,f,app.parts).sum)}, срок ${years(calc.termOf(b.name))}. Решение действует 90 дней</p>`:html`<p class="desc">Ответа пока нет. Нажмите «Обновить статусы», чтобы проверить</p>`}</div>`}
         </div></section>
       <aside class="side">
         <div class="row" style=${{justifyContent:'space-between',flexWrap:'nowrap'}}><span class="desc" style=${{fontSize:'12px'}}>Статусы обновлены<br/>${updated}</span><button class="btn outline s" onClick=${refresh}>${ic.refresh(16)} Обновить статусы</button></div>
         ${list.map(x=>{const ox=offer(x.name),open=exp===x.name;return html`<div class=${'bank-pick'+(x.name===cur?' on':'')} key=${x.name}>
           <button class="bp-main" onClick=${()=>setCur(x.name)} aria-pressed=${x.name===cur}>
-            <div class="hd"><span class="avatar">${(BANKS.find(q=>q[0]===x.name)||['','??'])[1]}</span><b>${x.name}</b>${badge(x.status)}</div>
+            <div class="hd"><span class="avatar">${(BANKS.find(q=>q[0]===x.name)||['','??'])[1]}</span><b>${x.name}</b>${badge(x.status,x.name)}</div>
             <small>Отправлено ${fmtAt(x.at)}</small></button>
           <button class="bp-toggle" onClick=${()=>setExp(open?null:x.name)} aria-expanded=${open}><span>Параметры кредита</span><span class=${'cp-chev'+(open?' up':'')}>${ic.chev(16)}</span></button>
           ${open&&html`<dl class="cp-rows bp-rows num">${bankRows(x).map(([t,v])=>html`<dt>${t}</dt><dd>${v}</dd>`)}</dl>`}

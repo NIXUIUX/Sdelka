@@ -64,6 +64,9 @@ const SC=[
      await c.getByText('Ознакомлен с документами').click();await c.getByRole('button',{name:'Вставить подпись'}).click();await c.getByRole('button',{name:/Подписать документы/}).click();await p.waitForTimeout(200)}
    log.push('подписано: '+await p.locator('.participant .badge',{hasText:'Подписано'}).count()+' из '+n);
    await next(); await p.waitForTimeout(500);
+   await p.waitForTimeout(300); for(let i=0;i<3;i++){const r=p.locator('.side button,.side-card button',{hasText:/Обновить/}).first();if(await r.count()){await r.click();await p.waitForTimeout(300)}}
+   log.push('статус Альфа: '+(await p.locator('.p-head .badge').first().textContent())+' | плашка: '+(await p.locator('.appr-note b').textContent().catch(()=>'нет'))+' | выделено: '+(await p.locator('.appr-grid .diff span').allTextContents()).join(', '));
+   if(s.n.startsWith('01')) await p.locator('.appr').screenshot({path:'appr-less.png'});
    log.push('после отправки → '+await p.evaluate(()=>location.hash)+' | '+(await p.locator('main').innerText()).match(/Альфа-Банк[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g,' ')||'');
   }
   }catch(e){log.push('💥 '+e.message.split('\n')[0])}
