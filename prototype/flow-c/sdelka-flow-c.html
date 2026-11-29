@@ -2669,7 +2669,7 @@ function LegacyDeal(){
       <div class="lg-input">${ic.search(22)}<span>Найдите и выберите ЛПР или <a>создайте нового</a></span></div>
       <h2 class="lg-cap">Участники сделки</h2>
       ${ps.map(p=>html`<div class="lg-person" key=${p.id}><span class="lg-ava">${p.fio.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
-        <div class="lg-pt"><b>${p.fio}</b><span>Дата рождения: ${p.birthDate||'не указана'}</span><span>Паспорт: ${p.passNum}</span>${p.ep?html`<span class="lg-ep">${ic.key(12)} Есть ЭП (${p.ep})</span>`:html`<span class="lg-noep">Нет ЭП</span>`}<span class=${'lg-fill l'+levelOf(p)[1]}><i></i><i></i><i></i>Карточка заполнена на ${Math.round(cardFill(p)*100)}%</span></div>
+        <div class="lg-pt"><b>${p.fio}</b><span>Дата рождения: ${p.birthDate||'не указана'}</span><span>Паспорт: ${p.passNum}</span>${p.ep&&html`<span class="lg-ep">${ic.key(12)} Есть ЭП (${p.ep})</span>`}</div>
         <span class="lg-acts"><button aria-label="Выпуск ЭП" onClick=${()=>say('Выпуск ЭП — функция существующей платформы')}>${ic.key(22)}</button><button aria-label="Редактировать карточку физлица" onClick=${()=>setEditP(p)}>${ic.edit(22)}</button>
           <button class="del" aria-label="Удалить участника" onClick=${()=>setLdeal(o=>({...o,parts:o.parts.filter(x=>x!==p.id)}))}>${ic.trash(22)}</button></span></div>`)}
       ${adding||!ps.length?html`<div class="lg-pick" ref=${box}><label class=${'lg-input'+(focus?' on':'')}>${ic.search(22)}<input value=${q} onFocus=${()=>setFocus(true)} onInput=${e=>{setQ(e.target.value);setFocus(true)}} placeholder="Найдите и выберите покупателя из базы или создайте нового" aria-label="Поиск участника"/></label>
@@ -2682,9 +2682,7 @@ function LegacyDeal(){
       <button class="lg-add" onClick=${()=>say('Договоры — функция существующей платформы')}><span>${ic.plus(22)}</span>Добавить договор</button>
     </div>
     <aside class="lg-side"><button class="lg-x" aria-label="Закрыть карточку" onClick=${()=>go('')}>${ic.x(22)}</button>
-      ${SERVICES.map((n,i)=>i===0&&ldeal.mortgage?html`<button class="lg-svc-tile on" onClick=${onMortgage}><span><b>Ипотека</b><small>Заявка № ${dealId} · ${app.mortgageStage()}</small></span><span class="lg-open">Открыть ${ic.chevR(18)}</span></button>`
-        :html`<button class=${'lg-svc-tile'+(ready?'':' off')} disabled=${!ready} onClick=${()=>i===0?onMortgage():say(n+' — сервис существующей платформы')}><b>${n}</b>${ready&&html`<span class="lg-plus">${ic.plus(22)}</span>`}</button>`)}
-      ${!ready&&html`<p class="lg-side-hint">Сервисы станут доступны, когда в сделке появится участник</p>`}
+      ${SERVICES.map((n,i)=>html`<button class=${'lg-svc-tile'+(ready?'':' off')} disabled=${!ready} onClick=${()=>i===0?onMortgage():say(n+' — сервис существующей платформы')}><b>${n}</b>${ready&&html`<span class="lg-plus">${ic.plus(22)}</span>`}</button>`)}
     </aside></div>
     ${start&&html`<${MortgageStart} people=${ps} onClose=${()=>setStart(false)}/>`}
     ${editP&&html`<${PersonCard} p=${editP} onClose=${()=>setEditP(null)} onSave=${(card,docs)=>{editP.card=card;editP.docs=docs;setLdeal(o=>({...o}));setEditP(null);say('Карточка физлица сохранена')}}/>`}</div>`;
@@ -2705,7 +2703,7 @@ function PersonCard({p,onClose,onSave}){
   const F=(k,label,o={})=>html`<${Field} id=${'pc-'+k} label=${label} value=${c[k]||''} mask=${o.mask} placeholder=${o.ph} inputMode=${o.im} onChange=${set(k)}/>`;
   const Seg=(k,items)=>html`<div class="ms-seg pc-seg" role="radiogroup">${items.map(x=>html`<button role="radio" aria-checked=${c[k]===x} class=${c[k]===x?'on':''} onClick=${()=>set(k)(x)}>${x}</button>`)}</div>`;
   return html`<div class="overlay" onMouseDown=${e=>{if(e.target===e.currentTarget)onClose()}}><div class="modal wide lg-pcard" role="dialog" aria-modal="true" aria-labelledby="pc-t">
-    <div class="lg-pcard-h"><div><h2 id="pc-t">Карточка физлица</h2><p><span class=${'lg-fill l'+levelOf(tmp)[1]}><i></i><i></i><i></i>Заполнена на ${pct}%</span></p></div><button class="close" onClick=${onClose} aria-label="Закрыть">${ic.x(18)}</button></div>
+    <div class="lg-pcard-h"><div><h2 id="pc-t">Карточка физлица</h2></div><button class="close" onClick=${onClose} aria-label="Закрыть">${ic.x(18)}</button></div>
     <div class="lg-pcard-b">
       <section><h3 class="lg-cap">Быстрое заполнение</h3><p class="desc">Загрузите скан паспорта РФ — персональные и паспортные данные распознаются и подставятся автоматически. Аналогично со СНИЛС. Паспорт иностранного гражданина автоматически не распознаётся. Если скана нет, введите данные вручную</p>
         <div class="grid g2"><div class="stack" style=${{gap:'8px'}}><${UploadZone} id="pc-up-pass" title="Скан паспорта РФ" limits="PDF или JPG, макс. 10 МБ" onFiles=${upPass}/>${d.passport.map(f=>html`<${FileItem} f=${f} onRemove=${()=>setD(o=>({...o,passport:[]}))}/>`)}</div>
