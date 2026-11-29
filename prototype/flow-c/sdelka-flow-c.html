@@ -1627,7 +1627,7 @@ function useValidation(){
   return {errs,tried,run,setErrs,clear:k=>setErrs(o=>{const n={...o};delete n[k];return n})};
 }
 /* Названия полей для плашки ошибок — чтобы было понятно, что именно не заполнено */
-const FIELD_NAMES={doc_ndfl:'Справка о доходах',doc_work:'Трудовая книжка или договор',doc_second:'Второй документ',sdoc:'Свидетельство о рождении',kids:'Несовершеннолетние дети',cbd:'Дата рождения ребёнка',cdoc:'Свидетельство о рождении',kidsRule:'Условия семейной ипотеки',passport:'Паспорт',fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',passNum:'Серия и номер',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',
+const FIELD_NAMES={doc_ndfl:'Справка о доходах',doc_work:'Трудовая или договор',doc_second:'Второй документ',sdoc:'Свидетельство о рождении',kids:'Несовершеннолетние дети',cbd:'Дата рождения ребёнка',cdoc:'Свидетельство о рождении',kidsRule:'Условия семейной ипотеки',passport:'Паспорт',fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',passNum:'Серия и номер',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',
   phone:'Номер телефона',snils:'СНИЛС',email:'Электронная почта',inn:'ИНН физлица',factAddr:'Фактический адрес',
   income:'Основной доход',org:'Организация',orgInn:'ИНН организации',position:'Должность',workPhone:'Рабочий телефон',startDate:'Дата начала работы',
   eduLevel:'Образование',expYears:'Общий трудовой стаж',jobs3:'Мест работы за 3 года',exp5:'Стаж за последние 5 лет',prevSer:'Серия предыдущего паспорта',prevNo:'Номер предыдущего паспорта',prevDate:'Когда выдан предыдущий паспорт',monthsHere:'Месяцев на текущем месте',level:'Уровень образования',year:'Год окончания',place:'Учебное заведение'};
@@ -2309,8 +2309,8 @@ function StepperField({id,label,value,onChange,min=0,max=60,error,helper}){
 }
 const PROOF_ITEMS=['Госуслуги / СФР','2-НДФЛ','Справка по форме банка','По 2 документам | Без подтверждения дохода'];
 /* документы о доходе по способу подтверждения: [ключ в files, заголовок, подсказка] */
-const docKinds=(proof,noInc)=>noInc?[]:/2-НДФЛ|форме банка/.test(proof||'')?[['ndfl',proof==='2-НДФЛ'?'Справка 2-НДФЛ':'Справка по форме банка','За последние 6 месяцев · PDF, JPEG, PNG'],['work','Трудовая книжка или договор','Копия, заверенная работодателем']]
-  :/По 2 документам/.test(proof||'')?[['second','Второй документ','СНИЛС, водительское удостоверение или загранпаспорт']]:[];
+const docKinds=(proof,noInc)=>noInc?[]:/2-НДФЛ|форме банка/.test(proof||'')?[['ndfl',proof==='2-НДФЛ'?'Справка 2-НДФЛ':'Справка по форме банка'],['work','Трудовая или договор']]
+  :/По 2 документам/.test(proof||'')?[['second','Второй документ']]:[];
 /* Дети из анкеты заёмщика в анкете супруги: свидетельства можно приложить здесь */
 function SharedKids({v}){
   const {mainA,setMainA,f}=useApp(); const n=mainA.kids==='Нет'?0:+mainA.kids||0;
@@ -2359,7 +2359,7 @@ function Income(){
         <${SelectField} label="Зарплатный банк" value=${a.salaryBank} items=${['Не выбран',...BANKS.slice(0,10).map(b=>b[0])]} onPick=${x=>set('salaryBank',x)}/>
         <${SelectField} label="Дополнительный доход" value=${a.extraIncome} items=${['Нет','Аренда','Совместительство','Пенсия']} onPick=${x=>set('extraIncome',x)}/>`}
       </div>
-      ${dk.length?html`<div class="grid g2">${dk.map(([k,t,lim])=>html`<div class="stack" style=${{gap:'8px'}} key=${k}><${UploadZone} id=${'up-'+k} title=${t} limits=${lim} error=${v.errs['doc_'+k]} onFiles=${fs=>{setFiles(o=>({...o,[k]:[...(o[k]||[]),...fs.map(fileObj)]}));v.clear('doc_'+k)}}/>
+      ${dk.length?html`<div class="grid g2">${dk.map(([k,t])=>html`<div class="stack" style=${{gap:'8px'}} key=${k}><${UploadZone} id=${'up-'+k} title=${t} error=${v.errs['doc_'+k]} onFiles=${fs=>{setFiles(o=>({...o,[k]:[...(o[k]||[]),...fs.map(fileObj)]}));v.clear('doc_'+k)}}/>
         ${(files[k]||[]).map((x,i)=>html`<${FileItem} f=${x} onRemove=${()=>setFiles(o=>({...o,[k]:o[k].filter((_,j)=>j!==i)}))}/>`)}</div>`)}</div>`:null}
       ${noInc||dk.length?null:a.proof==='Госуслуги / СФР'?html`<${Alert} title="Справка о доходах не требуется">Для выбранного способа подтверждения достаточно выписки с Госуслуг<//>`
         :html`<${Alert} title="Понадобится справка о доходах">Загрузите её на шаге подписания вместе с остальными документами<//>`}</div>
