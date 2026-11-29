@@ -1775,7 +1775,7 @@ function Root(){
   const [downBy,setDownBy]=useState({});
   /* выбранные почты получателей анкеты по банкам; по умолчанию — ипотечный отдел */
   const [recips,setRecips]=useState({});
-  const dealId=useMemo(()=>Math.max(...DEALS0.map(d=>d.id))+1,[]);
+  const [dealId,setDealId]=useState(()=>Math.max(...DEALS0.map(d=>d.id))+1); const started=useRef(false);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2800);return()=>clearTimeout(t)},[toast]);
   const prog=PROGRAMS.find(p=>p.n===f.program);
   const loan=Math.max(0,f.price-f.down-(f.certOn?f.certAmount:0));
@@ -1789,6 +1789,10 @@ function Root(){
     mortgageRoute:flowStep, mortgageStage:()=>sent.length?'отправлена в банки':(STEPS.find(x=>x[0]===flowStep())||[,''])[1],
     /* запуск ипотеки: участники из карточки становятся заёмщиком и созаёмщиками, их данные — в анкеты, подбор и прескоринг */
     startMortgage:ppl=>{const [m,...cs]=ppl;
+      /* новая заявка — сбрасываем всё, что осталось от прошлой: фильтры, банки, подписи, получателей, сроки/взносы по банкам, чат, статусы */
+      if(started.current)setDealId(x=>x+1); started.current=true;
+      setF({...DEFAULT_FILTERS});setSign(SIGN0);setSigns({});setTermBy({});setDownBy({});setRecips({});setPsOpen(false);
+      setChat({msgs:[],typing:false,unread:0});setChatOpenS(false);chatOpenRef.current=false;
       setA(fromCard(m));setFiles({passport:[...m.docs.passport],snils:[...m.docs.snils]});setCo(cs.map((p,i)=>({id:p.id,name:p.fio,spouse:i===0&&m.card.maritalL==='Состоит в браке'})));
       setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[...p.docs.passport],snils:[...p.docs.snils]},done:{personal:cardSteps(p).personal}}])));
       setPrescore(cardPrescore(ppl));
