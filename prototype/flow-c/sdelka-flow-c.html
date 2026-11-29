@@ -2618,7 +2618,7 @@ function Status(){
         </div>`})}
         <button class="btn outline full" onClick=${toOther}>${ic.plus(16)} Отправить в другой банк</button>
       </aside></div></main>
-    <${BottomBar} left=${`Заявка № ${app.dealId} · отправлена в ${list.length} ${plural(list.length,'банк','банка','банков')}`} primary="Новый подбор" onPrimary=${()=>go('')}/>`;
+    <${BottomBar} left=${`Заявка № ${app.dealId} · отправлена в ${list.length} ${plural(list.length,'банк','банка','банков')}`} primary="Ипотечные заявки" onPrimary=${()=>go('')}/>`;
 }
 /* ---------- client upload ---------- */
 function Client(){
