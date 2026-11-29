@@ -343,8 +343,25 @@ function PickedBanks({onRemove}){
 /* Прескоринг в боковой колонке: до проверки — короткое объяснение и кнопка, после — рейтинг и вход в отчёт */
 /* Боковая карточка «Участники заявки»: данные физлиц из карточки сделки, переключение между ними и прескоринг.
    Данные для прескоринга уже есть, поэтому это не отдельный блок прескоринга, а блок участников с рейтингом */
+/* Добавить созаёмщика: поиск по базе физлиц платформы (по ФИО) или новый участник — его анкету заполняем здесь */
+function AddCoModal({onClose,onPicked}){
+  const {parts,addPart}=useApp(); const [q,setQ]=useState(''); const ref=useRef();
+  useEffect(()=>{ref.current&&ref.current.focus()},[]);
+  const inApp=new Set(parts.map(p=>p.id)); const base=LEGACY_PEOPLE.filter(p=>!inApp.has(p.id)&&!(inApp.has('main')&&false));
+  const list=base.filter(p=>!q.trim()||p.fio.toLowerCase().includes(q.trim().toLowerCase()));
+  const pick=p=>onPicked(addPart(p));
+  return html`<${ModalShell} title="Добавить созаёмщика" sub=${'Найдите человека в базе физлиц или добавьте нового · можно ещё '+(4-parts.length)} onClose=${onClose}>
+    <div class="stack" style=${{gap:'12px'}}>
+      <label class="field ac-search">${ic.search(18)}<input ref=${ref} value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Фамилия, имя или отчество" aria-label="Поиск по базе физлиц"/></label>
+      <div class="ac-list" role="listbox">${list.map(p=>html`<button role="option" class="ac-row" onClick=${()=>pick(p)}><span class="avatar">${initials(p.fio)}</span>
+          <span class="ac-t"><b>${p.fio}</b><small>${[p.birthDate&&'род. '+p.birthDate,p.passNum&&'паспорт '+p.passNum].filter(Boolean).join(' · ')}</small></span>
+          ${p.score&&html`<span class=${'ac-sc sc-'+scoreLvl(p.score)[1]}>${p.score}</span>`}</button>`)}
+        ${!list.length&&html`<p class="desc" style=${{margin:'8px 0'}}>В базе никого не нашли${q?' по запросу «'+q+'»':''}</p>`}</div>
+      <button class="ps-add-btn" onClick=${()=>onPicked(addPart(null,q))}>${ic.plus(16)}<b>Добавить нового участника</b><span>анкету заполните здесь, после остальных или переключившись на него</span></button>
+    </div><//>`;
+}
 function PartiesCard({step}){
-  const {parts,partOf,prescore,setPsOpen,who,switchTo}=useApp();
+  const {parts,partOf,prescore,setPsOpen,who,switchTo,removePart,say}=useApp(); const [addOpen,setAddOpen]=useState(false);
   const inAnketa=['personal','family','income'].includes(step);
   const [sel0,setSel0]=useState('main'); const sel=inAnketa?who:sel0; const setSel=inAnketa?(x=>x!==who&&switchTo(x,step)):setSel0;
   const id=parts.some(p=>p.id===sel)?sel:'main';
@@ -367,7 +384,9 @@ function PartiesCard({step}){
         :html`<div class="pc-sc-row"><span class="pc-cap">Кредитный рейтинг</span><span class="pc-none">нет данных</span></div>`}</div>
     </div>
     ${checked>0&&html`<button class="btn outline s" onClick=${()=>setPsOpen(true)}>${ic.gauge(16)} Отчёт по рейтингу</button>`}
-    ${card&&html`<a class="link pc-link" href="#" onClick=${e=>{e.preventDefault();go('deal')}}>Данные из карточки сделки ${ic.chevR(14)}</a>`}
+    ${parts.length<4&&html`<button class="ps-add-btn pc-add" onClick=${()=>setAddOpen(true)}>${ic.plus(16)}<b>Добавить созаёмщика</b><span>можно ещё ${4-parts.length}</span></button>`}
+    ${id!=='main'&&html`<button class="link pc-rm" onClick=${()=>{removePart(id);say((p.name||'Участник')+' убран из заявки')}}>Убрать из заявки</button>`}
+    ${addOpen&&html`<${AddCoModal} onClose=${()=>setAddOpen(false)} onPicked=${nid=>{setAddOpen(false);inAnketa?switchTo(nid,step):setSel0(nid)}}/>`}
   </section>`;
 }
 function PrescoreCard(){
@@ -1746,6 +1765,12 @@ function Root(){
     markDone:isMain?value.markDone:k=>updP(who,'done',o=>({...o,[k]:true})),
     /* переключение участника: созаёмщик заполняет только персональные данные и доход */
     switchTo:(id,step)=>{setWho(id);if(id!=='main'&&!['personal','income'].includes(step))go('personal');toTop()},
+    addPart:(p,q)=>{if(parts.length>=4){setToast('В заявке — до 4 участников');return null}
+      if(p){setCo(o=>[...o,{id:p.id,name:p.fio}]);setCoA(m=>({...m,[p.id]:{a:fromCard(p),files:{passport:[...p.docs.passport],snils:[...p.docs.snils]},done:{personal:cardSteps(p).personal}}}));
+        setPrescore(r=>{const one=cardPrescore([personOf('p1'),p]).people[1];return r?{...r,people:[...r.people,{...one,role:'Созаёмщик'}]}:r});
+        setToast(p.fio+' добавлен(а) созаёмщиком'+(cardSteps(p).personal?' — персональные данные из карточки':''));return p.id}
+      const id='n'+Date.now(), name=(q||'').trim();setCo(o=>[...o,{id,name}]);setCoA(m=>({...m,[id]:{a:{...DEFAULT_ANKETA,fio:name},files:{passport:[],snils:[]},done:{}}}));
+      setToast('Новый созаёмщик добавлен — его анкету можно заполнить после остальных');return id},
     removePart:id=>{if(id==='spouse')setA(o=>({...o,spouseCo:false}));setCo(o=>o.filter(c=>c.id!==id));setCoA(m=>{const n={...m};delete n[id];return n});if(who===id)setWho('main')},
     flowNext:step=>{const cur=isMain?'main':who, i=parts.findIndex(p=>p.id===cur);
       if(step==='personal'){if(isMain)return go(nextOf('personal'));return go('income')}
