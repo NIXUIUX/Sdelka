@@ -1092,19 +1092,28 @@ function Deals(){
 
 
 /* ---------- 0.1 Заявления на ипотеку (наш листинг на нашей библиотеке) ---------- */
-const APP_STATUS={'Подбор условий':'neutral','Заполнение':'accent','Подписание':'accent','Отправка':'accent','Одобрено':'success','Отказ':'error'};
-const APP_TARGET={'Подбор условий':'podbor','Заполнение':'personal','Подписание':'signing','Отправка':'status','Одобрено':'status','Отказ':'status'};
+const APP_STATUS={'Подбор условий':'neutral','Заполнение':'accent','Подписание':'accent','В банках':'warning','Одобрено':'success','Отказ':'error'};
+const APP_TARGET={'Подбор условий':'podbor','Заполнение':'personal','Подписание':'signing','В банках':'status','Одобрено':'status','Отказ':'status'};
 const BANK_ST={sent:['Отправлено','accent'],review:['На рассмотрении','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
 const APPS0=[
   {id:1018,main:'Иванов Иван Иванович',co:[],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'Заполнение',banks:[],mine:true},
-  {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'Отправка',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','review','01.12.2026']],mine:true,unread:true},
-  {id:1016,main:'Смирнова Анна Сергеевна',co:[],region:'Свердловская область',sum:7000000,term:15,created:'30.11.2026',updated:'30.11.2026',status:'Одобрено',banks:[['Альфа-Банк','ok','30.11.2026'],['Сбербанк','review','30.11.2026'],['ВТБ','no','30.11.2026']],mine:false,unread:true},
+  {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'В банках',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','sent','01.12.2026']],mine:true,unread:true},
+  {id:1016,main:'Смирнова Анна Сергеевна',co:[],region:'Свердловская область',sum:7000000,term:15,created:'30.11.2026',updated:'30.11.2026',status:'Одобрено',banks:[['Альфа-Банк','ok','30.11.2026'],['Сбербанк','review','30.11.2026'],['ВТБ','no','30.11.2026'],['Совкомбанк','ok','30.11.2026'],['Уралсиб','no','30.11.2026']],mine:false,unread:true},
   {id:1015,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подписание',banks:[],mine:true},
   {id:1014,main:'Горская Елена Сергеевна',co:[],region:'Московская область',sum:4500000,term:20,created:'30.11.2026',updated:'30.11.2026',status:'Отказ',banks:[['Уралсиб','no','30.11.2026']],mine:false},
   {id:1013,main:'Тестовый Покупатель Покупатьевич',co:[],region:'г. Москва',sum:5200000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подбор условий',banks:[],mine:true},
-  {id:1012,main:'Смирнова Анна Сергеевна',co:['Горская Елена Сергеевна'],region:'Свердловская область',sum:3800000,term:30,created:'29.11.2026',updated:'30.11.2026',status:'Отправка',banks:[['Альфа-Банк','sent','30.11.2026']],mine:false},
+  {id:1012,main:'Смирнова Анна Сергеевна',co:['Горская Елена Сергеевна'],region:'Свердловская область',sum:3800000,term:30,created:'29.11.2026',updated:'30.11.2026',status:'В банках',banks:[['Альфа-Банк','sent','30.11.2026']],mine:false},
   {id:1011,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'29.11.2026',updated:'29.11.2026',status:'Заполнение',banks:[],mine:true}];
 const bankCnt=(d,k)=>d.banks.filter(b=>b[1]===k).length;
+/* Общий статус заявки: до отправки — этап оформления, после — сводка по ответам банков.
+   Есть хоть одно одобрение → «Одобрено», отказали все → «Отказ», иначе «В банках» */
+const appStatus=d=>!d.banks.length?d.status:bankCnt(d,'ok')?'Одобрено':bankCnt(d,'no')===d.banks.length?'Отказ':'В банках';
+const appStatusNote=d=>{const n=d.banks.length,ok=bankCnt(d,'ok'),no=bankCnt(d,'no'),wait=n-ok-no;if(!n)return'';
+  if(ok)return`в ${ok} из ${n} ${plural(n,'банка','банков','банков')}`;
+  if(no===n)return n>1?`во всех ${n} банках`:'';
+  return`ждём ${wait} ${plural(wait,'ответ','ответа','ответов')}`};
+const BANK_ORDER={ok:0,review:1,sent:2,no:3};
+const bankIni=b=>(BANKS.find(x=>x[0]===b)||[,b.replace(/[^А-ЯA-Z]/g,'').slice(0,2)||b.slice(0,2).toUpperCase()])[1];
 function AppList(){
   const app=useApp(); const {say,devJump,newDeal}=app;
   const [q,setQ]=useState(''); const [mine,setMine]=useState(false); const [unread,setUnread]=useState(false);
@@ -1123,19 +1132,19 @@ function AppList(){
         if(A&&B&&dnum(A)>dnum(B)){setRangeErr('Дата «с» должна быть раньше даты «по»');return}
         setFf(o=>({...o,[a]:A,[b]:B}));setOpenP(null)}}>Применить</button></div>`;
   const inRange=(d,a,b)=>{const x=dnum(d),f=dnum(a),t=dnum(b);return (f==null||x>=f)&&(t==null||x<=t)};
-  const [pop,setPop]=useState(null); const pRef=useRef(); useOutside(pRef,()=>setPop(null),!!pop);
+  const [pop,setPop]=useState(null); /* какая строка показывает все банки */
   const [ps,setPs]=useState(false);
   /* текущая заявка из прототипа — первой строкой с живым статусом */
   const cur=app.ldeal.mortgage?[{id:app.dealId,main:app.partOf('main').name||'Новый участник',co:app.parts.filter(p=>p.id!=='main').map(p=>app.partOf(p.id).name||'Новый участник'),
     region:app.f.region,sum:app.calc.loan,term:app.f.term,created:new Date().toLocaleDateString('ru-RU'),updated:new Date().toLocaleDateString('ru-RU'),
-    status:app.sent.length?(app.sent.some(b=>b.status==='approved')?'Одобрено':'Отправка'):app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Заполнение':'Подбор условий',
+    status:app.sent.length?(app.sent.some(b=>b.status==='approved')?'Одобрено':'В банках'):app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Заполнение':'Подбор условий',
     banks:app.sent.map(b=>[b.name,b.status==='approved'?'ok':b.status==='rejected'?'no':b.status==='review'?'review':'sent','сегодня']),mine:true,live:true}]:[];
   const all=[...cur,...APPS0.filter(d=>!cur.length||d.id!==app.dealId)];
   const list=all.filter(d=>(!q.trim()||[d.main,...d.co,String(d.id)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))&&(!mine||d.mine)&&(!unread||d.unread)
-    &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||d.status===ff.status)
+    &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||appStatus(d)===ff.status)
     &&(ff.bank==='Все банки'||d.banks.some(x=>x[0]===ff.bank))&&inRange(d.created,ff.from,ff.to)&&inRange(d.updated,ff.upFrom,ff.upTo));
   const unreadN=all.filter(d=>d.unread).length; const bankList=['Все банки',...new Set(all.flatMap(d=>d.banks.map(x=>x[0])))].sort((x,y)=>x==='Все банки'?-1:y==='Все банки'?1:x.localeCompare(y));
-  const open=d=>d.live?go(app.mortgageRoute()):devJump(APP_TARGET[d.status]);
+  const open=d=>d.live?go(app.mortgageRoute()):devJump(APP_TARGET[appStatus(d)]);
   const regions=['Все регионы',...new Set(all.map(d=>d.region))];
   return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
   <main class="wrap applist">
@@ -1155,15 +1164,16 @@ function AppList(){
       <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button>
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
-      <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Обновлено</th><th>На рассмотрении</th><th>Одобрено</th><th>Отказано</th><th>Статус</th></tr></thead>
-      <tbody>${list.map(d=>{const n=k=>bankCnt(d,k)||'—';return html`<tr key=${d.id} class=${d.unread?'unread':''}>
-        <td><button class="al-name" onClick=${()=>open(d)}>${d.unread&&html`<i class="al-dot" title="Есть новое от банка"></i>`}<b>${d.main}</b>${ic.arrowR(14)}</button>${d.co.map(c=>html`<small>${c}</small>`)}</td>
-        <td>${d.region}</td><td class="num"><b>${rub(d.sum)}</b><small>${years(d.term)}</small></td><td class="num">${d.id}</td><td class="num">${d.created}</td><td class="num">${d.updated}</td>
-        <td class="num">${(bankCnt(d,'review')+bankCnt(d,'sent'))||'—'}</td><td class="num">${n('ok')}</td><td class="num">${n('no')}</td>
-        <td><div class="al-st">${html`<${Badge} tone=${APP_STATUS[d.status]}>${d.status}<//>`}
-          ${d.banks.length?html`<div class="anchor pop-right" ref=${pop===d.id?pRef:null}><button class="icon-btn al-more" aria-label=${'Ответы банков по заявке № '+d.id} aria-expanded=${pop===d.id} onClick=${()=>setPop(pop===d.id?null:d.id)}>${ic.chev(16)}</button>
-            ${pop===d.id&&html`<div class="pop al-banks"><h4>Ответы банков по заявке № ${d.id}</h4>${d.banks.map(([b,st,dt])=>html`<div class="al-b"><span class="al-logo">${(BANKS.find(x=>x[0]===b)||[,b.slice(0,2).toUpperCase()])[1]}</span><b>${b}</b>
-              <span class="al-bs"><${Badge} tone=${BANK_ST[st][1]}>${BANK_ST[st][0]}<//><small>Отправлено ${dt}</small></span></div>`)}</div>`}</div>`:null}</div></td></tr>`})}</tbody></table></div>`
+      <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Статус</th><th>Банки</th></tr></thead>
+      <tbody>${list.map(d=>{const st=appStatus(d),bs=[...d.banks].sort((x,y)=>BANK_ORDER[x[1]]-BANK_ORDER[y[1]]),shown=pop===d.id?bs:bs.slice(0,3),more=bs.length-3;
+        const bankRow=([b,k])=>html`<div class="al-bk"><span class="al-logo">${bankIni(b)}</span><span class="al-bn">${b}</span><span class=${'al-bst '+k}>${BANK_ST[k][0]}</span></div>`;
+        return html`<tr key=${d.id} class=${d.unread?'unread':''} onClick=${()=>open(d)}>
+        <td><button class="al-name" onClick=${e=>{e.stopPropagation();open(d)}}>${d.unread&&html`<span class="al-mail" title="Есть новое от банка">${ic.mail(16)}</span>`}<b>${d.main}</b>${ic.arrowR(14)}</button>${d.co.map(c=>html`<small>${c}</small>`)}</td>
+        <td>${d.region}</td><td class="num"><b>${rub(d.sum)}</b><small>на ${years(d.term)}</small></td><td class="num">${d.id}</td><td class="num">${d.created}<small>обновлено ${d.updated}</small></td>
+        <td><${Badge} tone=${APP_STATUS[st]}>${st}<//>${appStatusNote(d)&&html`<small>${appStatusNote(d)}</small>`}</td>
+        <td class="al-bcell">${bs.length?html`<div class="al-bl">${shown.map(bankRow)}</div>
+          ${more>0&&html`<button class="link al-morebk" aria-expanded=${pop===d.id} onClick=${e=>{e.stopPropagation();setPop(pop===d.id?null:d.id)}}>${pop===d.id?'Свернуть':'Ещё '+more+' '+plural(more,'банк','банка','банков')}</button>`}`
+          :html`<span class="al-none">Ещё не отправлена</span>`}</td></tr>`})}</tbody></table></div>`
       :html`<div class="empty"><span class="icon-tile">${ic.search(22)}</span><h3>Ничего не нашли</h3><p class="desc">Измените запрос или сбросьте фильтр</p></div>`}</section>
   </main>
   ${ps&&html`<${PrescoreModal} standalone onClose=${()=>setPs(false)}/>`}`;
