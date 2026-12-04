@@ -1168,7 +1168,7 @@ function AppList(){
       <tbody>${list.map(d=>{const st=appStatus(d),bs=[...d.banks].sort((x,y)=>BANK_ORDER[x[1]]-BANK_ORDER[y[1]]),ex=pop===d.id,n=bs.length;
         const toggle=e=>{e.stopPropagation();setPop(ex?null:d.id)};
         return html`<${React.Fragment} key=${d.id}><tr class=${(d.unread?'unread':'')+(ex?' ex':'')} onClick=${()=>open(d)}>
-        <td><button class="al-name" onClick=${e=>{e.stopPropagation();open(d)}}>${d.unread&&html`<span class="al-mail" title="Есть новое от банка">${ic.mail(16)}</span>`}<b>${d.main}</b>${ic.arrowR(14)}</button>${d.co.map(c=>html`<small>${c}</small>`)}</td>
+        <td class="al-who"><button class="al-name" onClick=${e=>{e.stopPropagation();open(d)}}><b>${d.main}</b></button>${d.unread&&html`<span class="al-mail" title="Есть новое от банка" aria-label="Есть новое от банка">${ic.mail(16)}</span>`}${d.co.map(c=>html`<small>${c}</small>`)}</td>
         <td>${d.region}</td><td class="num"><b>${rub(d.sum)}</b><small>на ${years(d.term)}</small></td><td class="num">${d.id}</td><td class="num">${d.created}<small>обновлено ${d.updated}</small></td>
         <td><${Badge} tone=${APP_STATUS[st]}>${st}<//>${appStatusNote(d)&&html`<small>${appStatusNote(d)}</small>`}</td>
         <td>${n?html`<button class="al-bbtn" aria-expanded=${ex} aria-label=${'Ответы банков по заявке № '+d.id} onClick=${toggle}>

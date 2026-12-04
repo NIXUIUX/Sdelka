@@ -1007,3 +1007,5 @@ body{margin:0}
 .al-bc .al-logo{width:32px;height:32px;font-size:10px}
 .al-bc-t b{display:block;font-weight:600;font-size:14px;line-height:20px}.al-bc-t small{margin:0}
 .al-bc-t small{white-space:nowrap}
+/* иконка непрочитанного — после ФИО, чтобы ФИО и созаёмщики начинались с одной линии */
+.al-t td.al-who .al-mail{vertical-align:-3px;margin:0 0 0 8px}
