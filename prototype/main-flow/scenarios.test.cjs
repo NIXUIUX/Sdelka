@@ -19,7 +19,7 @@ const SC=[
   const next=async()=>{await p.locator('.bottom button',{hasText:/^Продолжить|Отправить/}).last().click();await p.waitForTimeout(600)};
   const errsOn=async()=> (await p.locator('.err-text').allTextContents()).map(x=>x.slice(0,50));
   try{
-  await p.goto(PAGE); await p.waitForTimeout(400);
+  await p.goto(PAGE+'#deals'); await p.waitForTimeout(400);
   await p.locator('.lg-table tbody tr').nth(s.row).click(); await p.waitForTimeout(300);
   await p.locator('.lg-svc-tile').first().click(); await p.waitForTimeout(500);
   log.push('участники: '+(await p.locator('.pc-tabs small').allTextContents()).join(', ')||'один');

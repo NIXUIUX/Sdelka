@@ -10,7 +10,7 @@ const { execSync } = require('child_process');
 const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
  const pick=async(l,v)=>{await p.locator('button.field.select',{hasText:l}).first().click();await p.locator('.menu [role=option]',{hasText:v}).first().click()};
- await p.goto(PAGE);await p.waitForTimeout(400);
+ await p.goto(PAGE+'#deals');await p.waitForTimeout(400);
  // проход 1: row0, всё заполнить через экраны (demo jump до статуса) + ручные правки
  await p.locator('.lg-table tbody tr').nth(0).click();await p.waitForTimeout(300);await p.locator('.lg-svc-tile').first().click();await p.waitForTimeout(400);
  await pick('Программа','Семейная ипотека');await p.locator('.pf-more-h').click();await pick('Зарплатный банк','Уралсиб');
@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
  await p.locator('.participant').first().locator('.segtabs [role=tab]',{hasText:'На экране'}).click();
  const id1=await p.locator('.flow-head, .fh, header').first().innerText().catch(()=>'');
  // назад в легаси, другая сделка, затем снова первая
- await p.evaluate(()=>location.hash='');await p.waitForTimeout(300);
+ await p.evaluate(()=>location.hash='deals');await p.waitForTimeout(300);
  for(const row of [2,0]){await p.locator('.lg-table tbody tr').nth(row).click();await p.waitForTimeout(300);await p.locator('.lg-svc-tile').first().click();await p.waitForTimeout(400);
   const r=[];
   r.push('hash '+await p.evaluate(()=>location.hash));
@@ -33,5 +33,5 @@ const { chromium } = require('playwright');
   const sel=await p.locator('.anketa button.field.select').evaluateAll(es=>es.map(e=>e.innerText.replace(/\n/g,'=')));
   r.push('семья/доход: '+sel.slice(0,6).join(' | ')+' | доход='+await p.inputValue('#i-inc').catch(()=>'-')+' | детей карточек='+await p.locator('.kid-card').count());
   console.log('строка '+row+': '+r.join(' · '));
-  await p.evaluate(()=>location.hash='');await p.waitForTimeout(300);}
+  await p.evaluate(()=>location.hash='deals');await p.waitForTimeout(300);}
  console.log(errs.join('|')||'ok');await b.close()})();

@@ -67,7 +67,7 @@ const SBER_STEPS=[['podbor','Подбор условий'],['personal','Перс
 const isSberOnly=sel=>sel.size===1&&sel.has('Сбербанк');
 let STEPS=FULL_STEPS;
 const nextOf=k=>{const i=STEPS.findIndex(s=>s[0]===k);return STEPS[i+1]?STEPS[i+1][0]:'status'};
-const SCREENS=[['','0.1 Легаси · Все сделки'],['deal','0.2 Легаси · Карточка сделки'],['podbor','1.0 Подбор условий'],['personal','1.1 Персональные данные'],['income','1.2 Семья и доход'],['signing','1.3 Подписание и отправка'],['status','1.4 Статус в банках'],['client','Клиент · загрузка документов']];
+const SCREENS=[['','0.1 Заявления на ипотеку'],['deals','0.2 Легаси · Все сделки'],['deal','0.3 Легаси · Карточка сделки'],['podbor','1.0 Подбор условий'],['personal','1.1 Персональные данные'],['income','1.2 Семья и доход'],['signing','1.3 Подписание и отправка'],['status','1.4 Статус в банках'],['client','Клиент · загрузка документов']];
 
 const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const pct=n=>(Math.round(n*100)/100).toString().replace('.',',')+'%';
@@ -223,13 +223,13 @@ function FileItem({f,onRemove,owner}){
 }
 
 /* ---------- layout ---------- */
-function AppHeader(){
+function AppHeader({title='Ипотека',action}){
   const [open,setOpen]=useState(false); const ref=useRef(); const route=useRoute(); const {devJump}=useApp();
   useOutside(ref,()=>setOpen(false),open);
   return html`<header class="header"><div class="wrap">
     <button class="icon-btn" aria-label="Все сделки" onClick=${()=>go('')}>${ic.menu(22)}</button>
-    <a class="logo" href="#" onClick=${e=>{e.preventDefault();go('')}} style=${{textDecoration:'none'}}>сделка.рф</a><span class="vdiv"></span><span class="section-name">Ипотека</span>
-    <div class="org"><span class="org-name"><b>ООО «Сделка.РФ» ▾</b>Дмитрий Сорокин</span>
+    <a class="logo" href="#" onClick=${e=>{e.preventDefault();go('')}} style=${{textDecoration:'none'}}>сделка.рф</a><span class="vdiv"></span><span class="section-name">${title}</span>
+    ${action&&html`<span class="hdr-act">${action}</span>`}<div class="org"><span class="org-name"><b>ООО «Сделка.РФ» ▾</b>Дмитрий Сорокин</span>
       <div class="anchor pop-right" ref=${ref}><button class="icon-btn" aria-label="Экраны прототипа" aria-expanded=${open} onClick=${()=>setOpen(!open)}>${ic.help(20)}</button>
         ${open&&html`<div class="pop screens" style=${{minWidth:'280px'}}><small>Экраны прототипа</small>${SCREENS.map(([h,n])=>html`<a href=${'#'+h} class=${route===h?'on':''} onClick=${e=>{e.preventDefault();setOpen(false);devJump(h)}}>${n}</a>`)}<small>Для просмотра: предыдущие шаги заполнятся демо-данными</small></div>`}</div>
       <span class="avatar">ДС</span></div>
@@ -811,8 +811,11 @@ async function savePdf(blob,filename){
   /* вне claude.ai (офлайн-файл) — обычное скачивание */
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return 'saved';
 }
-function PrescoreModal({onClose}){
-  const {prescore,setPrescore,a,setA,files,setFiles,co,setCo,client,say,calc,dealId}=useApp();
+function PrescoreModal({onClose,standalone}){
+  const app0=useApp(); const [lp,setLp]=useState(null);
+  /* standalone — проверка клиента из листинга, вне заявки: результат живёт только в этом окне */
+  const prescore=standalone?lp:app0.prescore, setPrescore=standalone?setLp:app0.setPrescore;
+  const {a:a0,setA,files,setFiles,co,setCo,client,say,calc,dealId}=app0; const a=standalone?DEFAULT_ANKETA:a0;
   const [pdfBusy,setPdfBusy]=useState(false);
   const downloadPdf=async()=>{setPdfBusy(true);try{const blob=await makePrescorePdf(prescore,dealId);await savePdf(blob,`Прескоринг · заявка ${dealId}.pdf`);say('PDF-отчёт готов — его можно распечатать или отправить клиенту')}catch(e){const c=e&&e.code;say(c==='declined'?'Сохранение отменено':c==='rate_limited'?'Подождите — окно сохранения уже открыто':e&&e.message==='load'?'Не удалось загрузить модуль PDF — проверьте интернет':'Не получилось сформировать PDF')}finally{setPdfBusy(false)}};
   const app=useApp();
@@ -820,7 +823,7 @@ function PrescoreModal({onClose}){
   const split=n=>{const [last='',first='',middle='']=(n||'').split(' ');return {last,first,middle}};
   const initPpl=()=>{const prev=prescore?prescore.people:[];
     const main={...PS_EMPTY,pid:'main',...(a.fio&&digits(a.passNum).length===10?psFromPassport({fio:a.fio,passNum:a.passNum}):{})};
-    const cos=app.parts.filter(p=>p.id!=='main').map(p=>{const x=app.partOf(p.id);return {...PS_EMPTY,pid:p.id,...split(x.name),...(x.a.passNum?(([s1,n1])=>({series:MASKS.passSer(s1||''),number:n1||''}))(x.a.passNum.split(' ')):{})}});
+    const cos=(standalone?[]:app.parts).filter(p=>p.id!=='main').map(p=>{const x=app.partOf(p.id);return {...PS_EMPTY,pid:p.id,...split(x.name),...(x.a.passNum?(([s1,n1])=>({series:MASKS.passSer(s1||''),number:n1||''}))(x.a.passNum.split(' ')):{})}});
     return [main,...cos].map(p=>{const d=prev.find(x=>x.pid===p.pid);return d?{...p,...d.form,score:d.score,report:d.report,checks:d.checks,name:d.name}:p})};
   const [phase,setPhase]=useState(prescore?'result':'form');
   const [ppl,setPpl]=useState(initPpl);
@@ -854,7 +857,7 @@ function PrescoreModal({onClose}){
         return {...m,[p.pid]:{...e,a:docs.length&&!e.a.recognized?{...e.a,...CO_PASSPORT,fio,passNum,recognized:true,fromPrescore:true}:{...e.a,fio:e.a.fio||fio,passNum:e.a.passNum||passNum},files:e.files.passport.length||!docs.length?e.files:{...e.files,passport:docs}}}})});
     onClose();say(r.people.length>1?'Данные участников перенесены в анкету — проверьте их на шаге «Персональные данные»':'Данные заёмщика перенесены в анкету')};
   const r=prescore;
-  return html`<${ModalShell} wide=${phase==='result'} title="Прескоринг" sub=${phase==='result'?'Оценка по данным БКИ от '+r.date+' · получена при оформлении сделки на платформе':null} onClose=${onClose}>
+  return html`<${ModalShell} wide=${phase==='result'} title="Прескоринг" sub=${phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
     ${phase==='form'&&html`<div class="stack">
       ${ppl.some(done)&&html`<p class="hint" style=${{margin:0}}>Проверенных участников заново не запрашиваем — бюро проверит только новых</p>`}
       ${ppl.map((p,i)=>done(p)?html`<div class="ps-done" key=${p.pid}><span class="avatar">${initials([p.last,p.first].join(' '))}</span>
@@ -872,7 +875,7 @@ function PrescoreModal({onClose}){
       <div class="ps-reco">${r.people.length>1?'С учётом всех участников — ':''}${(m=>m>=861?'высокая':m>=633?'хорошая':'низкая')(Math.min(...r.people.map(p=>p.score)))} вероятность одобрения в ${r.banks??Math.round(calc.offers.length*(Math.min(...r.people.map(p=>p.score))>=861?0.8:Math.min(...r.people.map(p=>p.score))>=633?0.6:0.25))} из ${r.total??calc.offers.length} банков подборки</div>
     </div>
     <div class="modal-act"><button class="btn outline" style=${{marginRight:'auto'}} disabled=${pdfBusy} onClick=${downloadPdf}>${pdfBusy?html`<span class="spinner sm"></span>Готовим PDF`:html`${ic.download(16)}PDF для клиента`}</button>
-      <button class="btn primary" onClick=${onClose}>Закрыть</button></div>`}
+      ${standalone&&html`<button class="btn outline" onClick=${newClient}>Проверить нового клиента</button>`}<button class="btn primary" onClick=${onClose}>${standalone?'Готово':'Закрыть'}</button></div>`}
   <//>`;
 }
 /* Карточка банка из списка предложений. Значения — демо, детерминированы от позиции банка */
@@ -1087,6 +1090,66 @@ function Deals(){
   <${BottomBar} left=${`Показано ${list.length} из ${total}${df.archive?' + архив':''}`} primary="Создать заявку" onPrimary=${newDeal}/>`;
 }
 
+
+/* ---------- 0.1 Заявления на ипотеку (наш листинг на нашей библиотеке) ---------- */
+const APP_STATUS={'Подбор условий':'neutral','Заполнение':'accent','Подписание':'accent','Отправка':'accent','Одобрено':'success','Отказ':'error'};
+const APP_TARGET={'Подбор условий':'podbor','Заполнение':'personal','Подписание':'signing','Отправка':'status','Одобрено':'status','Отказ':'status'};
+const BANK_ST={sent:['Отправлено','accent'],review:['На рассмотрении','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
+const APPS0=[
+  {id:1018,main:'Иванов Иван Иванович',co:[],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'Заполнение',banks:[],mine:true},
+  {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'Отправка',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','review','01.12.2026']],mine:true,unread:true},
+  {id:1016,main:'Смирнова Анна Сергеевна',co:[],region:'Свердловская область',sum:7000000,term:15,created:'30.11.2026',updated:'30.11.2026',status:'Одобрено',banks:[['Альфа-Банк','ok','30.11.2026'],['Сбербанк','review','30.11.2026'],['ВТБ','no','30.11.2026']],mine:false,unread:true},
+  {id:1015,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подписание',banks:[],mine:true},
+  {id:1014,main:'Горская Елена Сергеевна',co:[],region:'Московская область',sum:4500000,term:20,created:'30.11.2026',updated:'30.11.2026',status:'Отказ',banks:[['Уралсиб','no','30.11.2026']],mine:false},
+  {id:1013,main:'Тестовый Покупатель Покупатьевич',co:[],region:'г. Москва',sum:5200000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подбор условий',banks:[],mine:true},
+  {id:1012,main:'Смирнова Анна Сергеевна',co:['Горская Елена Сергеевна'],region:'Свердловская область',sum:3800000,term:30,created:'29.11.2026',updated:'30.11.2026',status:'Отправка',banks:[['Альфа-Банк','sent','30.11.2026']],mine:false},
+  {id:1011,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'29.11.2026',updated:'29.11.2026',status:'Заполнение',banks:[],mine:true}];
+const bankCnt=(d,k)=>d.banks.filter(b=>b[1]===k).length;
+function AppList(){
+  const app=useApp(); const {say,devJump,newDeal}=app;
+  const [q,setQ]=useState(''); const [mine,setMine]=useState(false); const [unread,setUnread]=useState(false);
+  const [ff,setFf]=useState({region:'Все регионы',status:'Все статусы'}); const [fOpen,setFOpen]=useState(false); const fRef=useRef(); useOutside(fRef,()=>setFOpen(false),fOpen);
+  const [pop,setPop]=useState(null); const pRef=useRef(); useOutside(pRef,()=>setPop(null),!!pop);
+  const [ps,setPs]=useState(false);
+  /* текущая заявка из прототипа — первой строкой с живым статусом */
+  const cur=app.ldeal.mortgage?[{id:app.dealId,main:app.partOf('main').name||'Новый участник',co:app.parts.filter(p=>p.id!=='main').map(p=>app.partOf(p.id).name||'Новый участник'),
+    region:app.f.region,sum:app.calc.loan,term:app.f.term,created:new Date().toLocaleDateString('ru-RU'),updated:new Date().toLocaleDateString('ru-RU'),
+    status:app.sent.length?(app.sent.some(b=>b.status==='approved')?'Одобрено':'Отправка'):app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Заполнение':'Подбор условий',
+    banks:app.sent.map(b=>[b.name,b.status==='approved'?'ok':b.status==='rejected'?'no':b.status==='review'?'review':'sent','сегодня']),mine:true,live:true}]:[];
+  const all=[...cur,...APPS0.filter(d=>!cur.length||d.id!==app.dealId)];
+  const nF=(ff.region!=='Все регионы')+(ff.status!=='Все статусы');
+  const list=all.filter(d=>(!q.trim()||[d.main,...d.co,String(d.id)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))&&(!mine||d.mine)&&(!unread||d.unread)
+    &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||d.status===ff.status));
+  const open=d=>d.live?go(app.mortgageRoute()):devJump(APP_TARGET[d.status]);
+  const regions=['Все регионы',...new Set(all.map(d=>d.region))];
+  return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
+  <main class="wrap applist">
+    <div class="al-head"><h1>Заявления на ипотеку</h1>
+      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(18)} Проверить клиента<small>прескоринг</small></button></div>
+    <div class="al-bar">
+      <label class="search al-search" for="aq">${ic.search(18)}<input id="aq" placeholder="Заёмщик, созаёмщик или номер заявки" value=${q} onInput=${e=>setQ(e.target.value)}/></label>
+      <div class="anchor" ref=${fRef}><button class=${'btn outline al-f'+(nF?' on':'')} aria-expanded=${fOpen} onClick=${()=>setFOpen(!fOpen)}>${ic.sliders?ic.sliders(18):ic.reset(18)} Фильтр${nF?html` <span class="al-n">${nF}</span>`:''}</button>
+        ${fOpen&&html`<div class="pop form al-fpop"><h4>Фильтр</h4>
+          <${SelectField} label="Регион" value=${ff.region} items=${regions} onPick=${x=>setFf(o=>({...o,region:x}))}/>
+          <${SelectField} label="Статус" value=${ff.status} items=${['Все статусы',...Object.keys(APP_STATUS)]} onPick=${x=>setFf(o=>({...o,status:x}))}/>
+          <div class="row-btns"><button class="btn outline s" onClick=${()=>setFf({region:'Все регионы',status:'Все статусы'})}>Сбросить</button><button class="btn primary s" onClick=${()=>setFOpen(false)}>Показать ${list.length}</button></div></div>`}</div>
+      <${Checkbox} showLabel checked=${mine} onChange=${setMine} label="Созданные мной"/>
+      <${Checkbox} showLabel checked=${unread} onChange=${setUnread} label="Только непрочитанные"/>
+    </div>
+    <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
+      <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Обновлено</th><th>На рассмотрении</th><th>Одобрено</th><th>Отказано</th><th>Статус</th></tr></thead>
+      <tbody>${list.map(d=>{const n=k=>bankCnt(d,k)||'—';return html`<tr key=${d.id} class=${d.unread?'unread':''}>
+        <td><button class="al-name" onClick=${()=>open(d)}>${d.unread&&html`<i class="al-dot" title="Есть новое от банка"></i>`}<b>${d.main}</b>${ic.arrowR(14)}</button>${d.co.map(c=>html`<small>${c}</small>`)}</td>
+        <td>${d.region}</td><td class="num"><b>${rub(d.sum)}</b><small>${years(d.term)}</small></td><td class="num">${d.id}</td><td class="num">${d.created}</td><td class="num">${d.updated}</td>
+        <td class="num">${(bankCnt(d,'review')+bankCnt(d,'sent'))||'—'}</td><td class="num">${n('ok')}</td><td class="num">${n('no')}</td>
+        <td><div class="al-st">${html`<${Badge} tone=${APP_STATUS[d.status]}>${d.status}<//>`}
+          ${d.banks.length?html`<div class="anchor pop-right" ref=${pop===d.id?pRef:null}><button class="icon-btn al-more" aria-label=${'Ответы банков по заявке № '+d.id} aria-expanded=${pop===d.id} onClick=${()=>setPop(pop===d.id?null:d.id)}>${ic.chev(16)}</button>
+            ${pop===d.id&&html`<div class="pop al-banks"><h4>Ответы банков по заявке № ${d.id}</h4>${d.banks.map(([b,st,dt])=>html`<div class="al-b"><span class="al-logo">${(BANKS.find(x=>x[0]===b)||[,b.slice(0,2).toUpperCase()])[1]}</span><b>${b}</b>
+              <span class="al-bs"><${Badge} tone=${BANK_ST[st][1]}>${BANK_ST[st][0]}<//><small>Отправлено ${dt}</small></span></div>`)}</div>`}</div>`:null}</div></td></tr>`})}</tbody></table></div>`
+      :html`<div class="empty"><span class="icon-tile">${ic.search(22)}</span><h3>Ничего не нашли</h3><p class="desc">Измените запрос или сбросьте фильтр</p></div>`}</section>
+  </main>
+  ${ps&&html`<${PrescoreModal} standalone onClose=${()=>setPs(false)}/>`}`;
+}
 /* ---------- 1.1 Персональные данные ---------- */
 const CARD_LABELS={fio:'ФИО',birthDate:'Дата рождения',birthPlace:'Место рождения',gender:'Пол',citizenship:'Гражданство',passNum:'Паспорт',passDate:'Когда выдан',passCode:'Код подразделения',passWho:'Кем выдан',regAddr:'Адрес регистрации',phone:'Телефон',email:'Почта',snils:'СНИЛС',inn:'ИНН'};
 /* Сводка данных из карточки сделки: что уже есть, без полей ввода */
@@ -1776,7 +1839,7 @@ function Root(){
   const [downBy,setDownBy]=useState({});
   /* выбранные почты получателей анкеты по банкам; по умолчанию — ипотечный отдел */
   const [recips,setRecips]=useState({});
-  const [dealId,setDealId]=useState(()=>Math.max(...DEALS0.map(d=>d.id))+1); const started=useRef(false);
+  const [dealId,setDealId]=useState(()=>Math.max(...APPS0.map(d=>d.id))+1); const started=useRef(false);
   useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2800);return()=>clearTimeout(t)},[toast]);
   const prog=PROGRAMS.find(p=>p.n===f.program);
   const loan=Math.max(0,f.price-f.down-(f.certOn?f.certAmount:0));
@@ -1862,7 +1925,7 @@ function Root(){
   useEffect(()=>{if(target!==route){go(target);setToast(target==='podbor'?'Сначала выберите банки на шаге «Подбор условий»':'Шаги анкеты заполняются по порядку')}},[target,route]);
   value.devJump=devJump;
   useEffect(()=>{if(!['personal','income'].includes(target)&&who!=='main')setWho('main')},[target]);
-  const Page={'':LegacyList,deal:LegacyDeal,podbor:Podbor,personal:Personal,family:FamilyRedirect,income:Income,signing:Signing,status:Status,client:Client}[target];
+  const Page={'':AppList,deals:LegacyList,deal:LegacyDeal,podbor:Podbor,personal:Personal,family:FamilyRedirect,income:Income,signing:Signing,status:Status,client:Client}[target];
   return html`<${Ctx.Provider} value=${value}><${Page} key=${target}/>${chatOpen&&html`<${ChatModal}/>`}<${Toast}/><//>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
