@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
  const pick=async(l,v)=>{await p.locator('button.field.select',{hasText:l}).first().click();await p.locator('.menu [role=option]',{hasText:v}).first().click()};
  await p.goto(PAGE+'#deals');await p.waitForTimeout(400);
  // проход 1: row0, всё заполнить через экраны (demo jump до статуса) + ручные правки
- await p.locator('.lg-table tbody tr').nth(0).click();await p.waitForTimeout(300);await p.locator('.lg-svc-tile').first().click();await p.waitForTimeout(400);
+ await p.locator('.lg-table tbody tr').nth(0).click();await p.waitForTimeout(300);await p.locator('.lg-svc-tile').first().click();await p.waitForTimeout(400);if(await p.locator('.ps-roles').count()){await p.click('.modal >> text=Создать заявку');await p.waitForTimeout(400)}
  await pick('Программа','Семейная ипотека');await p.locator('.pf-more-h').click();await pick('Зарплатный банк','Уралсиб');
  await p.locator('article.bank .cb').nth(0).click();await p.locator('article.bank .cb').nth(1).click();
  await p.locator('button',{hasText:/^Продолжить/}).last().click();await p.waitForTimeout(400);
@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
  const id1=await p.locator('.flow-head, .fh, header').first().innerText().catch(()=>'');
  // назад в легаси, другая сделка, затем снова первая
  await p.evaluate(()=>location.hash='deals');await p.waitForTimeout(300);
- for(const row of [2,0]){await p.locator('.lg-table tbody tr').nth(row).click();await p.waitForTimeout(300);await p.locator('.lg-svc-tile').first().click();await p.waitForTimeout(400);
+ for(const row of [2,0]){await p.locator('.lg-table tbody tr').nth(row).click();await p.waitForTimeout(300);await p.locator('.lg-svc-tile').first().click();await p.waitForTimeout(400);if(await p.locator('.ps-roles').count()){await p.click('.modal >> text=Создать заявку');await p.waitForTimeout(400)}
   const r=[];
   r.push('hash '+await p.evaluate(()=>location.hash));
   r.push('программа='+(await p.locator('button.field.select',{hasText:'Программа'}).first().innerText()).split('\n').pop());

@@ -22,6 +22,8 @@ const SC=[
   await p.goto(PAGE+'#deals'); await p.waitForTimeout(400);
   await p.locator('.lg-table tbody tr').nth(s.row).click(); await p.waitForTimeout(300);
   await p.locator('.lg-svc-tile').first().click(); await p.waitForTimeout(500);
+  /* несколько участников — окно «Кто заёмщик?»: оставляем первого */
+  if(await p.locator('.ps-roles').count()){await p.click('.modal >> text=Создать заявку');await p.waitForTimeout(400)}
   log.push('участники: '+(await p.locator('.pc-tabs small').allTextContents()).join(', ')||'один');
   await pick('Программа',s.program); await pick('Регион',s.region);
   if(s.kids){const k=p.locator('.pf-kids [role=radio]',{hasText:String(s.kids)});if(await k.count())await k.first().click();else log.push('нет выбора детей в подборе')}

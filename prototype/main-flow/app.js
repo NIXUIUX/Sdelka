@@ -883,16 +883,8 @@ function PrescoreModal({onClose,standalone}){
       ${standalone?html`<button class="btn outline" onClick=${newClient}>Проверить нового клиента</button>
         <button class="btn primary" onClick=${toApp}>Перейти в заявку</button>`
       :html`<button class="btn primary" onClick=${onClose}>Закрыть</button>`}</div>`}
-    ${phase==='roles'&&html`<div class="stack">
-      <fieldset class="ps-roles" aria-label="Кто заёмщик?">
-        ${r.people.map(p=>html`<label key=${p.pid} class=${'ps-role'+(mainPid===p.pid?' on':'')}>
-          <input type="radio" name="ps-main" checked=${mainPid===p.pid} onChange=${()=>setMainPid(p.pid)}/>
-          <span class="avatar">${initials(p.name)}</span>
-          <span class="ps-role-t"><b>${p.name}</b><span>${mainPid===p.pid?'Заёмщик':'Созаёмщик'}</span></span>
-          <span class=${'badge '+(p.score>=861?'success':p.score>=633?'':'warning')}>${p.score}</span></label>`)}
-      </fieldset></div>
-    <div class="modal-act"><button class="btn outline" onClick=${()=>setPhase('result')}>Назад</button>
-      <button class="btn primary" onClick=${()=>{const m=r.people.find(p=>p.pid===mainPid);app.startFromPrescore(r,[m,...r.people.filter(p=>p.pid!==mainPid)]);onClose()}}>Создать заявку</button></div>`}
+    ${phase==='roles'&&html`<${BorrowerPick} inline people=${r.people} value=${mainPid} onChange=${setMainPid} onBack=${()=>setPhase('result')}
+      onDone=${()=>{const m=r.people.find(p=>p.pid===mainPid);app.startFromPrescore(r,[m,...r.people.filter(p=>p.pid!==mainPid)]);onClose()}}/>`}
   <//>`;
 }
 /* Карточка банка из списка предложений. Значения — демо, детерминированы от позиции банка */
@@ -930,6 +922,18 @@ function BankModal({name,onClose,onToggle}){
     <div class="modal-act"><button class="btn outline" onClick=${onClose}>Закрыть</button>
       <button class=${'btn '+(sel?'outline':'primary')} onClick=${()=>{onToggle(name);say(sel?name+' убран из выбранных':name+' добавлен в выбранные');onClose()}}>${sel?'Убрать из выбранных':'Выбрать банк'}</button></div>
   <//>`;
+}
+/* «Кто заёмщик?» — когда в заявку идут несколько человек (из карточки сделки или из прескоринга): остальные станут созаёмщиками */
+function BorrowerPick({people,value,onChange,onClose,onBack,backLabel='Назад',onDone,inline}){
+  const body=html`<fieldset class="ps-roles" aria-label="Кто заёмщик?">
+      ${people.map(p=>html`<label key=${p.pid} class=${'ps-role'+(value===p.pid?' on':'')}>
+        <input type="radio" name="ps-main" checked=${value===p.pid} onChange=${()=>onChange(p.pid)}/>
+        <span class="avatar">${initials(p.name)}</span>
+        <span class="ps-role-t"><b>${p.name}</b><span>${value===p.pid?'Заёмщик':'Созаёмщик'}</span></span>
+        ${p.score!=null&&html`<span class=${'badge '+(p.score>=861?'success':p.score>=633?'':'warning')}>${p.score}</span>`}</label>`)}
+    </fieldset>
+    <div class="modal-act"><button class="btn outline" onClick=${onBack}>${backLabel}</button><button class="btn primary" onClick=${onDone}>Создать заявку</button></div>`;
+  return inline?body:html`<${ModalShell} title="Кто заёмщик?" onClose=${onClose}>${body}<//>`;
 }
 function ModalShell({title,sub,onClose,children,wide}){
   useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose()};document.addEventListener('keydown',k);return()=>document.removeEventListener('keydown',k)},[]);
@@ -1774,8 +1778,9 @@ function LegacyDeal(){
   const pick=p=>{setLdeal(o=>({...o,parts:[...o.parts,p.id]}));setQ('');setFocus(false);setAdding(false)};
   const ready=ps.length>0;
   const onMortgage=()=>{if(!ready){say('Сначала добавьте участника сделки');return}if(ldeal.mortgage){go(app.mortgageRoute());return}
-    /* первый участник сделки — заёмщик, остальные — созаёмщики (до 4 человек в заявке) */
-    app.startMortgage(ps.slice(0,4))};
+    /* один участник — сразу заёмщик; несколько — спрашиваем, кто заёмщик, остальные — созаёмщики (до 4 человек в заявке) */
+    const pp=ps.slice(0,4);if(pp.length>1){setPickMain(pp[0].id);return}app.startMortgage(pp)};
+  const [pickMain,setPickMain]=useState(null);
   return html`<div class="lg"><${LegacyHeader} title="Карточка сделки"/>
     <div class="lg-card"><div class="lg-main">
       <h1 class="lg-h1">Карточка сделки</h1>
@@ -1800,6 +1805,9 @@ function LegacyDeal(){
       ${SERVICES.map((n,i)=>html`<button class=${'lg-svc-tile'+(ready?'':' off')} disabled=${!ready} onClick=${()=>i===0?onMortgage():say(n+' — сервис существующей платформы')}><b>${n}</b>${ready&&html`<span class="lg-plus">${ic.plus(22)}</span>`}</button>`)}
     </aside></div>
     ${start&&html`<${MortgageStart} people=${ps} onClose=${()=>setStart(false)}/>`}
+    ${pickMain&&html`<${BorrowerPick} people=${ps.slice(0,4).map(p=>({pid:p.id,name:p.fio,score:p.score}))} value=${pickMain} onChange=${setPickMain}
+      onClose=${()=>setPickMain(null)} backLabel="Отмена" onBack=${()=>setPickMain(null)}
+      onDone=${()=>{const pp=ps.slice(0,4),m=pp.find(p=>p.id===pickMain);setPickMain(null);app.startMortgage([m,...pp.filter(p=>p!==m)])}}/>`}
     ${editP&&html`<${PersonCard} p=${editP} onClose=${()=>setEditP(null)} onSave=${(card,docs)=>{editP.card=card;editP.docs=docs;setLdeal(o=>({...o}));setEditP(null);say('Карточка физлица сохранена')}}/>`}</div>`;
 }
 /* Карточка физлица на платформе — их форма: быстрое заполнение по сканам, персональная информация, семейное положение,
