@@ -1093,7 +1093,7 @@ function Deals(){
 
 /* ---------- 0.1 Заявления на ипотеку (наш листинг на нашей библиотеке) ---------- */
 /* Статусная модель заявления: Заполнение → На рассмотрении → Одобрено / Отказ / Доработать.
-   Подбор условий и подписание — части «Заполнения», этап пишем подписью под статусом */
+   Подбор условий, анкета и подписание — всё «Заполнение»; этап нужен только чтобы открыть нужный экран */
 const APP_STATUS={'Заполнение':'neutral','На рассмотрении':'accent','Одобрено':'success','Отказ':'error','Доработать':'warning'};
 const STAGE_TARGET={'Подбор условий':'podbor','Анкета':'personal','Подписание':'signing'};
 const BANK_ST={sent:['Отправлено','accent'],review:['На рассмотрении','accent'],rework:['Доработать','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
@@ -1110,7 +1110,7 @@ const bankCnt=(d,k)=>d.banks.filter(b=>b[1]===k).length;
 /* Общий статус заявки: до отправки — этап оформления, после — сводка по ответам банков.
    Есть хоть одно одобрение → «Одобрено», отказали все → «Отказ», иначе «В банках» */
 const appStatus=d=>!d.banks.length?'Заполнение':bankCnt(d,'ok')?'Одобрено':bankCnt(d,'rework')?'Доработать':bankCnt(d,'no')===d.banks.length?'Отказ':'На рассмотрении';
-const appStatusNote=d=>{const n=d.banks.length,ok=bankCnt(d,'ok'),no=bankCnt(d,'no'),rw=bankCnt(d,'rework'),wait=n-ok-no-rw;if(!n)return(d.stage||'').toLowerCase();
+const appStatusNote=d=>{const n=d.banks.length,ok=bankCnt(d,'ok'),no=bankCnt(d,'no'),rw=bankCnt(d,'rework'),wait=n-ok-no-rw;if(!n)return'';
   if(ok)return`в ${ok} из ${n} ${plural(n,'банка','банков','банков')}`;
   if(rw)return n>1?`просит ${rw} из ${n} ${plural(n,'банка','банков','банков')}`:'';
   if(no===n)return n>1?`во всех ${n} банках`:'';
