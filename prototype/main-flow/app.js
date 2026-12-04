@@ -862,7 +862,7 @@ function PrescoreModal({onClose,standalone}){
   /* «Перейти в заявку» из листинга: один клиент — сразу заёмщик; несколько — сначала выбираем, кто заёмщик */
   const [mainPid,setMainPid]=useState(null);
   const toApp=()=>{if(r.people.length>1){setMainPid(r.people[0].pid);setPhase('roles');return}app.startFromPrescore(r,r.people);onClose()};
-  return html`<${ModalShell} wide title=${phase==='roles'?'Кто заёмщик?':'Прескоринг'} sub=${phase==='roles'?null:phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
+  return html`<${ModalShell} wide title=${phase==='roles'?'Кто заёмщик?':'Прескоринг'} sub=${phase==='roles'?'Остальные участники станут созаёмщиками':phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
     ${phase==='form'&&html`<div class="stack">
       ${ppl.some(done)&&html`<p class="hint" style=${{margin:0}}>Проверенных участников заново не запрашиваем — бюро проверит только новых</p>`}
       ${ppl.map((p,i)=>done(p)?html`<div class="ps-done" key=${p.pid}><span class="avatar">${initials([p.last,p.first].join(' '))}</span>
@@ -933,7 +933,7 @@ function BorrowerPick({people,value,onChange,onClose,onBack,backLabel='Наза�
         ${p.score!=null&&html`<span class=${'badge '+(p.score>=861?'success':p.score>=633?'':'warning')}>${p.score}</span>`}</label>`)}
     </fieldset>
     <div class="modal-act"><button class="btn outline" onClick=${onBack}>${backLabel}</button><button class="btn primary" onClick=${onDone}>Создать заявку</button></div>`;
-  return inline?body:html`<${ModalShell} title="Кто заёмщик?" onClose=${onClose}>${body}<//>`;
+  return inline?body:html`<${ModalShell} title="Кто заёмщик?" sub="Остальные участники станут созаёмщиками" onClose=${onClose}>${body}<//>`;
 }
 function ModalShell({title,sub,onClose,children,wide}){
   useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose()};document.addEventListener('keydown',k);return()=>document.removeEventListener('keydown',k)},[]);
