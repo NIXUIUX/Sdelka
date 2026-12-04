@@ -1146,6 +1146,8 @@ body{margin:0}
 @media(max-width:640px){.al-head h1{font-size:28px;line-height:34px}.al-search{flex:1 1 100%}.header .hdr-act .btn{padding:0 12px}.header .hdr-act+.org .org-name{display:none}}
 .al-name{white-space:nowrap}.al-t td:first-child{min-width:240px}
 @media(max-width:640px){.header .hdr-act+.org .avatar{display:none}.header .section-name,.header .vdiv{display:none}}
+.al-bar{gap:12px 20px}.al-search{flex:1 1 420px;max-width:560px}
+.al-chips{margin:-8px 0 0}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -2262,7 +2264,21 @@ const bankCnt=(d,k)=>d.banks.filter(b=>b[1]===k).length;
 function AppList(){
   const app=useApp(); const {say,devJump,newDeal}=app;
   const [q,setQ]=useState(''); const [mine,setMine]=useState(false); const [unread,setUnread]=useState(false);
-  const [ff,setFf]=useState({region:'Все регионы',status:'Все статусы'}); const [fOpen,setFOpen]=useState(false); const fRef=useRef(); useOutside(fRef,()=>setFOpen(false),fOpen);
+  const FF0={region:'Все регионы',status:'Все статусы',bank:'Все банки',from:'',to:'',upFrom:'',upTo:''};
+  const [ff,setFf]=useState(FF0); const [openP,setOpenP]=useState(null); const [draft,setDraft]=useState({}); const [rangeErr,setRangeErr]=useState('');
+  /* фильтры чипами — как в первых версиях листинга */
+  const P=(id,trig,body,right)=>html`<${Anchor} id=${id} open=${openP} setOpen=${x=>{setOpenP(x);setRangeErr('')}} right=${right} trigger=${trig}>${body}<//>`;
+  const pickF=(k,items)=>html`<div class="pop"><${Menu} items=${items} value=${ff[k]} onPick=${x=>{setFf(o=>({...o,[k]:x}));setOpenP(null)}}/></div>`;
+  const rangeTxt=(a,b)=>a&&b?`${a} – ${b}`:a?`с ${a}`:b?`по ${b}`:'любая';
+  const rangePop=(title,a,b)=>html`<div class="pop form"><h4>${title}</h4>
+      <div class="grid g2" style=${{gap:'8px'}}><${Field} id=${'r-'+a} label="С" value=${draft.a||''} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" onChange=${x=>{setDraft(o=>({...o,a:x}));setRangeErr('')}}/>
+        <${Field} id=${'r-'+b} label="По" value=${draft.b||''} placeholder="дд.мм.гггг" inputMode="numeric" mask="date" onChange=${x=>{setDraft(o=>({...o,b:x}));setRangeErr('')}}/></div>
+      <${FieldError} text=${rangeErr}/>
+      <button class="btn primary full" onClick=${()=>{const A=draft.a||'',B=draft.b||'';
+        if((A&&A.length<10)||(B&&B.length<10)){setRangeErr('Введите дату полностью — дд.мм.гггг');return}
+        if(A&&B&&dnum(A)>dnum(B)){setRangeErr('Дата «с» должна быть раньше даты «по»');return}
+        setFf(o=>({...o,[a]:A,[b]:B}));setOpenP(null)}}>Применить</button></div>`;
+  const inRange=(d,a,b)=>{const x=dnum(d),f=dnum(a),t=dnum(b);return (f==null||x>=f)&&(t==null||x<=t)};
   const [pop,setPop]=useState(null); const pRef=useRef(); useOutside(pRef,()=>setPop(null),!!pop);
   const [ps,setPs]=useState(false);
   /* текущая заявка из прототипа — первой строкой с живым статусом */
@@ -2271,9 +2287,10 @@ function AppList(){
     status:app.sent.length?(app.sent.some(b=>b.status==='approved')?'Одобрено':'Отправка'):app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Заполнение':'Подбор условий',
     banks:app.sent.map(b=>[b.name,b.status==='approved'?'ok':b.status==='rejected'?'no':b.status==='review'?'review':'sent','сегодня']),mine:true,live:true}]:[];
   const all=[...cur,...APPS0.filter(d=>!cur.length||d.id!==app.dealId)];
-  const nF=(ff.region!=='Все регионы')+(ff.status!=='Все статусы');
   const list=all.filter(d=>(!q.trim()||[d.main,...d.co,String(d.id)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))&&(!mine||d.mine)&&(!unread||d.unread)
-    &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||d.status===ff.status));
+    &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||d.status===ff.status)
+    &&(ff.bank==='Все банки'||d.banks.some(x=>x[0]===ff.bank))&&inRange(d.created,ff.from,ff.to)&&inRange(d.updated,ff.upFrom,ff.upTo));
+  const unreadN=all.filter(d=>d.unread).length; const bankList=['Все банки',...new Set(all.flatMap(d=>d.banks.map(x=>x[0])))].sort((x,y)=>x==='Все банки'?-1:y==='Все банки'?1:x.localeCompare(y));
   const open=d=>d.live?go(app.mortgageRoute()):devJump(APP_TARGET[d.status]);
   const regions=['Все регионы',...new Set(all.map(d=>d.region))];
   return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
@@ -2282,13 +2299,16 @@ function AppList(){
       <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(18)} Проверить клиента<small>прескоринг</small></button></div>
     <div class="al-bar">
       <label class="search al-search" for="aq">${ic.search(18)}<input id="aq" placeholder="Заёмщик, созаёмщик или номер заявки" value=${q} onInput=${e=>setQ(e.target.value)}/></label>
-      <div class="anchor" ref=${fRef}><button class=${'btn outline al-f'+(nF?' on':'')} aria-expanded=${fOpen} onClick=${()=>setFOpen(!fOpen)}>${ic.sliders?ic.sliders(18):ic.reset(18)} Фильтр${nF?html` <span class="al-n">${nF}</span>`:''}</button>
-        ${fOpen&&html`<div class="pop form al-fpop"><h4>Фильтр</h4>
-          <${SelectField} label="Регион" value=${ff.region} items=${regions} onPick=${x=>setFf(o=>({...o,region:x}))}/>
-          <${SelectField} label="Статус" value=${ff.status} items=${['Все статусы',...Object.keys(APP_STATUS)]} onPick=${x=>setFf(o=>({...o,status:x}))}/>
-          <div class="row-btns"><button class="btn outline s" onClick=${()=>setFf({region:'Все регионы',status:'Все статусы'})}>Сбросить</button><button class="btn primary s" onClick=${()=>setFOpen(false)}>Показать ${list.length}</button></div></div>`}</div>
       <${Checkbox} showLabel checked=${mine} onChange=${setMine} label="Созданные мной"/>
-      <${Checkbox} showLabel checked=${unread} onChange=${setUnread} label="Только непрочитанные"/>
+      <${Checkbox} showLabel checked=${unread} onChange=${setUnread} label=${html`Только непрочитанные${unreadN?html` <span class="unread-n">${unreadN}</span>`:''}`}/>
+    </div>
+    <div class="chips al-chips">
+      ${P('region',(o,t)=>html`<${Chip} label="Регион:" value=${allTxt(ff.region)} open=${o} onClick=${t}/>`,pickF('region',regions))}
+      ${P('status',(o,t)=>html`<${Chip} label="Статус:" value=${allTxt(ff.status)} open=${o} onClick=${t}/>`,pickF('status',['Все статусы',...Object.keys(APP_STATUS)]))}
+      ${P('bank',(o,t)=>html`<${Chip} label="Банк:" value=${allTxt(ff.bank)} open=${o} onClick=${t}/>`,pickF('bank',bankList))}
+      ${P('created',(o,t)=>html`<${Chip} label="Создано:" value=${rangeTxt(ff.from,ff.to)} open=${o} onClick=${()=>{setDraft({a:ff.from,b:ff.to});t()}}/>`,rangePop('Дата создания','from','to'))}
+      ${P('updated',(o,t)=>html`<${Chip} label="Обновлено:" value=${rangeTxt(ff.upFrom,ff.upTo)} open=${o} onClick=${()=>{setDraft({a:ff.upFrom,b:ff.upTo});t()}}/>`,rangePop('Дата обновления','upFrom','upTo'),true)}
+      ${(JSON.stringify(ff)!==JSON.stringify(FF0)||q||mine||unread)&&html`<button class="ghost-link" onClick=${()=>{setFf(FF0);setQ('');setMine(false);setUnread(false);setOpenP(null)}}>${ic.reset(16)}Сброс фильтров</button>`}
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
       <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Обновлено</th><th>На рассмотрении</th><th>Одобрено</th><th>Отказано</th><th>Статус</th></tr></thead>

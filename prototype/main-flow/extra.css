@@ -967,3 +967,5 @@ body{margin:0}
 @media(max-width:640px){.al-head h1{font-size:28px;line-height:34px}.al-search{flex:1 1 100%}.header .hdr-act .btn{padding:0 12px}.header .hdr-act+.org .org-name{display:none}}
 .al-name{white-space:nowrap}.al-t td:first-child{min-width:240px}
 @media(max-width:640px){.header .hdr-act+.org .avatar{display:none}.header .section-name,.header .vdiv{display:none}}
+.al-bar{gap:12px 20px}.al-search{flex:1 1 420px;max-width:560px}
+.al-chips{margin:-8px 0 0}
