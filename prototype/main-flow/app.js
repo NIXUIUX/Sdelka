@@ -862,7 +862,7 @@ function PrescoreModal({onClose,standalone}){
   /* «Перейти в заявку» из листинга: один клиент — сразу заёмщик; несколько — сначала выбираем, кто заёмщик */
   const [mainPid,setMainPid]=useState(null);
   const toApp=()=>{if(r.people.length>1){setMainPid(r.people[0].pid);setPhase('roles');return}app.startFromPrescore(r,r.people);onClose()};
-  return html`<${ModalShell} wide title=${phase==='roles'?'Новая заявка':'Прескоринг'} sub=${phase==='roles'?'Данные участников и результат прескоринга перейдут в заявку':phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
+  return html`<${ModalShell} wide title=${phase==='roles'?'Кто заёмщик?':'Прескоринг'} sub=${phase==='roles'?null:phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
     ${phase==='form'&&html`<div class="stack">
       ${ppl.some(done)&&html`<p class="hint" style=${{margin:0}}>Проверенных участников заново не запрашиваем — бюро проверит только новых</p>`}
       ${ppl.map((p,i)=>done(p)?html`<div class="ps-done" key=${p.pid}><span class="avatar">${initials([p.last,p.first].join(' '))}</span>
@@ -884,7 +884,7 @@ function PrescoreModal({onClose,standalone}){
         <button class="btn primary" onClick=${toApp}>Перейти в заявку</button>`
       :html`<button class="btn primary" onClick=${onClose}>Закрыть</button>`}</div>`}
     ${phase==='roles'&&html`<div class="stack">
-      <fieldset class="ps-roles"><legend>Кто заёмщик?</legend><p class="desc">Остальные участники станут созаёмщиками</p>
+      <fieldset class="ps-roles" aria-label="Кто заёмщик?">
         ${r.people.map(p=>html`<label key=${p.pid} class=${'ps-role'+(mainPid===p.pid?' on':'')}>
           <input type="radio" name="ps-main" checked=${mainPid===p.pid} onChange=${()=>setMainPid(p.pid)}/>
           <span class="avatar">${initials(p.name)}</span>
