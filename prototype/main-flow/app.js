@@ -1139,8 +1139,7 @@ function AppList(){
   const regions=['Все регионы',...new Set(all.map(d=>d.region))];
   return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
   <main class="wrap applist">
-    <div class="al-head"><h1>Заявления на ипотеку</h1>
-      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button></div>
+    <div class="al-head"><h1>Заявления на ипотеку</h1></div>
     <div class="al-bar">
       <label class="search al-search" for="aq">${ic.search(18)}<input id="aq" placeholder="Заёмщик, созаёмщик или номер заявки" value=${q} onInput=${e=>setQ(e.target.value)}/></label>
       <${Checkbox} showLabel checked=${mine} onChange=${setMine} label="Созданные мной"/>
@@ -1153,6 +1152,7 @@ function AppList(){
       ${P('created',(o,t)=>html`<${Chip} label="Создано:" value=${rangeTxt(ff.from,ff.to)} open=${o} onClick=${()=>{setDraft({a:ff.from,b:ff.to});t()}}/>`,rangePop('Дата создания','from','to'))}
       ${P('updated',(o,t)=>html`<${Chip} label="Обновлено:" value=${rangeTxt(ff.upFrom,ff.upTo)} open=${o} onClick=${()=>{setDraft({a:ff.upFrom,b:ff.upTo});t()}}/>`,rangePop('Дата обновления','upFrom','upTo'),true)}
       ${(JSON.stringify(ff)!==JSON.stringify(FF0)||q||mine||unread)&&html`<button class="ghost-link" onClick=${()=>{setFf(FF0);setQ('');setMine(false);setUnread(false);setOpenP(null)}}>${ic.reset(16)}Сброс фильтров</button>`}
+      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(18)}Прескоринг клиента</button>
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
       <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Обновлено</th><th>На рассмотрении</th><th>Одобрено</th><th>Отказано</th><th>Статус</th></tr></thead>

@@ -938,8 +938,8 @@ body{margin:0}
 .applist{display:flex;flex-direction:column;gap:20px;padding-block:32px 48px}
 .al-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .al-head h1{margin:0;font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.01em}
-.al-ps{gap:8px;height:48px;padding:0 20px;flex:none;align-self:center;line-height:1}.al-ps svg{flex:none;display:block}
-@media(max-width:640px){.al-head{align-items:center}.al-ps{height:44px;width:100%;justify-content:center}}
+.al-chips{align-items:center}.al-ps{gap:8px;height:var(--al-chip-h,32px);padding:0 14px;margin-left:auto;flex:none;line-height:1;font-size:14px;border-radius:var(--radius-12)}.al-ps svg{flex:none;display:block}
+@media(max-width:640px){.al-ps{width:100%;justify-content:center;margin-left:0;height:44px}}
 .al-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .al-search{flex:0 1 420px;min-width:240px}
 .al-f{gap:8px}.al-f.on{border-color:var(--color-action-primary)}
