@@ -935,7 +935,7 @@ body{margin:0}
 .pc-more .cp-chev{display:grid;transition:transform .15s}.pc-more .cp-chev.up{transform:rotate(180deg)}
 /* ===== Заявления на ипотеку (листинг) ===== */
 .hdr-act{margin-left:auto;display:flex}.header .hdr-act+.org{margin-left:16px}
-.applist{display:flex;flex-direction:column;gap:20px;padding-block:32px 48px}
+.applist{display:flex;flex-direction:column;gap:20px;padding-block:24px 48px}
 .al-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .al-head h1{margin:0;font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.01em}
 .al-chips{align-items:flex-end}.al-ps{gap:8px;height:44px;padding:0 20px;margin-left:auto;flex:none;line-height:1}.al-ps svg{flex:none;display:block}

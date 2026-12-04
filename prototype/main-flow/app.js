@@ -1148,7 +1148,7 @@ function AppList(){
   const regions=['Все регионы',...new Set(all.map(d=>d.region))];
   return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
   <main class="wrap applist">
-    <div class="al-head"><h1>Заявления на ипотеку</h1></div>
+    <h1 class="sr">Заявления на ипотеку</h1>
     <div class="al-bar">
       <label class="search al-search" for="aq">${ic.search(18)}<input id="aq" placeholder="Заёмщик, созаёмщик или номер заявки" value=${q} onInput=${e=>setQ(e.target.value)}/></label>
       <${Checkbox} showLabel checked=${mine} onChange=${setMine} label="Созданные мной"/>
