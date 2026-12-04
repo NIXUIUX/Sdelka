@@ -1010,3 +1010,4 @@ body{margin:0}
 /* иконка непрочитанного — после ФИО, чтобы ФИО и созаёмщики начинались с одной линии */
 .al-t td.al-who .al-mail{vertical-align:-3px;margin:0 0 0 8px}
 .al-t small.al-co{color:var(--color-text-primary)}.al-t small.al-co span{color:var(--color-text-muted);margin-right:6px}
+.al-logo.rework{background:var(--color-warning-bg);color:var(--color-warning-text)}.al-logo.review{background:var(--color-surface-card);color:var(--color-action-primary)}

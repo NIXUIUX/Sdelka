@@ -1092,27 +1092,30 @@ function Deals(){
 
 
 /* ---------- 0.1 Заявления на ипотеку (наш листинг на нашей библиотеке) ---------- */
-const APP_STATUS={'Подбор условий':'neutral','Заполнение':'accent','Подписание':'accent','В банках':'warning','Одобрено':'success','Отказ':'error'};
-const APP_TARGET={'Подбор условий':'podbor','Заполнение':'personal','Подписание':'signing','В банках':'status','Одобрено':'status','Отказ':'status'};
-const BANK_ST={sent:['Отправлено','accent'],review:['На рассмотрении','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
+/* Статусная модель заявления: Заполнение → На рассмотрении → Одобрено / Отказ / Доработать.
+   Подбор условий и подписание — части «Заполнения», этап пишем подписью под статусом */
+const APP_STATUS={'Заполнение':'neutral','На рассмотрении':'accent','Одобрено':'success','Отказ':'error','Доработать':'warning'};
+const STAGE_TARGET={'Подбор условий':'podbor','Анкета':'personal','Подписание':'signing'};
+const BANK_ST={sent:['Отправлено','accent'],review:['На рассмотрении','accent'],rework:['Доработать','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
 const APPS0=[
-  {id:1018,main:'Иванов Иван Иванович',co:[],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'Заполнение',banks:[],mine:true},
-  {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'В банках',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','sent','01.12.2026']],mine:true,unread:true},
-  {id:1016,main:'Смирнова Анна Сергеевна',co:[],region:'Свердловская область',sum:7000000,term:15,created:'30.11.2026',updated:'30.11.2026',status:'Одобрено',banks:[['Альфа-Банк','ok','30.11.2026'],['Сбербанк','review','30.11.2026'],['ВТБ','no','30.11.2026'],['Совкомбанк','ok','30.11.2026'],['Уралсиб','no','30.11.2026']],mine:false,unread:true},
-  {id:1015,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подписание',banks:[],mine:true},
-  {id:1014,main:'Горская Елена Сергеевна',co:[],region:'Московская область',sum:4500000,term:20,created:'30.11.2026',updated:'30.11.2026',status:'Отказ',banks:[['Уралсиб','no','30.11.2026']],mine:false},
-  {id:1013,main:'Тестовый Покупатель Покупатьевич',co:[],region:'г. Москва',sum:5200000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подбор условий',banks:[],mine:true},
-  {id:1012,main:'Смирнова Анна Сергеевна',co:['Горская Елена Сергеевна'],region:'Свердловская область',sum:3800000,term:30,created:'29.11.2026',updated:'30.11.2026',status:'В банках',banks:[['Альфа-Банк','sent','30.11.2026']],mine:false},
-  {id:1011,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'29.11.2026',updated:'29.11.2026',status:'Заполнение',banks:[],mine:true}];
+  {id:1018,main:'Иванов Иван Иванович',co:[],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',stage:'Анкета',banks:[],mine:true},
+  {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','sent','01.12.2026']],mine:true,unread:true},
+  {id:1016,main:'Смирнова Анна Сергеевна',co:[],region:'Свердловская область',sum:7000000,term:15,created:'30.11.2026',updated:'30.11.2026',banks:[['Альфа-Банк','ok','30.11.2026'],['Сбербанк','review','30.11.2026'],['ВТБ','no','30.11.2026'],['Совкомбанк','ok','30.11.2026'],['Уралсиб','no','30.11.2026']],mine:false,unread:true},
+  {id:1015,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'30.11.2026',updated:'30.11.2026',stage:'Подписание',banks:[],mine:true},
+  {id:1014,main:'Горская Елена Сергеевна',co:[],region:'Московская область',sum:4500000,term:20,created:'30.11.2026',updated:'30.11.2026',banks:[['Уралсиб','no','30.11.2026']],mine:false},
+  {id:1013,main:'Тестовый Покупатель Покупатьевич',co:[],region:'г. Москва',sum:5200000,term:25,created:'30.11.2026',updated:'30.11.2026',stage:'Подбор условий',banks:[],mine:true},
+  {id:1012,main:'Смирнова Анна Сергеевна',co:['Горская Елена Сергеевна'],region:'Свердловская область',sum:3800000,term:30,created:'29.11.2026',updated:'30.11.2026',banks:[['Альфа-Банк','rework','30.11.2026']],mine:false},
+  {id:1011,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'29.11.2026',updated:'29.11.2026',stage:'Анкета',banks:[],mine:true}];
 const bankCnt=(d,k)=>d.banks.filter(b=>b[1]===k).length;
 /* Общий статус заявки: до отправки — этап оформления, после — сводка по ответам банков.
    Есть хоть одно одобрение → «Одобрено», отказали все → «Отказ», иначе «В банках» */
-const appStatus=d=>!d.banks.length?d.status:bankCnt(d,'ok')?'Одобрено':bankCnt(d,'no')===d.banks.length?'Отказ':'В банках';
-const appStatusNote=d=>{const n=d.banks.length,ok=bankCnt(d,'ok'),no=bankCnt(d,'no'),wait=n-ok-no;if(!n)return'';
+const appStatus=d=>!d.banks.length?'Заполнение':bankCnt(d,'ok')?'Одобрено':bankCnt(d,'rework')?'Доработать':bankCnt(d,'no')===d.banks.length?'Отказ':'На рассмотрении';
+const appStatusNote=d=>{const n=d.banks.length,ok=bankCnt(d,'ok'),no=bankCnt(d,'no'),rw=bankCnt(d,'rework'),wait=n-ok-no-rw;if(!n)return(d.stage||'').toLowerCase();
   if(ok)return`в ${ok} из ${n} ${plural(n,'банка','банков','банков')}`;
+  if(rw)return n>1?`просит ${rw} из ${n} ${plural(n,'банка','банков','банков')}`:'';
   if(no===n)return n>1?`во всех ${n} банках`:'';
   return`ждём ${wait} ${plural(wait,'ответ','ответа','ответов')}`};
-const BANK_ORDER={ok:0,review:1,sent:2,no:3};
+const BANK_ORDER={ok:0,rework:1,review:2,sent:3,no:4};
 const bankIni=b=>(BANKS.find(x=>x[0]===b)||[,b.replace(/[^А-ЯA-Z]/g,'').slice(0,2)||b.slice(0,2).toUpperCase()])[1];
 function AppList(){
   const app=useApp(); const {say,devJump,newDeal}=app;
@@ -1137,14 +1140,14 @@ function AppList(){
   /* текущая заявка из прототипа — первой строкой с живым статусом */
   const cur=app.ldeal.mortgage?[{id:app.dealId,main:app.partOf('main').name||'Новый участник',co:app.parts.filter(p=>p.id!=='main').map(p=>app.partOf(p.id).name||'Новый участник'),
     region:app.f.region,sum:app.calc.loan,term:app.f.term,created:new Date().toLocaleDateString('ru-RU'),updated:new Date().toLocaleDateString('ru-RU'),
-    status:app.sent.length?(app.sent.some(b=>b.status==='approved')?'Одобрено':'В банках'):app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Заполнение':'Подбор условий',
+    stage:app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Анкета':'Подбор условий',
     banks:app.sent.map(b=>[b.name,b.status==='approved'?'ok':b.status==='rejected'?'no':b.status==='review'?'review':'sent','сегодня']),mine:true,live:true}]:[];
   const all=[...cur,...APPS0.filter(d=>!cur.length||d.id!==app.dealId)];
   const list=all.filter(d=>(!q.trim()||[d.main,...d.co,String(d.id)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))&&(!mine||d.mine)&&(!unread||d.unread)
     &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||appStatus(d)===ff.status)
     &&(ff.bank==='Все банки'||d.banks.some(x=>x[0]===ff.bank))&&inRange(d.created,ff.from,ff.to)&&inRange(d.updated,ff.upFrom,ff.upTo));
   const unreadN=all.filter(d=>d.unread).length; const bankList=['Все банки',...new Set(all.flatMap(d=>d.banks.map(x=>x[0])))].sort((x,y)=>x==='Все банки'?-1:y==='Все банки'?1:x.localeCompare(y));
-  const open=d=>d.live?go(app.mortgageRoute()):devJump(APP_TARGET[appStatus(d)]);
+  const open=d=>d.live?go(app.mortgageRoute()):devJump(d.banks.length?'status':STAGE_TARGET[d.stage]||'personal');
   const regions=['Все регионы',...new Set(all.map(d=>d.region))];
   return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
   <main class="wrap applist">
