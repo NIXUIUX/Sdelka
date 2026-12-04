@@ -1152,7 +1152,7 @@ function AppList(){
       ${P('created',(o,t)=>html`<${Chip} label="Создано:" value=${rangeTxt(ff.from,ff.to)} open=${o} onClick=${()=>{setDraft({a:ff.from,b:ff.to});t()}}/>`,rangePop('Дата создания','from','to'))}
       ${P('updated',(o,t)=>html`<${Chip} label="Обновлено:" value=${rangeTxt(ff.upFrom,ff.upTo)} open=${o} onClick=${()=>{setDraft({a:ff.upFrom,b:ff.upTo});t()}}/>`,rangePop('Дата обновления','upFrom','upTo'),true)}
       ${(JSON.stringify(ff)!==JSON.stringify(FF0)||q||mine||unread)&&html`<button class="ghost-link" onClick=${()=>{setFf(FF0);setQ('');setMine(false);setUnread(false);setOpenP(null)}}>${ic.reset(16)}Сброс фильтров</button>`}
-      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(18)}Прескоринг клиента</button>
+      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button>
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
       <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Обновлено</th><th>На рассмотрении</th><th>Одобрено</th><th>Отказано</th><th>Статус</th></tr></thead>
