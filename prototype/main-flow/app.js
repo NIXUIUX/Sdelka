@@ -1140,7 +1140,7 @@ function AppList(){
   return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
   <main class="wrap applist">
     <div class="al-head"><h1>Заявления на ипотеку</h1>
-      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(18)} Проверить клиента<small>прескоринг</small></button></div>
+      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button></div>
     <div class="al-bar">
       <label class="search al-search" for="aq">${ic.search(18)}<input id="aq" placeholder="Заёмщик, созаёмщик или номер заявки" value=${q} onInput=${e=>setQ(e.target.value)}/></label>
       <${Checkbox} showLabel checked=${mine} onChange=${setMine} label="Созданные мной"/>
