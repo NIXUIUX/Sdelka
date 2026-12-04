@@ -1,5 +1,7 @@
 # Сделка.рф · Флоу С
 
+> **Заморожен 04.12.2026 на версии c32** — ветка `prototype-c-v1`, [копия](https://claude.ai/artifact/7by3x3nXpBkgm46FnAzYXh). Новые правки — в [«Основной флоу»](../main-flow/README.md). Вернуться: `git checkout prototype-c-v1 -- prototype/flow-c`
+
 Рабочий прототип для новых правок бизнеса. Старт 29.11.2026 — копия флоу Б v2 (ветка `prototype-b-v2`).
 
 - Живой прототип: https://claude.ai/artifact/XgAFADWa8SD6BnAgsuVf2y
