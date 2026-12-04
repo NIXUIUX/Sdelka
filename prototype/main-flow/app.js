@@ -501,10 +501,12 @@ function Participants({step}){
 }
 /* Шапка флоу новой заявки: возврат к списку + горизонтальные шаги */
 function FlowHead({current,steps,inParts}){
-  const {done,dealId,prescore}=useApp(); const idx=STEPS.findIndex(s=>s[0]===current);
+  const {done,dealId,prescore,ldeal}=useApp(); const idx=STEPS.findIndex(s=>s[0]===current);
+  /* заявка из прескоринга в листинге — без карточки сделки, возвращаемся в список заявлений */
+  const fromList=String(ldeal.id).startsWith('ps-');
   const {psOpen:pm,setPsOpen:setPm}=useApp();
   return html`<div class="flow-head">
-    <a class="link back" href="#" onClick=${e=>{e.preventDefault();go('deal')}}>${ic.chevL(16)} Карточка сделки</a>
+    <a class="link back" href="#" onClick=${e=>{e.preventDefault();go(fromList?'':'deal')}}>${ic.chevL(16)} ${fromList?'Ипотечные заявки':'Карточка сделки'}</a>
     <div class="flow-row"><div class="flow-title"><h1>Заявка № ${dealId}</h1></div>
 </div>
     ${pm&&html`<${PrescoreModal} onClose=${()=>setPm(false)}/>`}
@@ -857,7 +859,10 @@ function PrescoreModal({onClose,standalone}){
         return {...m,[p.pid]:{...e,a:docs.length&&!e.a.recognized?{...e.a,...CO_PASSPORT,fio,passNum,recognized:true,fromPrescore:true}:{...e.a,fio:e.a.fio||fio,passNum:e.a.passNum||passNum},files:e.files.passport.length||!docs.length?e.files:{...e.files,passport:docs}}}})});
     onClose();say(r.people.length>1?'Данные участников перенесены в анкету — проверьте их на шаге «Персональные данные»':'Данные заёмщика перенесены в анкету')};
   const r=prescore;
-  return html`<${ModalShell} wide title="Прескоринг" sub=${phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
+  /* «Перейти в заявку» из листинга: один клиент — сразу заёмщик; несколько — сначала выбираем, кто заёмщик */
+  const [mainPid,setMainPid]=useState(null);
+  const toApp=()=>{if(r.people.length>1){setMainPid(r.people[0].pid);setPhase('roles');return}app.startFromPrescore(r,r.people);onClose()};
+  return html`<${ModalShell} wide title=${phase==='roles'?'Новая заявка':'Прескоринг'} sub=${phase==='roles'?'Данные участников и результат прескоринга перейдут в заявку':phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
     ${phase==='form'&&html`<div class="stack">
       ${ppl.some(done)&&html`<p class="hint" style=${{margin:0}}>Проверенных участников заново не запрашиваем — бюро проверит только новых</p>`}
       ${ppl.map((p,i)=>done(p)?html`<div class="ps-done" key=${p.pid}><span class="avatar">${initials([p.last,p.first].join(' '))}</span>
@@ -875,7 +880,19 @@ function PrescoreModal({onClose,standalone}){
       <div class="ps-reco">${r.people.length>1?'С учётом всех участников — ':''}${(m=>m>=861?'высокая':m>=633?'хорошая':'низкая')(Math.min(...r.people.map(p=>p.score)))} вероятность одобрения в ${r.banks??Math.round(calc.offers.length*(Math.min(...r.people.map(p=>p.score))>=861?0.8:Math.min(...r.people.map(p=>p.score))>=633?0.6:0.25))} из ${r.total??calc.offers.length} банков подборки</div>
     </div>
     <div class="modal-act"><button class="btn outline" style=${{marginRight:'auto'}} disabled=${pdfBusy} onClick=${downloadPdf}>${pdfBusy?html`<span class="spinner sm"></span>Готовим PDF`:html`${ic.download(16)}PDF для клиента`}</button>
-      ${standalone&&html`<button class="btn outline" onClick=${newClient}>Проверить нового клиента</button>`}<button class="btn primary" onClick=${onClose}>${standalone?'Готово':'Закрыть'}</button></div>`}
+      ${standalone?html`<button class="btn outline" onClick=${newClient}>Проверить нового клиента</button>
+        <button class="btn primary" onClick=${toApp}>Перейти в заявку</button>`
+      :html`<button class="btn primary" onClick=${onClose}>Закрыть</button>`}</div>`}
+    ${phase==='roles'&&html`<div class="stack">
+      <fieldset class="ps-roles"><legend>Кто заёмщик?</legend><p class="desc">Остальные участники станут созаёмщиками</p>
+        ${r.people.map(p=>html`<label key=${p.pid} class=${'ps-role'+(mainPid===p.pid?' on':'')}>
+          <input type="radio" name="ps-main" checked=${mainPid===p.pid} onChange=${()=>setMainPid(p.pid)}/>
+          <span class="avatar">${initials(p.name)}</span>
+          <span class="ps-role-t"><b>${p.name}</b><span>${mainPid===p.pid?'Заёмщик':'Созаёмщик'}</span></span>
+          <span class=${'badge '+(p.score>=861?'success':p.score>=633?'':'warning')}>${p.score}</span></label>`)}
+      </fieldset></div>
+    <div class="modal-act"><button class="btn outline" onClick=${()=>setPhase('result')}>Назад</button>
+      <button class="btn primary" onClick=${()=>{const m=r.people.find(p=>p.pid===mainPid);app.startFromPrescore(r,[m,...r.people.filter(p=>p.pid!==mainPid)]);onClose()}}>Создать заявку</button></div>`}
   <//>`;
 }
 /* Карточка банка из списка предложений. Значения — демо, детерминированы от позиции банка */
@@ -1898,6 +1915,24 @@ function Root(){
       setClient({name:m.fio,phone:m.card.phone||'',email:m.card.email||''});setF(o=>({...o,birth:m.birthDate,sex:m.card.gender||m.sex}));
       setLdeal(o=>({...o,mortgage:true}));go('podbor');
       setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
+  /* новая заявка из прескоринга в листинге: первый в ppl — заёмщик, остальные — созаёмщики.
+     ФИО, паспорт и скан — в анкеты, результат прескоринга — в заявку (повторно бюро не запрашиваем) */
+  legacy.startFromPrescore=(r,ppl)=>{
+    if(started.current)setDealId(x=>x+1); started.current=true;
+    setF({...DEFAULT_FILTERS});setSign(SIGN0);setSigns({});setTermBy({});setDownBy({});setRecips({});setPsOpen(false);
+    setChat({msgs:[],typing:false,unread:0});setChatOpenS(false);chatOpenRef.current=false;
+    const ids=ppl.map((p,i)=>i===0?'main':(p.pid==='main'?'ps-'+Date.now():p.pid));
+    const anketa=(p,src)=>{const f=p.form,fio=p.name,passNum=digits(f.series)+' '+digits(f.number),docs=(f.docs||[]).map(d=>({...d,from:'prescore'}));
+      return {a:docs.length?{...DEFAULT_ANKETA,...src,fio,passNum,recognized:true,fromPrescore:true}:{...DEFAULT_ANKETA,fio,passNum,fromPrescore:true},docs}};
+    const [m,...cs]=ppl; const ma=anketa(m,PASSPORT_DATA);
+    setA(ma.a);setFiles({passport:ma.docs,snils:[]});
+    setCo(cs.map((p,i)=>({id:ids[i+1],name:p.name})));
+    setCoA(Object.fromEntries(cs.map((p,i)=>{const x=anketa(p,CO_PASSPORT);return [ids[i+1],{a:x.a,files:{passport:x.docs,snils:[]},done:{}}]})));
+    setPrescore({...r,score:m.score,people:ppl.map((p,i)=>({...p,pid:ids[i],role:i?'Созаёмщик'+(ppl.length>2?' '+i:''):'Заёмщик'}))});
+    setDone({});setSent([]);setSelected(new Set());setWho('main');
+    setClient({name:m.name,phone:'',email:''});
+    setLdeal({id:'ps-'+Date.now(),parts:[],created:today,mortgage:true});go('podbor');
+    setToast(cs.length?'Заявка создана — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из прескоринга':'Заявка создана — данные заёмщика подтянуты из прескоринга')};
   const signOf=id=>id==='main'?sign:(signs[id]||SIGN0);
   const setSignOf=(id,fn)=>id==='main'?setSign(fn):setSigns(m=>({...m,[id]:typeof fn==='function'?fn(m[id]||SIGN0):fn}));
   const value={signOf,setSignOf,...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
