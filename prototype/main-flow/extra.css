@@ -971,34 +971,39 @@ body{margin:0}
 .al-bar{gap:12px 20px}.al-search{flex:1 1 420px;max-width:560px}
 .al-chips{margin:-8px 0 0}
 
-/* m7: таблица заявлений — как в первых версиях листинга (строка кликабельна, непрочитанные подсвечены),
-   ответы банков — отдельной колонкой списком, общий статус — сводкой */
-.al-t{border-collapse:separate;border-spacing:0;min-width:1100px}
-.al-t td .badge+small{margin-top:4px;white-space:nowrap}
+/* m8: таблица заявлений — как в первых версиях (строка кликабельна, непрочитанные подсвечены).
+   Банки — компактно (логотипы + число), по клику раскрывается строка с ответом каждого банка */
+.al-t{border-collapse:separate;border-spacing:0;min-width:1040px}
+.al-t th,.al-t td{padding:14px 16px}
+.al-t th{padding-top:14px;padding-bottom:14px}
+.al-t th:first-child,.al-t td:first-child{padding-left:24px}.al-t th:last-child,.al-t td:last-child{padding-right:24px}
+.al-t td{vertical-align:middle;line-height:20px}
+.al-t td small{margin-top:2px}
+.al-t td .badge{white-space:nowrap}.al-t td .badge+small{margin-top:4px;white-space:nowrap}
 .al-t tbody tr{cursor:pointer;transition:background-color .15s}
-.al-t tbody tr:hover td{background:var(--color-surface-page)}
 .al-t tbody tr:hover{background:none}
+.al-t tbody tr:hover td{background:var(--color-surface-page)}
 .al-t tbody tr.unread td{background:var(--color-surface-card)}
 .al-t tbody tr.unread:hover td{background:#e4effd}
 .al-t tbody tr.unread .badge{background:var(--color-surface-white)}
-.al-t td{line-height:22px}
-.al-t td .badge{white-space:nowrap}
-.al-mail{color:var(--color-action-primary);display:inline-flex}
-.al-bcell{min-width:0}
-.al-t th,.al-t td{padding-left:10px;padding-right:10px}
-.al-bl{display:grid;grid-template-columns:20px max-content max-content;column-gap:8px;row-gap:6px;align-items:center}
-.al-bl .al-bk{display:contents}
-.al-bl .al-bst{margin-left:8px}
-.al-bk{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px;line-height:20px}.al-bk+.al-bk{margin-top:6px}
-.al-bk .al-logo{width:20px;height:20px;font-size:8px}
-.al-bn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.al-bst{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;color:var(--color-text-secondary)}
-.al-bst::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.al-bst.ok{color:var(--color-success)}.al-bst.no{color:var(--color-error)}.al-bst.review{color:var(--color-warning-text)}.al-bst.sent{color:var(--color-action-primary)}
-.al-morebk{font-size:13px;margin-top:6px;padding:0}
+.al-t tbody tr.ex td{border-bottom-color:transparent}
+.al-t td:first-child{min-width:250px}
+.al-t .al-name{display:inline;text-align:left;white-space:normal}.al-t .al-name svg{display:inline-block;vertical-align:-2px;margin-left:6px}
+.al-mail{color:var(--color-action-primary);display:inline-flex;vertical-align:-3px;margin-right:6px}
+.al-bbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--color-border-default);background:var(--color-surface-white);border-radius:999px;padding:3px 10px 3px 4px;font:inherit;font-size:13px;color:var(--color-text-primary);cursor:pointer;white-space:nowrap}
+.al-bbtn:hover{border-color:var(--color-action-primary)}
+.al-chev{display:inline-flex;color:var(--color-text-secondary);transition:transform .15s}
+.al-bbtn[aria-expanded=true] .al-chev{transform:rotate(180deg)}
+.al-stack{display:inline-flex}
+.al-stack .al-logo{width:26px;height:26px;font-size:9px;letter-spacing:-.02em;border:2px solid var(--color-surface-white);box-sizing:border-box}
+.al-stack .al-logo+.al-logo{margin-left:-6px}
+.al-logo.ok{background:var(--color-success-bg);color:var(--color-success)}.al-logo.no{background:var(--color-error-bg);color:var(--color-error)}
+.al-logo.review{background:var(--color-warning-bg);color:var(--color-warning-text)}.al-logo.more{background:var(--color-surface-page);color:var(--color-text-secondary)}
 .al-none{color:var(--color-text-secondary);font-size:13px}
-.al-t td .anchor{position:relative;display:inline-block}
-.al-t .al-banks{left:0;right:auto;top:calc(100% + 6px)}
-
-.al-t .al-name{white-space:normal}.al-t td:first-child{min-width:220px}
-.al-t .al-name{display:inline;text-align:left}.al-t .al-name svg{display:inline-block;vertical-align:-2px;margin-left:6px}.al-t .al-mail{vertical-align:-3px;margin-right:6px}.al-t .al-mail svg{margin:0}
+.al-t tbody tr.al-exp{cursor:default}
+.al-t tbody tr.al-exp td,.al-t tbody tr.al-exp:hover td{background:var(--color-surface-page);padding-top:4px;padding-bottom:16px}
+.al-exp-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.al-bc{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-12);background:var(--color-surface-white);border:1px solid var(--color-border-default)}
+.al-bc .al-logo{width:32px;height:32px;font-size:10px}
+.al-bc-t b{display:block;font-weight:600;font-size:14px;line-height:20px}.al-bc-t small{margin:0}
+.al-bc-t small{white-space:nowrap}

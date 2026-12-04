@@ -1165,15 +1165,18 @@ function AppList(){
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
       <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Статус</th><th>Банки</th></tr></thead>
-      <tbody>${list.map(d=>{const st=appStatus(d),bs=[...d.banks].sort((x,y)=>BANK_ORDER[x[1]]-BANK_ORDER[y[1]]),shown=pop===d.id?bs:bs.slice(0,3),more=bs.length-3;
-        const bankRow=([b,k])=>html`<div class="al-bk"><span class="al-logo">${bankIni(b)}</span><span class="al-bn">${b}</span><span class=${'al-bst '+k}>${BANK_ST[k][0]}</span></div>`;
-        return html`<tr key=${d.id} class=${d.unread?'unread':''} onClick=${()=>open(d)}>
+      <tbody>${list.map(d=>{const st=appStatus(d),bs=[...d.banks].sort((x,y)=>BANK_ORDER[x[1]]-BANK_ORDER[y[1]]),ex=pop===d.id,n=bs.length;
+        const toggle=e=>{e.stopPropagation();setPop(ex?null:d.id)};
+        return html`<${React.Fragment} key=${d.id}><tr class=${(d.unread?'unread':'')+(ex?' ex':'')} onClick=${()=>open(d)}>
         <td><button class="al-name" onClick=${e=>{e.stopPropagation();open(d)}}>${d.unread&&html`<span class="al-mail" title="Есть новое от банка">${ic.mail(16)}</span>`}<b>${d.main}</b>${ic.arrowR(14)}</button>${d.co.map(c=>html`<small>${c}</small>`)}</td>
         <td>${d.region}</td><td class="num"><b>${rub(d.sum)}</b><small>на ${years(d.term)}</small></td><td class="num">${d.id}</td><td class="num">${d.created}<small>обновлено ${d.updated}</small></td>
         <td><${Badge} tone=${APP_STATUS[st]}>${st}<//>${appStatusNote(d)&&html`<small>${appStatusNote(d)}</small>`}</td>
-        <td class="al-bcell">${bs.length?html`<div class="al-bl">${shown.map(bankRow)}</div>
-          ${more>0&&html`<button class="link al-morebk" aria-expanded=${pop===d.id} onClick=${e=>{e.stopPropagation();setPop(pop===d.id?null:d.id)}}>${pop===d.id?'Свернуть':'Ещё '+more+' '+plural(more,'банк','банка','банков')}</button>`}`
-          :html`<span class="al-none">Ещё не отправлена</span>`}</td></tr>`})}</tbody></table></div>`
+        <td>${n?html`<button class="al-bbtn" aria-expanded=${ex} aria-label=${'Ответы банков по заявке № '+d.id} onClick=${toggle}>
+            <span class="al-stack">${bs.slice(0,3).map(([b,k])=>html`<span class=${'al-logo '+k} title=${b+' · '+BANK_ST[k][0]}>${bankIni(b)}</span>`)}${n>3&&html`<span class="al-logo more">+${n-3}</span>`}</span>
+            <span>${n} ${plural(n,'банк','банка','банков')}</span><span class="al-chev">${ic.chev(16)}</span></button>`
+          :html`<span class="al-none">Не отправлена</span>`}</td></tr>
+        ${ex&&html`<tr class="al-exp"><td colspan="7"><div class="al-exp-in">${bs.map(([b,k,dt])=>html`<div class="al-bc"><span class=${'al-logo '+k}>${bankIni(b)}</span>
+          <div class="al-bc-t"><b>${b}</b><small>Отправлено ${dt}</small></div><${Badge} tone=${BANK_ST[k][1]}>${BANK_ST[k][0]}<//></div>`)}</div></td></tr>`}<//>`})}</tbody></table></div>`
       :html`<div class="empty"><span class="icon-tile">${ic.search(22)}</span><h3>Ничего не нашли</h3><p class="desc">Измените запрос или сбросьте фильтр</p></div>`}</section>
   </main>
   ${ps&&html`<${PrescoreModal} standalone onClose=${()=>setPs(false)}/>`}`;
