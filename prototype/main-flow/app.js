@@ -1096,7 +1096,7 @@ function Deals(){
    Подбор условий, анкета и подписание — всё «Заполнение»; этап нужен только чтобы открыть нужный экран */
 const APP_STATUS={'Заполнение':'neutral','На рассмотрении':'accent','Одобрено':'success','Отказ':'error','Доработать':'warning'};
 const STAGE_TARGET={'Подбор условий':'podbor','Анкета':'personal','Подписание':'signing'};
-const BANK_ST={sent:['Отправлено','accent'],review:['На рассмотрении','accent'],rework:['Доработать','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
+const BANK_ST={sent:['На рассмотрении','accent'],review:['На рассмотрении','accent'],rework:['Доработать','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
 const APPS0=[
   {id:1018,main:'Иванов Иван Иванович',co:[],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',stage:'Анкета',banks:[],mine:true},
   {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','sent','01.12.2026']],mine:true,unread:true},
