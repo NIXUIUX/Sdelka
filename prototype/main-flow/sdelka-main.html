@@ -1114,10 +1114,11 @@ body{margin:0}
 .pc-more .cp-chev{display:grid;transition:transform .15s}.pc-more .cp-chev.up{transform:rotate(180deg)}
 /* ===== Заявления на ипотеку (листинг) ===== */
 .hdr-act{margin-left:auto;display:flex}.header .hdr-act+.org{margin-left:16px}
-.applist{display:flex;flex-direction:column;gap:20px;padding-block:32px 48px}
+.applist{display:flex;flex-direction:column;gap:20px;padding-block:24px 48px}
 .al-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .al-head h1{margin:0;font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.01em}
-.al-ps{gap:8px}.al-ps small{font-size:12px;font-weight:400;color:var(--color-text-secondary);margin-left:2px}
+.al-chips{align-items:flex-end}.al-ps{gap:8px;height:44px;padding:0 20px;margin-left:auto;flex:none;line-height:1}.al-ps svg{flex:none;display:block}
+@media(max-width:640px){.al-ps{width:100%;justify-content:center;margin-left:0;height:44px}}
 .al-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .al-search{flex:0 1 420px;min-width:240px}
 .al-f{gap:8px}.al-f.on{border-color:var(--color-action-primary)}
@@ -1148,6 +1149,55 @@ body{margin:0}
 @media(max-width:640px){.header .hdr-act+.org .avatar{display:none}.header .section-name,.header .vdiv{display:none}}
 .al-bar{gap:12px 20px}.al-search{flex:1 1 420px;max-width:560px}
 .al-chips{margin:-8px 0 0}
+
+/* m8: таблица заявлений — как в первых версиях (строка кликабельна, непрочитанные подсвечены).
+   Банки — компактно (логотипы + число), по клику раскрывается строка с ответом каждого банка */
+.al-t{border-collapse:separate;border-spacing:0;min-width:1040px}
+.al-t th,.al-t td{padding:14px 16px}
+.al-t th{padding-top:14px;padding-bottom:14px}
+.al-t th:first-child,.al-t td:first-child{padding-left:24px}.al-t th:last-child,.al-t td:last-child{padding-right:24px}
+.al-t td{vertical-align:middle;line-height:20px}
+.al-t td small{margin-top:2px}
+.al-t td .badge{white-space:nowrap}.al-t td .badge+small{margin-top:4px;white-space:nowrap}
+.al-t tbody tr{cursor:pointer;transition:background-color .15s}
+.al-t tbody tr:hover{background:none}
+.al-t tbody tr:hover td{background:var(--color-surface-page)}
+.al-t tbody tr.unread td{background:var(--color-surface-card)}
+.al-t tbody tr.unread:hover td{background:#e4effd}
+.al-t tbody tr.unread .badge{background:var(--color-surface-white)}
+.al-t tbody tr.ex td{border-bottom-color:transparent}
+.al-t td:first-child{min-width:250px}
+.al-t .al-name{display:inline;text-align:left;white-space:normal}.al-t .al-name svg{display:inline-block;vertical-align:-2px;margin-left:6px}
+.al-mail{color:var(--color-action-primary);display:inline-flex;vertical-align:-3px;margin-right:6px}
+.al-bbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--color-border-default);background:var(--color-surface-white);border-radius:999px;padding:3px 10px 3px 4px;font:inherit;font-size:13px;color:var(--color-text-primary);cursor:pointer;white-space:nowrap}
+.al-bbtn:hover{border-color:var(--color-action-primary)}
+.al-chev{display:inline-flex;color:var(--color-text-secondary);transition:transform .15s}
+.al-bbtn[aria-expanded=true] .al-chev{transform:rotate(180deg)}
+.al-stack{display:inline-flex}
+.al-stack .al-logo{width:26px;height:26px;font-size:9px;letter-spacing:-.02em;border:2px solid var(--color-surface-white);box-sizing:border-box}
+.al-stack .al-logo+.al-logo{margin-left:-6px}
+.al-logo.ok{background:var(--color-success-bg);color:var(--color-success)}.al-logo.no{background:var(--color-error-bg);color:var(--color-error)}
+.al-logo.review{background:var(--color-warning-bg);color:var(--color-warning-text)}.al-logo.more{background:var(--color-surface-page);color:var(--color-text-secondary)}
+.al-none{color:var(--color-text-secondary);font-size:13px}
+.al-t tbody tr.al-exp{cursor:default}
+.al-t tbody tr.al-exp td,.al-t tbody tr.al-exp:hover td{background:var(--color-surface-page);padding-top:4px;padding-bottom:16px}
+.al-exp-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.al-bc{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-12);background:var(--color-surface-white);border:1px solid var(--color-border-default)}
+.al-bc .al-logo{width:32px;height:32px;font-size:10px}
+.al-bc-t b{display:block;font-weight:600;font-size:14px;line-height:20px}.al-bc-t small{margin:0}
+.al-bc-t small{white-space:nowrap}
+/* иконка непрочитанного — после ФИО, чтобы ФИО и созаёмщики начинались с одной линии */
+.al-t td.al-who .al-mail{vertical-align:-3px;margin:0 0 0 8px}
+.al-t small.al-co{color:var(--color-text-primary)}.al-t small.al-co span{color:var(--color-text-muted);margin-right:6px}
+.al-logo.rework{background:var(--color-warning-bg);color:var(--color-warning-text)}.al-logo.review{background:var(--color-surface-card);color:var(--color-action-primary)}
+/* выбор заёмщика после прескоринга нескольких клиентов */
+.ps-roles{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ps-roles legend{font-weight:600;font-size:18px;line-height:24px;padding:0}
+.ps-roles .desc{margin:2px 0 8px}
+.ps-role{display:grid;grid-template-columns:20px 40px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--color-border-default);border-radius:var(--radius-12);cursor:pointer;background:var(--color-surface-white)}
+.ps-role.on{border-color:var(--color-action-primary);background:var(--color-surface-card)}
+.ps-role input{width:18px;height:18px;margin:0;accent-color:var(--color-action-primary)}
+.ps-role-t{display:flex;flex-direction:column;min-width:0}.ps-role-t b{font-weight:600}.ps-role-t span{font-size:13px;color:var(--color-text-secondary)}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1516,6 +1566,7 @@ function AddCoModal({onClose,onPicked}){
       <button class="ps-add-btn" onClick=${()=>onPicked(addPart(null,q))}>${ic.plus(16)}<b>Добавить нового участника</b></button>
     </div><//>`;
 }
+/* блок «Участники заявки» пока убран из заявки (m19) — компонент оставлен, чтобы вернуть одной строкой */
 function PartiesCard({step,readOnly}){
   const {parts,partOf,prescore,setPsOpen,who,switchTo,removePart,say}=useApp(); const [addOpen,setAddOpen]=useState(false); const [more,setMore]=useState(false);
   const inAnketa=['personal','family','income'].includes(step);
@@ -1657,10 +1708,12 @@ function Participants({step}){
 }
 /* Шапка флоу новой заявки: возврат к списку + горизонтальные шаги */
 function FlowHead({current,steps,inParts}){
-  const {done,dealId,prescore}=useApp(); const idx=STEPS.findIndex(s=>s[0]===current);
+  const {done,dealId,prescore,ldeal}=useApp(); const idx=STEPS.findIndex(s=>s[0]===current);
+  /* заявка из прескоринга в листинге — без карточки сделки, возвращаемся в список заявлений */
+  const fromList=String(ldeal.id).startsWith('ps-');
   const {psOpen:pm,setPsOpen:setPm}=useApp();
   return html`<div class="flow-head">
-    <a class="link back" href="#" onClick=${e=>{e.preventDefault();go('deal')}}>${ic.chevL(16)} Карточка сделки</a>
+    <a class="link back" href="#" onClick=${e=>{e.preventDefault();go(fromList?'':'deal')}}>${ic.chevL(16)} ${fromList?'Ипотечные заявки':'Карточка сделки'}</a>
     <div class="flow-row"><div class="flow-title"><h1>Заявка № ${dealId}</h1></div>
 </div>
     ${pm&&html`<${PrescoreModal} onClose=${()=>setPm(false)}/>`}
@@ -1684,7 +1737,7 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
     <div class="main-col"><section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
-    <aside class="side"><${PartiesCard} step=${step}/><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
+    <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
     <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
 }
 /* run validation; returns true if ok */
@@ -1846,7 +1899,7 @@ function Podbor(){
         ${unfit.length>3&&html`<button class="more-btn" onClick=${()=>setUnfitOpen(!unfitOpen)}>${unfitOpen?'Свернуть':'Ещё '+(unfit.length-3)+' '+plural(unfit.length-3,'банк','банка','банков')}<span class=${'cp-chev'+(unfitOpen?' up':'')}>${ic.chev(16)}</span></button>`}
       </div>`}
     </section></div>
-    <aside class="side"><${PartiesCard}/><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
+    <aside class="side"><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
   </main>
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}
@@ -2013,7 +2066,10 @@ function PrescoreModal({onClose,standalone}){
         return {...m,[p.pid]:{...e,a:docs.length&&!e.a.recognized?{...e.a,...CO_PASSPORT,fio,passNum,recognized:true,fromPrescore:true}:{...e.a,fio:e.a.fio||fio,passNum:e.a.passNum||passNum},files:e.files.passport.length||!docs.length?e.files:{...e.files,passport:docs}}}})});
     onClose();say(r.people.length>1?'Данные участников перенесены в анкету — проверьте их на шаге «Персональные данные»':'Данные заёмщика перенесены в анкету')};
   const r=prescore;
-  return html`<${ModalShell} wide=${phase==='result'} title="Прескоринг" sub=${phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
+  /* «Перейти в заявку» из листинга: один клиент — сразу заёмщик; несколько — сначала выбираем, кто заёмщик */
+  const [mainPid,setMainPid]=useState(null);
+  const toApp=()=>{if(r.people.length>1){setMainPid(r.people[0].pid);setPhase('roles');return}app.startFromPrescore(r,r.people);onClose()};
+  return html`<${ModalShell} wide title=${phase==='roles'?'Кто заёмщик?':'Прескоринг'} sub=${phase==='roles'?'Остальные участники станут созаёмщиками':phase==='result'?'Оценка по данным БКИ от '+r.date+(standalone?'':' · получена при оформлении сделки на платформе'):null} onClose=${onClose}>
     ${phase==='form'&&html`<div class="stack">
       ${ppl.some(done)&&html`<p class="hint" style=${{margin:0}}>Проверенных участников заново не запрашиваем — бюро проверит только новых</p>`}
       ${ppl.map((p,i)=>done(p)?html`<div class="ps-done" key=${p.pid}><span class="avatar">${initials([p.last,p.first].join(' '))}</span>
@@ -2031,7 +2087,11 @@ function PrescoreModal({onClose,standalone}){
       <div class="ps-reco">${r.people.length>1?'С учётом всех участников — ':''}${(m=>m>=861?'высокая':m>=633?'хорошая':'низкая')(Math.min(...r.people.map(p=>p.score)))} вероятность одобрения в ${r.banks??Math.round(calc.offers.length*(Math.min(...r.people.map(p=>p.score))>=861?0.8:Math.min(...r.people.map(p=>p.score))>=633?0.6:0.25))} из ${r.total??calc.offers.length} банков подборки</div>
     </div>
     <div class="modal-act"><button class="btn outline" style=${{marginRight:'auto'}} disabled=${pdfBusy} onClick=${downloadPdf}>${pdfBusy?html`<span class="spinner sm"></span>Готовим PDF`:html`${ic.download(16)}PDF для клиента`}</button>
-      ${standalone&&html`<button class="btn outline" onClick=${newClient}>Проверить нового клиента</button>`}<button class="btn primary" onClick=${onClose}>${standalone?'Готово':'Закрыть'}</button></div>`}
+      ${standalone?html`<button class="btn outline" onClick=${newClient}>Проверить нового клиента</button>
+        <button class="btn primary" onClick=${toApp}>Перейти в заявку</button>`
+      :html`<button class="btn primary" onClick=${onClose}>Закрыть</button>`}</div>`}
+    ${phase==='roles'&&html`<${BorrowerPick} inline people=${r.people} value=${mainPid} onChange=${setMainPid} onBack=${()=>setPhase('result')}
+      onDone=${()=>{const m=r.people.find(p=>p.pid===mainPid);app.startFromPrescore(r,[m,...r.people.filter(p=>p.pid!==mainPid)]);onClose()}}/>`}
   <//>`;
 }
 /* Карточка банка из списка предложений. Значения — демо, детерминированы от позиции банка */
@@ -2069,6 +2129,18 @@ function BankModal({name,onClose,onToggle}){
     <div class="modal-act"><button class="btn outline" onClick=${onClose}>Закрыть</button>
       <button class=${'btn '+(sel?'outline':'primary')} onClick=${()=>{onToggle(name);say(sel?name+' убран из выбранных':name+' добавлен в выбранные');onClose()}}>${sel?'Убрать из выбранных':'Выбрать банк'}</button></div>
   <//>`;
+}
+/* «Кто заёмщик?» — когда в заявку идут несколько человек (из карточки сделки или из прескоринга): остальные станут созаёмщиками */
+function BorrowerPick({people,value,onChange,onClose,onBack,backLabel='Назад',onDone,inline}){
+  const body=html`<fieldset class="ps-roles" aria-label="Кто заёмщик?">
+      ${people.map(p=>html`<label key=${p.pid} class=${'ps-role'+(value===p.pid?' on':'')}>
+        <input type="radio" name="ps-main" checked=${value===p.pid} onChange=${()=>onChange(p.pid)}/>
+        <span class="avatar">${initials(p.name)}</span>
+        <span class="ps-role-t"><b>${p.name}</b><span>${value===p.pid?'Заёмщик':'Созаёмщик'}</span></span>
+        ${p.score!=null&&html`<span class=${'badge '+(p.score>=861?'success':p.score>=633?'':'warning')}>${p.score}</span>`}</label>`)}
+    </fieldset>
+    <div class="modal-act"><button class="btn outline" onClick=${onBack}>${backLabel}</button><button class="btn primary" onClick=${onDone}>Создать заявку</button></div>`;
+  return inline?body:html`<${ModalShell} title="Кто заёмщик?" sub="Остальные участники станут созаёмщиками" onClose=${onClose}>${body}<//>`;
 }
 function ModalShell({title,sub,onClose,children,wide}){
   useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose()};document.addEventListener('keydown',k);return()=>document.removeEventListener('keydown',k)},[]);
@@ -2248,19 +2320,31 @@ function Deals(){
 
 
 /* ---------- 0.1 Заявления на ипотеку (наш листинг на нашей библиотеке) ---------- */
-const APP_STATUS={'Подбор условий':'neutral','Заполнение':'accent','Подписание':'accent','Отправка':'accent','Одобрено':'success','Отказ':'error'};
-const APP_TARGET={'Подбор условий':'podbor','Заполнение':'personal','Подписание':'signing','Отправка':'status','Одобрено':'status','Отказ':'status'};
-const BANK_ST={sent:['Отправлено','accent'],review:['На рассмотрении','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
+/* Статусная модель заявления: Заполнение → На рассмотрении → Одобрено / Отказ / Доработать.
+   Подбор условий, анкета и подписание — всё «Заполнение»; этап нужен только чтобы открыть нужный экран */
+const APP_STATUS={'Заполнение':'neutral','На рассмотрении':'accent','Одобрено':'success','Отказ':'error','Доработать':'warning'};
+const STAGE_TARGET={'Подбор условий':'podbor','Анкета':'personal','Подписание':'signing'};
+const BANK_ST={sent:['На рассмотрении','accent'],review:['На рассмотрении','accent'],rework:['Доработать','warning'],ok:['Одобрено','success'],no:['Отказ','error']};
 const APPS0=[
-  {id:1018,main:'Иванов Иван Иванович',co:[],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'Заполнение',banks:[],mine:true},
-  {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',status:'Отправка',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','review','01.12.2026']],mine:true,unread:true},
-  {id:1016,main:'Смирнова Анна Сергеевна',co:[],region:'Свердловская область',sum:7000000,term:15,created:'30.11.2026',updated:'30.11.2026',status:'Одобрено',banks:[['Альфа-Банк','ok','30.11.2026'],['Сбербанк','review','30.11.2026'],['ВТБ','no','30.11.2026']],mine:false,unread:true},
-  {id:1015,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подписание',banks:[],mine:true},
-  {id:1014,main:'Горская Елена Сергеевна',co:[],region:'Московская область',sum:4500000,term:20,created:'30.11.2026',updated:'30.11.2026',status:'Отказ',banks:[['Уралсиб','no','30.11.2026']],mine:false},
-  {id:1013,main:'Тестовый Покупатель Покупатьевич',co:[],region:'г. Москва',sum:5200000,term:25,created:'30.11.2026',updated:'30.11.2026',status:'Подбор условий',banks:[],mine:true},
-  {id:1012,main:'Смирнова Анна Сергеевна',co:['Горская Елена Сергеевна'],region:'Свердловская область',sum:3800000,term:30,created:'29.11.2026',updated:'30.11.2026',status:'Отправка',banks:[['Альфа-Банк','sent','30.11.2026']],mine:false},
-  {id:1011,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'29.11.2026',updated:'29.11.2026',status:'Заполнение',banks:[],mine:true}];
+  {id:1018,main:'Иванов Иван Иванович',co:[],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',stage:'Анкета',banks:[],mine:true},
+  {id:1017,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'01.12.2026',updated:'01.12.2026',banks:[['МКБ','review','01.12.2026'],['Промсвязьбанк','sent','01.12.2026']],mine:true,unread:true},
+  {id:1016,main:'Смирнова Анна Сергеевна',co:[],region:'Свердловская область',sum:7000000,term:15,created:'30.11.2026',updated:'30.11.2026',banks:[['Альфа-Банк','ok','30.11.2026'],['Сбербанк','review','30.11.2026'],['ВТБ','no','30.11.2026'],['Совкомбанк','ok','30.11.2026'],['Уралсиб','no','30.11.2026']],mine:false,unread:true},
+  {id:1015,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'30.11.2026',updated:'30.11.2026',stage:'Подписание',banks:[],mine:true},
+  {id:1014,main:'Горская Елена Сергеевна',co:[],region:'Московская область',sum:4500000,term:20,created:'30.11.2026',updated:'30.11.2026',banks:[['Уралсиб','no','30.11.2026']],mine:false},
+  {id:1013,main:'Тестовый Покупатель Покупатьевич',co:[],region:'г. Москва',sum:5200000,term:25,created:'30.11.2026',updated:'30.11.2026',stage:'Подбор условий',banks:[],mine:true},
+  {id:1012,main:'Смирнова Анна Сергеевна',co:['Горская Елена Сергеевна'],region:'Свердловская область',sum:3800000,term:30,created:'29.11.2026',updated:'30.11.2026',banks:[['Альфа-Банк','rework','30.11.2026']],mine:false},
+  {id:1011,main:'Иванов Иван Иванович',co:['Иванова Мария Петровна'],region:'г. Москва',sum:6000000,term:25,created:'29.11.2026',updated:'29.11.2026',stage:'Анкета',banks:[],mine:true}];
 const bankCnt=(d,k)=>d.banks.filter(b=>b[1]===k).length;
+/* Общий статус заявки: до отправки — этап оформления, после — сводка по ответам банков.
+   Есть хоть одно одобрение → «Одобрено», отказали все → «Отказ», иначе «В банках» */
+const appStatus=d=>!d.banks.length?'Заполнение':bankCnt(d,'ok')?'Одобрено':bankCnt(d,'rework')?'Доработать':bankCnt(d,'no')===d.banks.length?'Отказ':'На рассмотрении';
+const appStatusNote=d=>{const n=d.banks.length,ok=bankCnt(d,'ok'),no=bankCnt(d,'no'),rw=bankCnt(d,'rework'),wait=n-ok-no-rw;if(!n)return'';
+  if(ok)return`в ${ok} из ${n} ${plural(n,'банка','банков','банков')}`;
+  if(rw)return n>1?`просит ${rw} из ${n} ${plural(n,'банка','банков','банков')}`:'';
+  if(no===n)return n>1?`во всех ${n} банках`:'';
+  return`ждём ${wait} ${plural(wait,'ответ','ответа','ответов')}`};
+const BANK_ORDER={ok:0,rework:1,review:2,sent:3,no:4};
+const bankIni=b=>(BANKS.find(x=>x[0]===b)||[,b.replace(/[^А-ЯA-Z]/g,'').slice(0,2)||b.slice(0,2).toUpperCase()])[1];
 function AppList(){
   const app=useApp(); const {say,devJump,newDeal}=app;
   const [q,setQ]=useState(''); const [mine,setMine]=useState(false); const [unread,setUnread]=useState(false);
@@ -2279,24 +2363,23 @@ function AppList(){
         if(A&&B&&dnum(A)>dnum(B)){setRangeErr('Дата «с» должна быть раньше даты «по»');return}
         setFf(o=>({...o,[a]:A,[b]:B}));setOpenP(null)}}>Применить</button></div>`;
   const inRange=(d,a,b)=>{const x=dnum(d),f=dnum(a),t=dnum(b);return (f==null||x>=f)&&(t==null||x<=t)};
-  const [pop,setPop]=useState(null); const pRef=useRef(); useOutside(pRef,()=>setPop(null),!!pop);
+  const [pop,setPop]=useState(null); /* какая строка показывает все банки */
   const [ps,setPs]=useState(false);
   /* текущая заявка из прототипа — первой строкой с живым статусом */
   const cur=app.ldeal.mortgage?[{id:app.dealId,main:app.partOf('main').name||'Новый участник',co:app.parts.filter(p=>p.id!=='main').map(p=>app.partOf(p.id).name||'Новый участник'),
     region:app.f.region,sum:app.calc.loan,term:app.f.term,created:new Date().toLocaleDateString('ru-RU'),updated:new Date().toLocaleDateString('ru-RU'),
-    status:app.sent.length?(app.sent.some(b=>b.status==='approved')?'Одобрено':'Отправка'):app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Заполнение':'Подбор условий',
+    stage:app.mortgageRoute()==='signing'?'Подписание':app.done.podbor?'Анкета':'Подбор условий',
     banks:app.sent.map(b=>[b.name,b.status==='approved'?'ok':b.status==='rejected'?'no':b.status==='review'?'review':'sent','сегодня']),mine:true,live:true}]:[];
   const all=[...cur,...APPS0.filter(d=>!cur.length||d.id!==app.dealId)];
   const list=all.filter(d=>(!q.trim()||[d.main,...d.co,String(d.id)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))&&(!mine||d.mine)&&(!unread||d.unread)
-    &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||d.status===ff.status)
+    &&(ff.region==='Все регионы'||d.region===ff.region)&&(ff.status==='Все статусы'||appStatus(d)===ff.status)
     &&(ff.bank==='Все банки'||d.banks.some(x=>x[0]===ff.bank))&&inRange(d.created,ff.from,ff.to)&&inRange(d.updated,ff.upFrom,ff.upTo));
   const unreadN=all.filter(d=>d.unread).length; const bankList=['Все банки',...new Set(all.flatMap(d=>d.banks.map(x=>x[0])))].sort((x,y)=>x==='Все банки'?-1:y==='Все банки'?1:x.localeCompare(y));
-  const open=d=>d.live?go(app.mortgageRoute()):devJump(APP_TARGET[d.status]);
+  const open=d=>d.live?go(app.mortgageRoute()):devJump(d.banks.length?'status':STAGE_TARGET[d.stage]||'personal');
   const regions=['Все регионы',...new Set(all.map(d=>d.region))];
   return html`<${AppHeader} title="Заявления на ипотеку" action=${html`<button class="btn primary s" onClick=${newDeal}>Новая сделка</button>`}/>
   <main class="wrap applist">
-    <div class="al-head"><h1>Заявления на ипотеку</h1>
-      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(18)} Проверить клиента<small>прескоринг</small></button></div>
+    <h1 class="sr">Заявления на ипотеку</h1>
     <div class="al-bar">
       <label class="search al-search" for="aq">${ic.search(18)}<input id="aq" placeholder="Заёмщик, созаёмщик или номер заявки" value=${q} onInput=${e=>setQ(e.target.value)}/></label>
       <${Checkbox} showLabel checked=${mine} onChange=${setMine} label="Созданные мной"/>
@@ -2309,17 +2392,22 @@ function AppList(){
       ${P('created',(o,t)=>html`<${Chip} label="Создано:" value=${rangeTxt(ff.from,ff.to)} open=${o} onClick=${()=>{setDraft({a:ff.from,b:ff.to});t()}}/>`,rangePop('Дата создания','from','to'))}
       ${P('updated',(o,t)=>html`<${Chip} label="Обновлено:" value=${rangeTxt(ff.upFrom,ff.upTo)} open=${o} onClick=${()=>{setDraft({a:ff.upFrom,b:ff.upTo});t()}}/>`,rangePop('Дата обновления','upFrom','upTo'),true)}
       ${(JSON.stringify(ff)!==JSON.stringify(FF0)||q||mine||unread)&&html`<button class="ghost-link" onClick=${()=>{setFf(FF0);setQ('');setMine(false);setUnread(false);setOpenP(null)}}>${ic.reset(16)}Сброс фильтров</button>`}
+      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button>
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
-      <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Обновлено</th><th>На рассмотрении</th><th>Одобрено</th><th>Отказано</th><th>Статус</th></tr></thead>
-      <tbody>${list.map(d=>{const n=k=>bankCnt(d,k)||'—';return html`<tr key=${d.id} class=${d.unread?'unread':''}>
-        <td><button class="al-name" onClick=${()=>open(d)}>${d.unread&&html`<i class="al-dot" title="Есть новое от банка"></i>`}<b>${d.main}</b>${ic.arrowR(14)}</button>${d.co.map(c=>html`<small>${c}</small>`)}</td>
-        <td>${d.region}</td><td class="num"><b>${rub(d.sum)}</b><small>${years(d.term)}</small></td><td class="num">${d.id}</td><td class="num">${d.created}</td><td class="num">${d.updated}</td>
-        <td class="num">${(bankCnt(d,'review')+bankCnt(d,'sent'))||'—'}</td><td class="num">${n('ok')}</td><td class="num">${n('no')}</td>
-        <td><div class="al-st">${html`<${Badge} tone=${APP_STATUS[d.status]}>${d.status}<//>`}
-          ${d.banks.length?html`<div class="anchor pop-right" ref=${pop===d.id?pRef:null}><button class="icon-btn al-more" aria-label=${'Ответы банков по заявке № '+d.id} aria-expanded=${pop===d.id} onClick=${()=>setPop(pop===d.id?null:d.id)}>${ic.chev(16)}</button>
-            ${pop===d.id&&html`<div class="pop al-banks"><h4>Ответы банков по заявке № ${d.id}</h4>${d.banks.map(([b,st,dt])=>html`<div class="al-b"><span class="al-logo">${(BANKS.find(x=>x[0]===b)||[,b.slice(0,2).toUpperCase()])[1]}</span><b>${b}</b>
-              <span class="al-bs"><${Badge} tone=${BANK_ST[st][1]}>${BANK_ST[st][0]}<//><small>Отправлено ${dt}</small></span></div>`)}</div>`}</div>`:null}</div></td></tr>`})}</tbody></table></div>`
+      <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Статус</th><th>Банки</th></tr></thead>
+      <tbody>${list.map(d=>{const st=appStatus(d),bs=[...d.banks].sort((x,y)=>BANK_ORDER[x[1]]-BANK_ORDER[y[1]]),ex=pop===d.id,n=bs.length;
+        const toggle=e=>{e.stopPropagation();setPop(ex?null:d.id)};
+        return html`<${React.Fragment} key=${d.id}><tr class=${(d.unread?'unread':'')+(ex?' ex':'')} onClick=${()=>open(d)}>
+        <td class="al-who"><button class="al-name" onClick=${e=>{e.stopPropagation();open(d)}}><b>${d.main}</b></button>${d.unread&&html`<span class="al-mail" title="Есть новое от банка" aria-label="Есть новое от банка">${ic.mail(16)}</span>`}${d.co.map(c=>html`<small class="al-co" title=${"Созаёмщик: "+c}><span>Созаёмщик</span>${shortFio(c)}</small>`)}</td>
+        <td>${d.region}</td><td class="num"><b>${rub(d.sum)}</b><small>на ${years(d.term)}</small></td><td class="num">${d.id}</td><td class="num">${d.created}<small>обновлено ${d.updated}</small></td>
+        <td><${Badge} tone=${APP_STATUS[st]}>${st}<//>${appStatusNote(d)&&html`<small>${appStatusNote(d)}</small>`}</td>
+        <td>${n?html`<button class="al-bbtn" aria-expanded=${ex} aria-label=${'Ответы банков по заявке № '+d.id} onClick=${toggle}>
+            <span class="al-stack">${bs.slice(0,3).map(([b,k])=>html`<span class=${'al-logo '+k} title=${b+' · '+BANK_ST[k][0]}>${bankIni(b)}</span>`)}${n>3&&html`<span class="al-logo more">+${n-3}</span>`}</span>
+            <span>${n} ${plural(n,'банк','банка','банков')}</span><span class="al-chev">${ic.chev(16)}</span></button>`
+          :html`<span class="al-none">Не отправлена</span>`}</td></tr>
+        ${ex&&html`<tr class="al-exp"><td colspan="7"><div class="al-exp-in">${bs.map(([b,k,dt])=>html`<div class="al-bc"><span class=${'al-logo '+k}>${bankIni(b)}</span>
+          <div class="al-bc-t"><b>${b}</b><small>Отправлено ${dt}</small></div><${Badge} tone=${BANK_ST[k][1]}>${BANK_ST[k][0]}<//></div>`)}</div></td></tr>`}<//>`})}</tbody></table></div>`
       :html`<div class="empty"><span class="icon-tile">${ic.search(22)}</span><h3>Ничего не нашли</h3><p class="desc">Измените запрос или сбросьте фильтр</p></div>`}</section>
   </main>
   ${ps&&html`<${PrescoreModal} standalone onClose=${()=>setPs(false)}/>`}`;
@@ -2765,7 +2853,6 @@ function Status(){
         </div></section>
       <aside class="side">
         <div class="row" style=${{justifyContent:'space-between',flexWrap:'nowrap'}}><span class="desc" style=${{fontSize:'12px'}}>Статусы обновлены<br/>${updated}</span><button class="btn outline s" onClick=${refresh}>${ic.refresh(16)} Обновить статусы</button></div>
-        <${PartiesCard} readOnly/>
         ${list.map(x=>{const ox=offer(x.name),open=exp===x.name;return html`<div class=${'bank-pick'+(x.name===cur?' on':'')} key=${x.name}>
           <button class="bp-main" onClick=${()=>setCur(x.name)} aria-pressed=${x.name===cur}>
             <div class="hd"><span class="avatar">${(BANKS.find(q=>q[0]===x.name)||['','??'])[1]}</span><b>${x.name}</b>${badge(x.status,x.name)}</div>
@@ -2897,8 +2984,9 @@ function LegacyDeal(){
   const pick=p=>{setLdeal(o=>({...o,parts:[...o.parts,p.id]}));setQ('');setFocus(false);setAdding(false)};
   const ready=ps.length>0;
   const onMortgage=()=>{if(!ready){say('Сначала добавьте участника сделки');return}if(ldeal.mortgage){go(app.mortgageRoute());return}
-    /* первый участник сделки — заёмщик, остальные — созаёмщики (до 4 человек в заявке) */
-    app.startMortgage(ps.slice(0,4))};
+    /* один участник — сразу заёмщик; несколько — спрашиваем, кто заёмщик, остальные — созаёмщики (до 4 человек в заявке) */
+    const pp=ps.slice(0,4);if(pp.length>1){setPickMain(pp[0].id);return}app.startMortgage(pp)};
+  const [pickMain,setPickMain]=useState(null);
   return html`<div class="lg"><${LegacyHeader} title="Карточка сделки"/>
     <div class="lg-card"><div class="lg-main">
       <h1 class="lg-h1">Карточка сделки</h1>
@@ -2923,6 +3011,9 @@ function LegacyDeal(){
       ${SERVICES.map((n,i)=>html`<button class=${'lg-svc-tile'+(ready?'':' off')} disabled=${!ready} onClick=${()=>i===0?onMortgage():say(n+' — сервис существующей платформы')}><b>${n}</b>${ready&&html`<span class="lg-plus">${ic.plus(22)}</span>`}</button>`)}
     </aside></div>
     ${start&&html`<${MortgageStart} people=${ps} onClose=${()=>setStart(false)}/>`}
+    ${pickMain&&html`<${BorrowerPick} people=${ps.slice(0,4).map(p=>({pid:p.id,name:p.fio,score:p.score}))} value=${pickMain} onChange=${setPickMain}
+      onClose=${()=>setPickMain(null)} backLabel="Отмена" onBack=${()=>setPickMain(null)}
+      onDone=${()=>{const pp=ps.slice(0,4),m=pp.find(p=>p.id===pickMain);setPickMain(null);app.startMortgage([m,...pp.filter(p=>p!==m)])}}/>`}
     ${editP&&html`<${PersonCard} p=${editP} onClose=${()=>setEditP(null)} onSave=${(card,docs)=>{editP.card=card;editP.docs=docs;setLdeal(o=>({...o}));setEditP(null);say('Карточка физлица сохранена')}}/>`}</div>`;
 }
 /* Карточка физлица на платформе — их форма: быстрое заполнение по сканам, персональная информация, семейное положение,
@@ -3038,6 +3129,24 @@ function Root(){
       setClient({name:m.fio,phone:m.card.phone||'',email:m.card.email||''});setF(o=>({...o,birth:m.birthDate,sex:m.card.gender||m.sex}));
       setLdeal(o=>({...o,mortgage:true}));go('podbor');
       setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
+  /* новая заявка из прескоринга в листинге: первый в ppl — заёмщик, остальные — созаёмщики.
+     ФИО, паспорт и скан — в анкеты, результат прескоринга — в заявку (повторно бюро не запрашиваем) */
+  legacy.startFromPrescore=(r,ppl)=>{
+    if(started.current)setDealId(x=>x+1); started.current=true;
+    setF({...DEFAULT_FILTERS});setSign(SIGN0);setSigns({});setTermBy({});setDownBy({});setRecips({});setPsOpen(false);
+    setChat({msgs:[],typing:false,unread:0});setChatOpenS(false);chatOpenRef.current=false;
+    const ids=ppl.map((p,i)=>i===0?'main':(p.pid==='main'?'ps-'+Date.now():p.pid));
+    const anketa=(p,src)=>{const f=p.form,fio=p.name,passNum=digits(f.series)+' '+digits(f.number),docs=(f.docs||[]).map(d=>({...d,from:'prescore'}));
+      return {a:docs.length?{...DEFAULT_ANKETA,...src,fio,passNum,recognized:true,fromPrescore:true}:{...DEFAULT_ANKETA,fio,passNum,fromPrescore:true},docs}};
+    const [m,...cs]=ppl; const ma=anketa(m,PASSPORT_DATA);
+    setA(ma.a);setFiles({passport:ma.docs,snils:[]});
+    setCo(cs.map((p,i)=>({id:ids[i+1],name:p.name})));
+    setCoA(Object.fromEntries(cs.map((p,i)=>{const x=anketa(p,CO_PASSPORT);return [ids[i+1],{a:x.a,files:{passport:x.docs,snils:[]},done:{}}]})));
+    setPrescore({...r,score:m.score,people:ppl.map((p,i)=>({...p,pid:ids[i],role:i?'Созаёмщик'+(ppl.length>2?' '+i:''):'Заёмщик'}))});
+    setDone({});setSent([]);setSelected(new Set());setWho('main');
+    setClient({name:m.name,phone:'',email:''});
+    setLdeal({id:'ps-'+Date.now(),parts:[],created:today,mortgage:true});go('podbor');
+    setToast(cs.length?'Заявка создана — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из прескоринга':'Заявка создана — данные заёмщика подтянуты из прескоринга')};
   const signOf=id=>id==='main'?sign:(signs[id]||SIGN0);
   const setSignOf=(id,fn)=>id==='main'?setSign(fn):setSigns(m=>({...m,[id]:typeof fn==='function'?fn(m[id]||SIGN0):fn}));
   const value={signOf,setSignOf,...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,

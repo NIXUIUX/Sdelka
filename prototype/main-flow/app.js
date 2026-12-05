@@ -360,6 +360,7 @@ function AddCoModal({onClose,onPicked}){
       <button class="ps-add-btn" onClick=${()=>onPicked(addPart(null,q))}>${ic.plus(16)}<b>Добавить нового участника</b></button>
     </div><//>`;
 }
+/* блок «Участники заявки» пока убран из заявки (m19) — компонент оставлен, чтобы вернуть одной строкой */
 function PartiesCard({step,readOnly}){
   const {parts,partOf,prescore,setPsOpen,who,switchTo,removePart,say}=useApp(); const [addOpen,setAddOpen]=useState(false); const [more,setMore]=useState(false);
   const inAnketa=['personal','family','income'].includes(step);
@@ -530,7 +531,7 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
     <div class="main-col"><section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
-    <aside class="side"><${PartiesCard} step=${step}/><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
+    <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
     <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
 }
 /* run validation; returns true if ok */
@@ -692,7 +693,7 @@ function Podbor(){
         ${unfit.length>3&&html`<button class="more-btn" onClick=${()=>setUnfitOpen(!unfitOpen)}>${unfitOpen?'Свернуть':'Ещё '+(unfit.length-3)+' '+plural(unfit.length-3,'банк','банка','банков')}<span class=${'cp-chev'+(unfitOpen?' up':'')}>${ic.chev(16)}</span></button>`}
       </div>`}
     </section></div>
-    <aside class="side"><${PartiesCard}/><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
+    <aside class="side"><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
   </main>
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}
@@ -1646,7 +1647,6 @@ function Status(){
         </div></section>
       <aside class="side">
         <div class="row" style=${{justifyContent:'space-between',flexWrap:'nowrap'}}><span class="desc" style=${{fontSize:'12px'}}>Статусы обновлены<br/>${updated}</span><button class="btn outline s" onClick=${refresh}>${ic.refresh(16)} Обновить статусы</button></div>
-        <${PartiesCard} readOnly/>
         ${list.map(x=>{const ox=offer(x.name),open=exp===x.name;return html`<div class=${'bank-pick'+(x.name===cur?' on':'')} key=${x.name}>
           <button class="bp-main" onClick=${()=>setCur(x.name)} aria-pressed=${x.name===cur}>
             <div class="hd"><span class="avatar">${(BANKS.find(q=>q[0]===x.name)||['','??'])[1]}</span><b>${x.name}</b>${badge(x.status,x.name)}</div>
