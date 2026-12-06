@@ -594,14 +594,18 @@ function ScoreChip({score}){
     <span class="sc-tx"><b>${score}</b><small>${lv[0]} рейтинг</small></span><span class="sc-go">${ic.chevR(16)}</span></button>`;
 }
 /* Кредитный рейтинг участника — мини-аккордеон: свёрнут — кольцо, балл, уровень и итог по рискам; раскрыт — 6 ключевых сигналов БКИ и полный отчёт */
-function ScoreAcc({r}){
-  const {setPsOpen}=useApp(); const [open,setOpen]=useState(false); const lv=scoreLvl(r.score), R=15, C=2*Math.PI*R, part=Math.max(0,Math.min(1,r.score/999));
+function ScoreAcc({r,role,name}){
+  const {setPsOpen}=useApp(); const [open,setOpen]=useState(false);
+  const who=html`<span class="sc-who"><small>${role}</small><b>${name}</b></span>`;
+  if(!r)return html`<div class="sc-acc none"><div class="sc-acc-h">${who}</div></div>`;
+  const lv=scoreLvl(r.score), R=15, C=2*Math.PI*R, part=Math.max(0,Math.min(1,r.score/999));
   const keys=r.report?psKey(r.report):[], flags=keys.filter(k=>k[2]!=='ok').length;
   return html`<div class=${'sc-acc sc-'+lv[1]+(open?' open':'')}>
     <button class="sc-acc-h" aria-expanded=${open} onClick=${()=>setOpen(!open)}>
-      <svg class="sc-ring" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r=${R} fill="none" stroke-width="4" class="sc-ring-bg"/>
+      ${who}
+      <span class="sc-score"><svg class="sc-ring" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r=${R} fill="none" stroke-width="4" class="sc-ring-bg"/>
         <circle cx="18" cy="18" r=${R} fill="none" stroke-width="4" stroke="currentColor" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C*(1-part)} transform="rotate(-90 18 18)"/></svg>
-      <span class="sc-acc-t"><small>Кредитный рейтинг</small><span><b>${r.score}</b> из 999 · <span class="sc-lv">${lv[0]}</span></span></span>
+        <span class="sc-acc-t"><small>Кредитный рейтинг</small><span><b>${r.score}</b> из 999 · <span class="sc-lv">${lv[0]}</span></span></span></span>
       <span class=${'sc-acc-f'+(flags?' warn':'')}>${flags?ic.info(14):ic.check(14)}${flags?flags+' '+plural(flags,'замечание','замечания','замечаний'):'Без рисков'}</span>
       <span class="sc-acc-chev">${ic.chev(18)}</span></button>
     ${open&&html`<div class="sc-acc-b"><div class="ps-key">${keys.map(([t,v,k])=>html`<div class=${'ps-k '+k}><span>${t}</span><b>${k==='ok'?ic.check(12):ic.info(12)}${v}</b></div>`)}</div>
@@ -611,9 +615,7 @@ function ScoreAcc({r}){
 function WhoBar({step}){
   const {who,partOf,prescore,setA}=useApp(); if(!['personal','family','income'].includes(step))return null;
   const p=partOf(who), r=pplOf(prescore).find(x=>x.pid===p.id), lv=r&&scoreLvl(r.score);
-  return html`<div class="who-wrap"><div class="who-head"><div class="who-t"><small>${p.role}</small><h2>${p.name||(p.id==='spouse'?'Супруг(а)':'Новый участник')}</h2></div>
-</div>
-    ${r&&html`<${ScoreAcc} r=${r}/>`}
+  return html`<div class="who-wrap"><${ScoreAcc} r=${r} role=${p.role} name=${p.name||(p.id==='spouse'?'Супруг(а)':'Новый участник')}/>
     ${who!=='main'&&html`<div class="inc-sw"><${Switch} checked=${!!p.a.useIncome} onChange=${x=>setA(o=>({...o,useIncome:x}))} label="Учитывать доход созаёмщика"/>
       <small>${p.a.useIncome?'Доход созаёмщика добавим к доходу заёмщика — заполните его на шаге «Доход и работа»':'Банк оценит платёжеспособность по доходу заёмщика. У созаёмщика заполним только занятость, место работы и стаж'}</small></div>`}</div>`;
 }
@@ -637,9 +639,7 @@ function PartsAccordion({step,onNext,children}){
   return html`<div class="pacc">${parts.map(pt=>{const q=partOf(pt.id),mine=sub.filter(x=>x.pid===pt.id),r=pplOf(prescore).find(x=>x.pid===pt.id),lv=r&&scoreLvl(r.score);
     return html`<section class="pacc-part" key=${pt.id} aria-label=${q.role+': '+(q.name||'новый участник')}>
       ${pt.id===who?html`<${WhoBar} step=${step}/>`
-        :html`<div class="pacc-who"><div><small>${q.role}</small><b>${q.name||(pt.id==='spouse'?'Супруг(а)':'Новый участник')}</b></div>
-</div>
-          ${r&&html`<${ScoreAcc} r=${r}/>`}`}
+        :html`<${ScoreAcc} r=${r} role=${q.role} name=${q.name||(pt.id==='spouse'?'Супруг(а)':'Новый участник')}/>`}
       ${mine.map((x,i)=>{const open=x.pid===who&&x.k===step,d=doneOf(x.pid,x.k);
         const avail=d||mine.find(y=>!doneOf(y.pid,y.k))===x;
         const title=x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k];

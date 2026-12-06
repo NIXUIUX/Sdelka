@@ -1150,3 +1150,13 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .al-t td:first-child{min-width:0}
 .al-t td,.al-t th{overflow-wrap:anywhere}
 .al-t th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* m29: участник и рейтинг — одним блоком */
+.sc-acc-h{padding:14px 20px}
+.sc-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sc-who small{font-size:13px;color:var(--color-text-secondary)}
+.sc-who b{font-size:20px;line-height:28px;font-weight:600;overflow-wrap:anywhere}
+.sc-score{flex:none;display:flex;align-items:center;gap:10px;padding-left:16px;border-left:1px solid var(--color-border-default)}
+.sc-score .sc-acc-t{flex:none}
+.sc-acc.none .sc-acc-h{cursor:default}.sc-acc.none .sc-acc-h:hover{background:none}
+@media(max-width:640px){.sc-acc-h{flex-wrap:wrap;padding:12px 14px}.sc-who{flex-basis:calc(100% - 30px)}.sc-score{border-left:0;padding-left:0;order:3;flex-basis:100%}.sc-acc-chev{order:2}.sc-who b{font-size:17px;line-height:24px}}
