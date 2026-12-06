@@ -83,6 +83,7 @@ npx playwright install chromium
 python3 build.py && python3 local.py
 node scenarios.test.cjs        # три сценария бизнеса (или: node scenarios.test.cjs 01)
 node rerun.test.cjs            # повторный запуск ипотеки не оставляет данных прошлой заявки
+node sber.test.cjs             # 04: короткая заявка в Сбербанк → другой банк: данные перенесены, дозаполняем остальное
 ```
 
 Сценарии бизнеса, которые должны проходить всегда:

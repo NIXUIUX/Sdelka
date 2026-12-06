@@ -1898,7 +1898,7 @@ function useFlowSteps(current){
   const sub=flatSteps(), multi=parts.length>1, inParts=current==='personal'||current==='income'||current==='family';
   const partsDone=sub.every(x=>doneOf(x.pid,x.k)), firstSub=sub.find(x=>!doneOf(x.pid,x.k))||sub[0];
   const openSub=x=>{if(x.pid!==who)switchTo(x.pid,x.k);go(x.k)};
-  const top=[{k:'podbor',label:'Подбор условий',d:!!md.podbor},{k:'parts',label:parts.length>1?'Заёмщик и созаёмщики':'Заёмщик',d:partsDone},{k:'signing',label:'Подписание и отправка',d:!!md.signing}];
+  const top=[{k:'podbor',label:'Подбор условий',d:!!md.podbor},{k:'parts',label:parts.length>1?'Заёмщик и созаёмщики':'Заёмщик',d:partsDone},{k:'signing',label:app.sber?'Отправка в банк':'Подписание и отправка',d:!!md.signing}];
   const curK=current==='podbor'?'podbor':current==='signing'?'signing':inParts?'parts':null;
   /* вперёд — только на соседний этап: с подбора (проверка как у «Продолжить») или когда текущий этап уже пройден */
   /* с подбора дальше — только когда выбран хотя бы один банк */
@@ -3038,7 +3038,8 @@ function Signing(){
   const app=useApp(); const {sign,setSign,files,a,f,calc,selected,say,markDone}=app;
   const [needSign,setNeedSign]=useState(false); const v=useValidation();
   const [clearKey,setClearKey]=useState(0);
-  const banks=[...selected].length?[...selected]:['Абсолют Банк','Уралсиб'];
+  /* в новой заявке — только банки, куда ещё не отправляли */
+  const banks=app.draftBanks().length?app.draftBanks():[...selected].length?[...selected]:['Абсолют Банк','Уралсиб'];
   const allSigned=app.parts.every(p=>app.signOf(p.id).status==='signed');
   useEffect(()=>{if(allSigned)setNeedSign(false)},[allSigned]);
   const setS=p=>setSign(o=>({...o,...p}));
@@ -3489,7 +3490,15 @@ function Root(){
       setSign(SIGN0);setSigns({});setDone(o=>({...o,signing:false}))},
     sentSnap,statusBank,setStatusBank,review,setReview,draftBanks};
   const offersAll=()=>value.calc.offers;
-  const sber=isSberOnly(selected); STEPS=sber?SBER_STEPS:FULL_STEPS; value.sber=sber;
+  /* короткий путь Сбербанка — по банкам новой заявки: после отправки в Сбер другой банк идёт полным путём */
+  const drafts=draftBanks(); const sber=isSberOnly(sent.length&&drafts.length?new Set(drafts):selected); STEPS=sber?SBER_STEPS:FULL_STEPS; value.sber=sber;
+  /* Сбер → другой банк: данные короткой анкеты уже в анкете заёмщика, недостающее дозаполняем в «Заёмщик и созаёмщики» */
+  const sberUp=useRef(false);
+  useEffect(()=>{if(sent.some(x=>x.name==='Сбербанк')&&!sber&&drafts.length&&!sberUp.current){sberUp.current=true;
+    /* стаж из короткой анкеты: месяцев на текущем месте → «Стаж за последние 5 лет» */
+    setA(o=>{const m=+o.monthsHere;if(!o.monthsHere&&o.monthsHere!==0||o.exp5!=='Выберите из списка')return o;return {...o,exp5:m<6?EXP5[0]:m<12?EXP5[1]:m<36?EXP5[2]:m<60?EXP5[3]:EXP5[4]}});
+    setDone(o=>({...o,income:false}));setToast('Данные из анкеты в Сбербанк перенесены — дополните недостающее')}
+    if(!sent.length)sberUp.current=false},[sber,sent.length,drafts.length]);
   /* ---------- участники: заёмщик и созаёмщики (супруг(а) из «Семейного положения» + добавленные) ---------- */
   const blankP=()=>({a:{...DEFAULT_ANKETA},files:{passport:[],snils:[]},done:{}});
   const ent=id=>coA[id]||blankP();
