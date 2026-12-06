@@ -66,8 +66,8 @@ const SC=[
    }
    break;
   }
-  log.push('steps nav: '+(await p.locator('.steps .step').allTextContents()).join(' / '));
-  if(s.n.startsWith('02')) await p.locator('.steps').screenshot({path:path.join(__dirname,'shots','stepsnav.png')});
+  log.push('steps: '+(await p.locator('.ph-steps li').allTextContents()).join(' / ')+' · подшаги: '+(await p.locator('.ph-sub .ph-sub-i').allTextContents()).join(' / '));
+  if(s.n.startsWith('02')) await p.locator('.ph').screenshot({path:path.join(__dirname,'shots','stepsnav.png')});
   // подписание
   if(await p.evaluate(()=>location.hash)==='#signing'){
    log.push('подписантов на экране: '+await p.locator('.participant').count()+' ('+(await p.locator('.participant .p-head h3').allTextContents()).join(', ')+')');

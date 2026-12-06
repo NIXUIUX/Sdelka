@@ -521,23 +521,53 @@ function PageHeader({back,title,onSettings,docLabel,docNo,docLink,desc,actions=[
       ${more.length>0&&html`<div class="anchor" ref=${mRef}><button class="ph-ic" aria-label="Ещё" aria-expanded=${mo} onClick=${()=>setMo(!mo)}>${ic.dots(20)}</button>
         ${mo&&html`<div class="pop ph-menu" role="menu">${more.map(m=>html`<button role="menuitem" class=${m.danger?'danger':''} onClick=${()=>{setMo(false);m.onClick()}}>${m.icon||''}${m.label}</button>`)}</div>`}</div>`}
     </div>`}</div>
-    ${(tabs||stepper||buttons.length||children)&&html`<div class="ph-bottom">
+    ${(tabs||stepper||buttons.length||children)&&html`<div class=${'ph-bottom'+(stepper?' has-steps':'')}>
       ${tabs&&html`<div class="ph-tabs" role="tablist">${tabs.map(t=>html`<button role="tab" aria-selected=${tab===t[0]} class=${tab===t[0]?'on':''} onClick=${()=>onTab(t[0])}>${t[1]}</button>`)}</div>`}
-      ${stepper&&html`<ol class="ph-steps">${stepper.map(st=>html`<li class=${st.state}>${st.onClick&&st.state!=='off'?html`<button onClick=${st.onClick}>${st.label}</button>`:html`<span>${st.label}</span>`}</li>`)}</ol>`}
+      ${stepper&&html`<ol class="ph-steps">${stepper.map((st,i)=>html`<li class=${st.state} aria-current=${st.state==='cur'?'step':null}>${st.onClick&&st.state!=='off'?html`<button onClick=${st.onClick}>${st.state==='done'?ic.check(14):html`<span class="ph-n">${i+1}</span>`}${st.label}</button>`:html`<span>${st.state==='done'?ic.check(14):html`<span class="ph-n">${i+1}</span>`}${st.label}</span>`}</li>`)}</ol>`}
       ${children}
       ${buttons.length>0&&html`<div class="ph-btns">${buttons.map(b=>html`<button class=${'btn '+(b.primary?'primary':'outline')} onClick=${b.onClick}>${b.label}</button>`)}</div>`}
     </div>`}
   </header>`;
 }
 /* шапка заявки: одинаковая на подборе, анкете, подписании и статусе */
-function AppPageHeader(){
+/* Шаги заявки в шапке: 3 этапа. «Заёмщик и созаёмщики» объединяет персональные данные и «Семья и доход» всех участников —
+   внутри этапа под степпером строка подшагов по участникам. Ходить можно по пройденным этапам и по следующему открытому */
+function useFlowSteps(current){
+  const app=useApp(); const {done:md,who,partOf,parts,flatSteps,doneOf,switchTo}=app;
+  const sub=flatSteps(), multi=parts.length>1, inParts=current==='personal'||current==='income'||current==='family';
+  const partsDone=sub.every(x=>doneOf(x.pid,x.k)), firstSub=sub.find(x=>!doneOf(x.pid,x.k))||sub[0];
+  const openSub=x=>{if(x.pid!==who)switchTo(x.pid,x.k);go(x.k)};
+  const top=[{k:'podbor',label:'Подбор условий',d:!!md.podbor},{k:'parts',label:parts.length>1?'Заёмщик и созаёмщики':'Заёмщик',d:partsDone},{k:'signing',label:'Подписание и отправка',d:!!md.signing}];
+  const curK=current==='podbor'?'podbor':current==='signing'?'signing':inParts?'parts':null;
+  /* вперёд — только на соседний этап: с подбора (проверка как у «Продолжить») или когда текущий этап уже пройден */
+  const ci=top.findIndex(x=>x.k===curK), cand=top[ci+1], firstOpen=cand&&!cand.d&&(curK==='podbor'||top[ci].d)?cand:null;
+  const stepper=curK?top.map(x=>({label:x.label,state:x.k===curK?'cur':x.d?'done':x===firstOpen?'next':'off',
+    /* с подбора вперёд — как «Продолжить» внизу: та же проверка банков и сохранение параметров */
+    onClick:x.k===curK?null:()=>curK==='podbor'&&x.k!=='podbor'?(document.querySelector('.bottom .btn.primary')||{click:()=>{}}).click():x.k==='parts'?openSub(firstSub):go(x.k)})):null;
+  const names={personal:'Персональные данные',income:'Семья и доход'};
+  const subs=inParts?sub.map(x=>{const q=partOf(x.pid),d=doneOf(x.pid,x.k),cur=x.k===current&&x.pid===who,
+      nm=x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k];
+      const avail=d||cur||sub.find(y=>y.pid===x.pid&&!doneOf(y.pid,y.k))===x;
+      return {label:nm,who:multi?(q.name?shortFio(q.name):'Новый участник'):null,role:x.pid==='main'?'заёмщик':'созаёмщик',d,cur,avail,onClick:()=>openSub(x)}}):null;
+  return {stepper,subs,multi};
+}
+function AppPageHeader({current}){
   const app=useApp(); const {dealId,ldeal,a,co,prescore,setPsOpen}=app;
+  const {stepper,subs,multi}=useFlowSteps(current);
   const fromList=String(ldeal.id).startsWith('ps-');
   const ppl=[a.fio&&a.fio.trim()?shortFio(a.fio):'Заёмщик',...co.map(c=>'созаёмщик '+shortFio(c.name||''))];
   return html`<${PageHeader} back=${fromList?{label:'Ипотечные заявки',onClick:()=>go('')}:{label:'Карточка сделки',onClick:()=>go('deal')}}
     title="Ипотечная заявка" docLabel="Номер заявки" docNo=${dealId}
     desc=${ppl.join(' · ')}
-    more=${[prescore&&{label:'Отчёт по рейтингу',icon:ic.gauge(16),onClick:()=>setPsOpen(true)},{label:'Ипотечные заявки',icon:ic.file(16),onClick:()=>go('')}].filter(Boolean)}/>`;
+    more=${[prescore&&{label:'Отчёт по рейтингу',icon:ic.gauge(16),onClick:()=>setPsOpen(true)},{label:'Ипотечные заявки',icon:ic.file(16),onClick:()=>go('')}].filter(Boolean)}
+    stepper=${stepper}>
+    ${subs&&html`<div class="ph-sub" role="list" aria-label="Подшаги участников">${subs.map((x,i)=>{const prev=subs[i-1],grp=multi&&(!prev||prev.who!==x.who);
+      const inner=html`${x.d&&!x.cur?html`<span class="ph-sub-ic">${ic.check(12)}</span>`:''}${x.label}`;
+      return html`${grp&&html`<span class="ph-sub-who" role="listitem">${x.who}<small>${x.role}</small></span>`}
+        ${x.cur?html`<span class="ph-sub-i cur" role="listitem" aria-current="step">${inner}</span>`
+        :x.avail?html`<button class=${'ph-sub-i'+(x.d?' done':' next')} role="listitem" onClick=${x.onClick}>${inner}</button>`
+        :html`<span class="ph-sub-i off" role="listitem" aria-disabled="true">${inner}</span>`}`})}</div>`}
+  <//>`;
 }
 /* Шапка флоу новой заявки: возврат к списку + горизонтальные шаги */
 function FlowHead({current,steps,inParts}){
@@ -546,7 +576,7 @@ function FlowHead({current,steps,inParts}){
   const fromList=String(ldeal.id).startsWith('ps-');
   const {psOpen:pm,setPsOpen:setPm}=useApp();
   return html`<div class="flow-head">
-    <${AppPageHeader}/>
+    <${AppPageHeader} current=${current}/>
     ${pm&&html`<${PrescoreModal} onClose=${()=>setPm(false)}/>`}
     ${steps&&html`<ol class="hsteps">${STEPS.map(([k,n],i)=>{const d=done[k]&&i!==idx;return html`<li class=${i===idx?'cur':d?'done':''}>
       ${d?html`<button onClick=${()=>go(k)}><span class="n">${ic.check(12)}</span>${n}</button>`:html`<span><span class="n">${i+1}</span>${n}</span>`}</li>`})}</ol>`}
@@ -568,7 +598,7 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
     <div class="main-col"><section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
-    <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${StepsNav} current=${step}/><${HelpCard}/></aside></div></main>
+    <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${HelpCard}/></aside></div></main>
     <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
 }
 /* run validation; returns true if ok */
@@ -730,7 +760,7 @@ function Podbor(){
         ${unfit.length>3&&html`<button class="more-btn" onClick=${()=>setUnfitOpen(!unfitOpen)}>${unfitOpen?'Свернуть':'Ещё '+(unfit.length-3)+' '+plural(unfit.length-3,'банк','банка','банков')}<span class=${'cp-chev'+(unfitOpen?' up':'')}>${ic.chev(16)}</span></button>`}
       </div>`}
     </section></div>
-    <aside class="side"><${PickedBanks} onRemove=${toggleSel}/><${StepsNav} current="podbor"/><${HelpCard}/></aside></div>
+    <aside class="side"><${PickedBanks} onRemove=${toggleSel}/><${HelpCard}/></aside></div>
   </main>
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}

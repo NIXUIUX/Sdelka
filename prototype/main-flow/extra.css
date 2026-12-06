@@ -1045,11 +1045,33 @@ body{margin:0}
 .ph-tabs{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
 .ph-tabs button{border:0;background:none;font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--color-text-secondary)}
 .ph-tabs button.on{background:var(--color-surface-page);color:var(--color-text-primary);font-weight:600}
-.ph-steps{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
-.ph-steps li>*{display:inline-block;font:inherit;font-size:13px;padding:6px 14px;border-radius:8px;background:var(--color-surface-page);color:var(--color-text-secondary);border:1px solid transparent}
-.ph-steps li.cur>*{border-color:var(--color-action-primary);color:var(--color-action-primary);background:var(--color-surface-white)}
-.ph-steps li.done>*{color:var(--color-success)}.ph-steps button{cursor:pointer}
+/* степпер — плашки-стрелки как в Header Page / Stepper */
+.ph-bottom.has-steps{flex-direction:column;align-items:stretch;gap:12px}
+.ph-steps{display:flex;list-style:none;margin:0;padding:0;gap:0;flex-wrap:wrap;row-gap:6px}
+.ph-steps li{display:flex}
+.ph-steps li>*{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;line-height:20px;padding:8px 22px 8px 26px;background:var(--color-surface-page);color:var(--color-text-secondary);border:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);margin-right:-6px;white-space:nowrap}
+.ph-steps li:first-child>*{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:16px;border-radius:10px 0 0 10px}
+.ph-steps li.cur>*{background:var(--color-action-primary);color:#fff;font-weight:600}
+.ph-steps li.done>*{color:var(--color-text-primary)}.ph-steps li.done svg{color:var(--color-success)}
+.ph-steps li.next>*{color:var(--color-action-primary)}
+.ph-steps li.off>*{color:var(--color-text-disabled,#a3a8b3)}
+.ph-steps button{cursor:pointer}.ph-steps button:hover{background:var(--color-surface-card)}
+.ph-n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:600;background:rgba(0,0,0,.06)}
+.ph-steps li.cur .ph-n{background:rgba(255,255,255,.22)}
+/* подшаги внутри «Заёмщик и созаёмщики» */
+.ph-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;padding-top:12px;border-top:1px solid var(--color-border-default)}
+.ph-sub-who{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;margin:0 2px 0 10px}.ph-sub-who:first-child{margin-left:0}
+.ph-sub-who small{font-weight:400;color:var(--color-text-secondary);font-size:12px}
+.ph-sub-i{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;line-height:18px;padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-default);background:var(--color-surface-white);color:var(--color-text-secondary)}
+.ph-sub-i.cur{border-color:var(--color-action-primary);color:var(--color-action-primary);background:var(--color-surface-card);font-weight:600}
+.ph-sub-i.next{color:var(--color-action-primary);cursor:pointer}.ph-sub-i.done{color:var(--color-text-primary);cursor:pointer}
+button.ph-sub-i:hover{border-color:var(--color-action-primary)}
+.ph-sub-i.off{color:var(--color-text-disabled,#a3a8b3);background:var(--color-surface-page);border-color:transparent}
+.ph-sub-ic{display:inline-flex;color:var(--color-success)}
+@media(max-width:640px){.ph-steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ph-steps li>*{font-size:13px;padding:8px 18px 8px 22px}}
 .ph-btns{display:flex;gap:8px;margin-left:auto}
 .flow-head .ph{margin:0}
 @media(max-width:640px){.ph{padding:16px;border-radius:16px}.ph-title h1{font-size:20px;line-height:28px}.ph-btns{margin-left:0;width:100%}.ph-btns .btn{flex:1}}
 .ph-acts .anchor>.ph-ic svg{stroke-width:3.4}
+.ph,.ph-bottom{min-width:0}.ph-steps{max-width:100%}
