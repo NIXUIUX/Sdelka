@@ -562,7 +562,7 @@ function AppPageHeader({current}){
   const app=useApp(); const {dealId,ldeal,a,co,prescore,setPsOpen}=app;
   const {stepper,subs,multi}=useFlowSteps(current);
   const fromList=String(ldeal.id).startsWith('ps-');
-  const ppl=[a.fio&&a.fio.trim()?shortFio(a.fio):'Заёмщик',...co.map(c=>'созаёмщик '+shortFio(c.name||''))];
+  const ppl=['Заёмщик '+(a.fio&&a.fio.trim()?shortFio(a.fio):'—'),...co.map(c=>'созаёмщик '+shortFio(c.name||''))];
   return html`<${PageHeader} back=${fromList?{label:'Ипотечные заявки',onClick:()=>go('')}:{label:'Карточка сделки',onClick:()=>go('deal')}}
     title="Ипотечная заявка" docLabel="Номер заявки" docNo=${dealId}
     desc=${ppl.join(' · ')}
