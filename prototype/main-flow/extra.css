@@ -1075,3 +1075,15 @@ button.ph-sub-i:hover{border-color:var(--color-action-primary)}
 @media(max-width:640px){.ph{padding:16px;border-radius:16px}.ph-title h1{font-size:20px;line-height:28px}.ph-btns{margin-left:0;width:100%}.ph-btns .btn{flex:1}}
 .ph-acts .anchor>.ph-ic svg{stroke-width:3.4}
 .ph,.ph-bottom{min-width:0}.ph-steps{max-width:100%}
+
+/* m22: «Вопрос эксперту» — язычок у правого края, чат выезжает справа */
+.xp-tab{position:fixed;right:0;top:62%;z-index:40;width:64px;height:72px;border:0;border-radius:16px 0 0 16px;background:var(--color-action-primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(20,40,160,.25);transition:width .15s,transform .2s;padding-right:env(safe-area-inset-right,0px)}
+.xp-tab:hover{width:72px}.xp-tab:focus-visible{outline:3px solid var(--color-focus,#8fa8ff);outline-offset:2px}
+.xp-tab.open{transform:translateX(100%)}
+.xp-n{position:absolute;top:8px;left:8px;min-width:18px;height:18px;border-radius:9px;background:var(--color-error);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.overlay.xp-drawer{place-items:stretch end;padding:0;background:rgba(20,24,40,.18);backdrop-filter:none}
+.overlay.xp-drawer .modal.chat{height:100vh;height:100dvh;width:min(440px,100vw);border-radius:24px 0 0 24px;animation:xp-in .22s ease-out;max-height:none}
+@keyframes xp-in{from{transform:translateX(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.overlay.xp-drawer .modal.chat{animation:none}}
+@media(max-width:640px){.xp-tab{width:48px;height:56px;top:auto;bottom:calc(220px + env(safe-area-inset-bottom,0px))}.overlay.xp-drawer .modal.chat{border-radius:0}}

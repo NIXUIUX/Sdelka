@@ -26,6 +26,7 @@ const ic={
   folder:s=>I('M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',s),
   lock:s=>I('M6 11h12v10H6z|M8 11V7a4 4 0 0 1 8 0v4',s),
   clock:s=>I('M12 6v6l4 2|M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',s),
+  msgQ:s=>I('M14 4H5a2 2 0 0 0-2 2v14l4-4h12a2 2 0 0 0 2-2v-3|M7 8h5|M7 12h7|M17.5 4.2a2 2 0 1 1 2.6 1.9c-.6.2-1.1.8-1.1 1.4v.3|M19 10.5h.01',s),
   msg:s=>I('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',s),
   file:s=>I('M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z|M14 2v4a2 2 0 0 0 2 2h4|M16 13H8|M16 17H8',s),
   mail:s=>I('M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z|m22 6-10 7L2 6',s),
@@ -426,6 +427,12 @@ function StepsNav({current}){
 }
 /* Помощь: компактная строка с экспертом; чат открывается в модалке, история и непрочитанные живут в Root */
 const EXPERT={name:'Елена Смирнова',ini:'ЕС',role:'Ипотечный эксперт'};
+/* «Вопрос эксперту» — язычок у правого края экрана; по нажатию справа выезжает чат */
+function ExpertTab(){
+  const {chat,setChatOpen,chatOpen}=useApp(); const n=chat.unread;
+  return html`<button class=${'xp-tab'+(chatOpen?' open':'')} onClick=${()=>setChatOpen(true)} aria-label=${'Вопрос эксперту'+(n?', новых сообщений: '+n:'')} title="Вопрос эксперту">
+    ${ic.msgQ(30)}${n?html`<span class="xp-n">${n}</span>`:''}</button>`;
+}
 function HelpCard(){
   const {chat,setChatOpen}=useApp(); const n=chat.unread;
   return html`<button class="help-row" onClick=${()=>setChatOpen(true)} aria-label=${'Чат с экспертом'+(n?', новых сообщений: '+n:'')}>
@@ -454,7 +461,7 @@ function ChatModal(){
   const onKey=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(text)}};
   const grow=e=>{setText(e.target.value);const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'};
   const topics=CHAT_TOPICS[step]||CHAT_TOPICS.podbor;
-  return html`<div class="overlay" onMouseDown=${e=>{if(e.target===e.currentTarget)close()}} onKeyDown=${e=>e.key==='Escape'&&close()}>
+  return html`<div class="overlay xp-drawer" onMouseDown=${e=>{if(e.target===e.currentTarget)close()}} onKeyDown=${e=>e.key==='Escape'&&close()}>
     <div class="modal chat" role="dialog" aria-modal="true" aria-labelledby="chat-t">
       <div class="chat-h"><span class="help-ava">${EXPERT.ini}<i class="dot"></i></span>
         <div class="chat-ht"><h2 id="chat-t">${EXPERT.name}</h2><small>${EXPERT.role} · ${chat.typing?'печатает…':'онлайн, отвечает за ~5 мин'}</small></div>
@@ -598,7 +605,7 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
     <div class="main-col"><section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
-    <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}<${HelpCard}/></aside></div></main>
+    <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}</aside></div><${ExpertTab}/></main>
     <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
 }
 /* run validation; returns true if ok */
@@ -760,7 +767,7 @@ function Podbor(){
         ${unfit.length>3&&html`<button class="more-btn" onClick=${()=>setUnfitOpen(!unfitOpen)}>${unfitOpen?'Свернуть':'Ещё '+(unfit.length-3)+' '+plural(unfit.length-3,'банк','банка','банков')}<span class=${'cp-chev'+(unfitOpen?' up':'')}>${ic.chev(16)}</span></button>`}
       </div>`}
     </section></div>
-    <aside class="side"><${PickedBanks} onRemove=${toggleSel}/><${HelpCard}/></aside></div>
+    <aside class="side"><${PickedBanks} onRemove=${toggleSel}/></aside></div><${ExpertTab}/>
   </main>
   <${BottomBar}
     alert=${needBanks&&html`<${Alert} type="warning" title="Сначала выберите банки">Отметьте галочкой хотя бы один банк в списке — так мы поймём, кому отправить предложение и анкету клиента<//>`}
@@ -1685,6 +1692,7 @@ function Status(){
   const toOther=()=>{setSelected(o=>{const x=new Set(o);list.forEach(q=>x.add(q.name));return x});go('podbor')};
   return html`<${AppHeader}/><main class="wrap">
     <div class="flow-head"><${AppPageHeader}/></div>
+    <${ExpertTab}/>
     ${app.psOpen&&html`<${PrescoreModal} onClose=${()=>app.setPsOpen(false)}/>`}
     <div class="layout">
       <section class="card pad32 stack-24">
