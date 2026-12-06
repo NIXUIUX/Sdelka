@@ -1315,6 +1315,7 @@ function AppList(){
       <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button>
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
+      <colgroup><col class="c-who"/><col class="c-reg"/><col class="c-sum"/><col class="c-no"/><col class="c-dt"/><col class="c-st"/><col class="c-bk"/></colgroup>
       <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Статус</th><th>Банки</th></tr></thead>
       <tbody>${list.map(d=>{const st=appStatus(d),bs=[...d.banks].sort((x,y)=>BANK_ORDER[x[1]]-BANK_ORDER[y[1]]),ex=pop===d.id,n=bs.length;
         const toggle=e=>{e.stopPropagation();setPop(ex?null:d.id)};

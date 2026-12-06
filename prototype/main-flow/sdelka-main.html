@@ -1322,6 +1322,13 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .sc-acc-b{padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .sc-acc-more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:14px}
 @media(max-width:640px){.sc-acc-f{display:none}}
+
+/* m28: фиксированные ширины колонок — таблица не «прыгает» при фильтрах */
+.al-t{table-layout:fixed;width:100%;min-width:1100px}
+.al-t col.c-who{width:21%}.al-t col.c-reg{width:13%}.al-t col.c-sum{width:11%}.al-t col.c-no{width:8%}.al-t col.c-dt{width:13%}.al-t col.c-st{width:14%}.al-t col.c-bk{width:20%}
+.al-t td:first-child{min-width:0}
+.al-t td,.al-t th{overflow-wrap:anywhere}
+.al-t th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -2645,6 +2652,7 @@ function AppList(){
       <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button>
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
+      <colgroup><col class="c-who"/><col class="c-reg"/><col class="c-sum"/><col class="c-no"/><col class="c-dt"/><col class="c-st"/><col class="c-bk"/></colgroup>
       <thead><tr><th>Заёмщик и созаёмщики</th><th>Регион</th><th>Сумма и срок</th><th>№ заявки</th><th>Создано</th><th>Статус</th><th>Банки</th></tr></thead>
       <tbody>${list.map(d=>{const st=appStatus(d),bs=[...d.banks].sort((x,y)=>BANK_ORDER[x[1]]-BANK_ORDER[y[1]]),ex=pop===d.id,n=bs.length;
         const toggle=e=>{e.stopPropagation();setPop(ex?null:d.id)};
