@@ -1200,7 +1200,7 @@ body{margin:0}
 .ps-role-t{display:flex;flex-direction:column;min-width:0}.ps-role-t b{font-weight:600}.ps-role-t span{font-size:13px;color:var(--color-text-secondary)}
 
 /* m20: шапка страницы по библиотеке — Header Page (B.DB.HP.01) */
-.ph{background:var(--color-surface-white);border:1px solid var(--color-border-default);border-radius:var(--radius-24,24px);padding:20px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.phd{background:var(--color-surface-white);border:1px solid var(--color-border-default);border-radius:var(--radius-24,24px);padding:20px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
 .ph-top{display:flex;align-items:flex-start;gap:16px}
 .ph-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .ph-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;align-self:flex-start}
@@ -1250,10 +1250,10 @@ button.ph-sub-i:hover{border-color:var(--color-action-primary)}
 .ph-sub-ic{display:inline-flex;color:var(--color-success)}
 @media(max-width:640px){.ph-steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ph-steps li>*{font-size:13px;padding:8px 18px 8px 22px}}
 .ph-btns{display:flex;gap:8px;margin-left:auto}
-.flow-head .ph{margin:0}
-@media(max-width:640px){.ph{padding:16px;border-radius:16px}.ph-title h1{font-size:20px;line-height:28px}.ph-btns{margin-left:0;width:100%}.ph-btns .btn{flex:1}}
+.flow-head .phd{margin:0}
+@media(max-width:640px){.phd{padding:16px;border-radius:16px}.ph-title h1{font-size:20px;line-height:28px}.ph-btns{margin-left:0;width:100%}.ph-btns .btn{flex:1}}
 .ph-acts .anchor>.ph-ic svg{stroke-width:3.4}
-.ph,.ph-bottom{min-width:0}.ph-steps{max-width:100%}
+.phd,.ph-bottom{min-width:0}.ph-steps{max-width:100%}
 
 /* m22: «Вопрос эксперту» — язычок у правого края, чат выезжает справа */
 .xp-tab{position:fixed;right:0;top:62%;z-index:40;width:64px;height:72px;border:0;border-radius:16px 0 0 16px;background:var(--color-action-primary);color:#fff;
@@ -1305,6 +1305,23 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .sc-go{display:inline-flex;color:var(--color-text-secondary)}
 .sc-chip.sc-ok,.sc-chip.sc-low,.sc-chip.sc-mid,.sc-chip.sc-top{color:inherit!important}
 .sc-chip.sc-ok .sc-ring{color:var(--color-success)}.sc-chip.sc-mid .sc-ring{color:var(--color-warning-text)}.sc-chip.sc-low .sc-ring{color:var(--color-error)}.sc-chip.sc-top .sc-ring{color:var(--color-action-primary)}
+
+/* m27: рейтинг — мини-аккордеон с кольцом */
+.pacc-who{flex-direction:column;align-items:stretch;gap:12px}
+.sc-acc{border:1px solid var(--color-border-default);border-radius:16px;background:var(--color-surface-white);overflow:hidden}
+.sc-acc-h{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px 10px 10px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--color-text-primary)}
+.sc-acc-h:hover{background:var(--color-surface-page)}
+.sc-acc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.sc-acc-t small{font-size:12px;color:var(--color-text-secondary)}
+.sc-acc-t>span{font-size:14px;color:var(--color-text-secondary)}.sc-acc-t b{font-size:18px;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.sc-acc.sc-ok,.sc-acc.sc-mid,.sc-acc.sc-low,.sc-acc.sc-top{color:inherit!important}
+.sc-acc.sc-ok .sc-lv{color:var(--color-success)}.sc-acc.sc-mid .sc-lv{color:var(--color-warning-text)}.sc-acc.sc-low .sc-lv{color:var(--color-error)}.sc-acc.sc-top .sc-lv{color:var(--color-action-primary)}
+.sc-acc.sc-ok .sc-ring{color:var(--color-success)}.sc-acc.sc-mid .sc-ring{color:var(--color-warning-text)}.sc-acc.sc-low .sc-ring{color:var(--color-error)}.sc-acc.sc-top .sc-ring{color:var(--color-action-primary)}
+.sc-acc-f{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--color-success);white-space:nowrap}.sc-acc-f.warn{color:var(--color-warning-text)}
+.sc-acc-chev{display:inline-flex;color:var(--color-text-secondary);transition:transform .15s}.sc-acc.open .sc-acc-chev{transform:rotate(180deg)}
+.sc-acc-b{padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sc-acc-more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+@media(max-width:640px){.sc-acc-f{display:none}}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1828,7 +1845,7 @@ function PageHeader({back,title,onSettings,docLabel,docNo,docLink,desc,actions=[
   const [mo,setMo]=useState(false); const mRef=useRef(); useOutside(mRef,()=>setMo(false),mo);
   const [copied,setCopied]=useState(false);
   const copy=()=>{try{navigator.clipboard.writeText(String(docNo)).catch(()=>{})}catch(e){}setCopied(true);setTimeout(()=>setCopied(false),1500)};
-  return html`<header class="ph">
+  return html`<header class="phd">
     <div class="ph-top"><div class="ph-main">
       ${back&&html`<a class="link ph-back" href="#" onClick=${e=>{e.preventDefault();back.onClick()}}>${ic.chevL(14)}${back.label}</a>`}
       <div class="ph-title"><h1>${title}</h1>${onSettings&&html`<button class="ph-ic sm" aria-label="Настройки" onClick=${onSettings}>${ic.gear(18)}</button>`}</div>
@@ -1906,11 +1923,27 @@ function ScoreChip({score}){
       <circle cx="18" cy="18" r=${R} fill="none" stroke-width="4" stroke="currentColor" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C*(1-part)} transform="rotate(-90 18 18)"/></svg>
     <span class="sc-tx"><b>${score}</b><small>${lv[0]} рейтинг</small></span><span class="sc-go">${ic.chevR(16)}</span></button>`;
 }
+/* Кредитный рейтинг участника — мини-аккордеон: свёрнут — кольцо, балл, уровень и итог по рискам; раскрыт — 6 ключевых сигналов БКИ и полный отчёт */
+function ScoreAcc({r}){
+  const {setPsOpen}=useApp(); const [open,setOpen]=useState(false); const lv=scoreLvl(r.score), R=15, C=2*Math.PI*R, part=Math.max(0,Math.min(1,r.score/999));
+  const keys=r.report?psKey(r.report):[], flags=keys.filter(k=>k[2]!=='ok').length;
+  return html`<div class=${'sc-acc sc-'+lv[1]+(open?' open':'')}>
+    <button class="sc-acc-h" aria-expanded=${open} onClick=${()=>setOpen(!open)}>
+      <svg class="sc-ring" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r=${R} fill="none" stroke-width="4" class="sc-ring-bg"/>
+        <circle cx="18" cy="18" r=${R} fill="none" stroke-width="4" stroke="currentColor" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C*(1-part)} transform="rotate(-90 18 18)"/></svg>
+      <span class="sc-acc-t"><small>Кредитный рейтинг</small><span><b>${r.score}</b> из 999 · <span class="sc-lv">${lv[0]}</span></span></span>
+      <span class=${'sc-acc-f'+(flags?' warn':'')}>${flags?ic.info(14):ic.check(14)}${flags?flags+' '+plural(flags,'замечание','замечания','замечаний'):'Без рисков'}</span>
+      <span class="sc-acc-chev">${ic.chev(18)}</span></button>
+    ${open&&html`<div class="sc-acc-b"><div class="ps-key">${keys.map(([t,v,k])=>html`<div class=${'ps-k '+k}><span>${t}</span><b>${k==='ok'?ic.check(12):ic.info(12)}${v}</b></div>`)}</div>
+      <button class="link sc-acc-more" onClick=${()=>setPsOpen(true)}>${ic.gauge(16)} Полный отчёт БКИ</button></div>`}
+  </div>`;
+}
 function WhoBar({step}){
   const {who,partOf,prescore,setA}=useApp(); if(!['personal','family','income'].includes(step))return null;
   const p=partOf(who), r=pplOf(prescore).find(x=>x.pid===p.id), lv=r&&scoreLvl(r.score);
   return html`<div class="who-wrap"><div class="who-head"><div class="who-t"><small>${p.role}</small><h2>${p.name||(p.id==='spouse'?'Супруг(а)':'Новый участник')}</h2></div>
-    ${r&&html`<${ScoreChip} score=${r.score}/>`}</div>
+</div>
+    ${r&&html`<${ScoreAcc} r=${r}/>`}
     ${who!=='main'&&html`<div class="inc-sw"><${Switch} checked=${!!p.a.useIncome} onChange=${x=>setA(o=>({...o,useIncome:x}))} label="Учитывать доход созаёмщика"/>
       <small>${p.a.useIncome?'Доход созаёмщика добавим к доходу заёмщика — заполните его на шаге «Доход и работа»':'Банк оценит платёжеспособность по доходу заёмщика. У созаёмщика заполним только занятость, место работы и стаж'}</small></div>`}</div>`;
 }
@@ -1935,7 +1968,8 @@ function PartsAccordion({step,onNext,children}){
     return html`<section class="pacc-part" key=${pt.id} aria-label=${q.role+': '+(q.name||'новый участник')}>
       ${pt.id===who?html`<${WhoBar} step=${step}/>`
         :html`<div class="pacc-who"><div><small>${q.role}</small><b>${q.name||(pt.id==='spouse'?'Супруг(а)':'Новый участник')}</b></div>
-          ${r&&html`<${ScoreChip} score=${r.score}/>`}</div>`}
+</div>
+          ${r&&html`<${ScoreAcc} r=${r}/>`}`}
       ${mine.map((x,i)=>{const open=x.pid===who&&x.k===step,d=doneOf(x.pid,x.k);
         const avail=d||mine.find(y=>!doneOf(y.pid,y.k))===x;
         const title=x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k];

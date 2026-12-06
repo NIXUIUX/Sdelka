@@ -1021,7 +1021,7 @@ body{margin:0}
 .ps-role-t{display:flex;flex-direction:column;min-width:0}.ps-role-t b{font-weight:600}.ps-role-t span{font-size:13px;color:var(--color-text-secondary)}
 
 /* m20: шапка страницы по библиотеке — Header Page (B.DB.HP.01) */
-.ph{background:var(--color-surface-white);border:1px solid var(--color-border-default);border-radius:var(--radius-24,24px);padding:20px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.phd{background:var(--color-surface-white);border:1px solid var(--color-border-default);border-radius:var(--radius-24,24px);padding:20px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
 .ph-top{display:flex;align-items:flex-start;gap:16px}
 .ph-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .ph-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;align-self:flex-start}
@@ -1071,10 +1071,10 @@ button.ph-sub-i:hover{border-color:var(--color-action-primary)}
 .ph-sub-ic{display:inline-flex;color:var(--color-success)}
 @media(max-width:640px){.ph-steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ph-steps li>*{font-size:13px;padding:8px 18px 8px 22px}}
 .ph-btns{display:flex;gap:8px;margin-left:auto}
-.flow-head .ph{margin:0}
-@media(max-width:640px){.ph{padding:16px;border-radius:16px}.ph-title h1{font-size:20px;line-height:28px}.ph-btns{margin-left:0;width:100%}.ph-btns .btn{flex:1}}
+.flow-head .phd{margin:0}
+@media(max-width:640px){.phd{padding:16px;border-radius:16px}.ph-title h1{font-size:20px;line-height:28px}.ph-btns{margin-left:0;width:100%}.ph-btns .btn{flex:1}}
 .ph-acts .anchor>.ph-ic svg{stroke-width:3.4}
-.ph,.ph-bottom{min-width:0}.ph-steps{max-width:100%}
+.phd,.ph-bottom{min-width:0}.ph-steps{max-width:100%}
 
 /* m22: «Вопрос эксперту» — язычок у правого края, чат выезжает справа */
 .xp-tab{position:fixed;right:0;top:62%;z-index:40;width:64px;height:72px;border:0;border-radius:16px 0 0 16px;background:var(--color-action-primary);color:#fff;
@@ -1126,3 +1126,20 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .sc-go{display:inline-flex;color:var(--color-text-secondary)}
 .sc-chip.sc-ok,.sc-chip.sc-low,.sc-chip.sc-mid,.sc-chip.sc-top{color:inherit!important}
 .sc-chip.sc-ok .sc-ring{color:var(--color-success)}.sc-chip.sc-mid .sc-ring{color:var(--color-warning-text)}.sc-chip.sc-low .sc-ring{color:var(--color-error)}.sc-chip.sc-top .sc-ring{color:var(--color-action-primary)}
+
+/* m27: рейтинг — мини-аккордеон с кольцом */
+.pacc-who{flex-direction:column;align-items:stretch;gap:12px}
+.sc-acc{border:1px solid var(--color-border-default);border-radius:16px;background:var(--color-surface-white);overflow:hidden}
+.sc-acc-h{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px 10px 10px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--color-text-primary)}
+.sc-acc-h:hover{background:var(--color-surface-page)}
+.sc-acc-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.sc-acc-t small{font-size:12px;color:var(--color-text-secondary)}
+.sc-acc-t>span{font-size:14px;color:var(--color-text-secondary)}.sc-acc-t b{font-size:18px;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.sc-acc.sc-ok,.sc-acc.sc-mid,.sc-acc.sc-low,.sc-acc.sc-top{color:inherit!important}
+.sc-acc.sc-ok .sc-lv{color:var(--color-success)}.sc-acc.sc-mid .sc-lv{color:var(--color-warning-text)}.sc-acc.sc-low .sc-lv{color:var(--color-error)}.sc-acc.sc-top .sc-lv{color:var(--color-action-primary)}
+.sc-acc.sc-ok .sc-ring{color:var(--color-success)}.sc-acc.sc-mid .sc-ring{color:var(--color-warning-text)}.sc-acc.sc-low .sc-ring{color:var(--color-error)}.sc-acc.sc-top .sc-ring{color:var(--color-action-primary)}
+.sc-acc-f{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--color-success);white-space:nowrap}.sc-acc-f.warn{color:var(--color-warning-text)}
+.sc-acc-chev{display:inline-flex;color:var(--color-text-secondary);transition:transform .15s}.sc-acc.open .sc-acc-chev{transform:rotate(180deg)}
+.sc-acc-b{padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sc-acc-more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+@media(max-width:640px){.sc-acc-f{display:none}}
