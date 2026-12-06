@@ -306,7 +306,7 @@ function PkRow({o,onRemove}){
   const sx=sent.find(q=>q.name===o.name); const pay=calc.payOf(o);
   /* у отправленного банка — условия, с которыми ушла заявка */
   const sc=sx&&sentSnap[o.name]&&sentSnap[o.name].calc[o.name];
-  const cond=sc?pct(sc.rate)+' · '+rub(sc.pay)+' в месяц':pct(o.rate)+' · '+rub(pay)+' в месяц';
+  const cond=sc?pct(sc.rate)+' · '+rub(sc.pay)+'/мес':pct(o.rate)+' · '+rub(pay)+'/мес';
   if(sx)return html`<div class="pk-wrap sent"><button class="pk pk-sent" onClick=${()=>{setStatusBank(o.name);go('status')}} title="Открыть заявку в этом банке">
       <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${cond}</small></span>
       <span class=${'pk-tag '+(sx.status==='approved'?'ok':'sent')}>${sx.status==='approved'?'Одобрено':'В банке'}</span><span class="pk-go">${ic.chevR(16)}</span></button></div>`;

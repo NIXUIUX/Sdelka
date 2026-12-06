@@ -1366,6 +1366,12 @@ button.pk-sent:hover{background:var(--color-surface-page)}
 .rv-dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
 .rv-dl div{min-width:0}.rv-dl dt{font-size:13px;color:var(--color-text-secondary)}.rv-dl dd{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
 @media(max-width:640px){.rv-dl{grid-template-columns:minmax(0,1fr)}}
+/* m37: «Выбранные банки» — строки банков по одной линии с карточкой, условия не переносятся */
+.cp .picked{margin:0}
+.cp .pk-wrap .pk{padding:10px 0}
+.cp button.pk-sent{margin:0 -8px;padding:10px 8px;width:calc(100% + 16px)}
+.cp .pk .tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp .pk .part-x{flex:none}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1680,7 +1686,7 @@ function PkRow({o,onRemove}){
   const sx=sent.find(q=>q.name===o.name); const pay=calc.payOf(o);
   /* у отправленного банка — условия, с которыми ушла заявка */
   const sc=sx&&sentSnap[o.name]&&sentSnap[o.name].calc[o.name];
-  const cond=sc?pct(sc.rate)+' · '+rub(sc.pay)+' в месяц':pct(o.rate)+' · '+rub(pay)+' в месяц';
+  const cond=sc?pct(sc.rate)+' · '+rub(sc.pay)+'/мес':pct(o.rate)+' · '+rub(pay)+'/мес';
   if(sx)return html`<div class="pk-wrap sent"><button class="pk pk-sent" onClick=${()=>{setStatusBank(o.name);go('status')}} title="Открыть заявку в этом банке">
       <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${cond}</small></span>
       <span class=${'pk-tag '+(sx.status==='approved'?'ok':'sent')}>${sx.status==='approved'?'Одобрено':'В банке'}</span><span class="pk-go">${ic.chevR(16)}</span></button></div>`;
