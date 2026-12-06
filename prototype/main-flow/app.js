@@ -1616,18 +1616,13 @@ function SignaturePad({onDraw,clearKey,error}){
   return html`<div class=${'pad'+(error?' err':'')}><canvas ref=${ref} onPointerDown=${down} onPointerMove=${move} onPointerUp=${()=>drawing.current=false} aria-label="Поле для подписи"></canvas>
     ${!has&&html`<div class="ph">${ic.pen(22)}Нарисуйте подпись мышью или пальцем</div>`}</div>`;
 }
-function SberSend({onSend}){
-  const app=useApp(); const {files,a,f,calc}=app;
-  const docs=[...files.passport,...files.snils];
-  const summary=[['personal','Персональные данные',`${a.fio||'—'} · ${a.birthDate||'—'} · паспорт ${a.passNum||'—'}`],
-    ['personal','Доход и работа',`${a.income?rub(+digits(a.income)):'—'} в месяц · ${a.monthsHere||0} ${plural(+a.monthsHere||0,'месяц','месяца','месяцев')} на текущем месте`],
-    ['podbor','Условия',`${f.program} · ${rub(calc.loan)} · ${years(calc.termOf('Сбербанк'))}`]];
-  const side=html`<section class="side-card"><span class="icon-tile blue">${ic.send(20)}</span><div><h4>Отправка без подписания</h4><p class="desc" style=${{fontSize:'13px'}}>Для заявки в Сбербанк подписание анкеты не нужно — после отправки заявка сразу уходит в банк</p></div>
-    <div class="row" style=${{justifyContent:'space-between'}}><span>Сбербанк</span><${Badge} tone="accent">Готово к отправке<//></div></section>`;
-  return html`<${AnketaPage} step="signing" onNext=${onSend} primary="Отправить в Сбербанк" extraSide=${side}>
-    <div class="stack"><h1 class="sec">Проверьте данные заявки</h1><p class="desc">Короткая анкета для Сбербанка. Если что-то не так — вернитесь к нужному шагу</p>
-      <div class="sum">${summary.map(([k,t,d])=>html`<div class="sum-row" key=${t}><span class=${'tick'+(app.done[k]?'':' no')}>${app.done[k]?ic.check(14):'!'}</span><div class="tx"><b>${t}</b><small>${d}</small></div><a class="link" href=${'#'+k} onClick=${e=>{e.preventDefault();go(k)}}>Изменить</a></div>`)}</div></div>
-    ${docs.length>0&&html`<div class="stack"><h1 class="sec">Документы</h1><div class="grid g2">${docs.map(d=>html`<${FileItem} f=${d}/>`)}</div></div>`}
+/* Отправка в Сбербанк (короткий путь): подписание не нужно — только почты получателей, как на обычной отправке */
+function SberSend({onSend,banks,mailErr,setMailErr}){
+  const app=useApp();
+  return html`<${AnketaPage} step="signing" onNext=${onSend} primary="Отправить в Сбербанк">
+    <div class="stack"><h1 class="sec">Получатели в банке</h1><p class="desc">Подписание для Сбербанка не нужно. Выберите, на какие почты банка отправить анкету</p>
+      <div class="grid g2">${banks.map(n=>html`<${MultiSelectField} key=${n} label=${n} options=${mailsOf(n)} value=${app.recipsOf(n)} error=${mailErr[n]}
+        onChange=${v=>{app.setRecipsOf(n,v);setMailErr(o=>({...o,[n]:''}))}} note="Доступные адреса получателей определяются настройками пользователя и подразделения банка"/>`)}</div></div>
   <//>`;
 }
 /* Подписание одного участника: у каждого свой способ и статус */
@@ -1677,7 +1672,7 @@ function Signing(){
   const [mailErr,setMailErr]=useState({});
   const toBanks=()=>{const me={};banks.forEach(n=>{if(!app.recipsOf(n).length)me[n]='Выберите хотя бы одну почту — без неё анкета не уйдёт в банк'});setMailErr(me);if(Object.keys(me).length){toFirstErr();return}
     if(!app.sber&&app.parts.some(p=>app.signOf(p.id).status!=='signed')){setNeedSign(true);return}if(app.sent.length&&banks.every(n=>app.sent.some(x=>x.name===n))){say('Во все выбранные банки заявка уже отправлена — отметьте новый банк на шаге подбора');return}markDone('signing');app.sendToBanks(banks);if(app.sber)say('Заявка отправлена в Сбербанк');go('status')};
-  if(app.sber)return html`<${SberSend} onSend=${toBanks}/>`;
+  if(app.sber)return html`<${SberSend} onSend=${toBanks} banks=${banks} mailErr=${mailErr} setMailErr=${setMailErr}/>`;
   const docs=[...files.passport,...files.snils,{name:'Выписка СФР о доходах.pdf',size:'0,9 МБ'},{name:'Трудовая книжка.pdf',size:'1,2 МБ'}];
   const statusBadge=sign.status==='signed'?html`<${Badge} tone="success">Подписано<//>`:sign.status==='sent'?html`<${Badge} tone="accent">Ссылка отправлена<//>`:html`<span class="badge" style=${{background:'var(--color-warning-bg)',color:'var(--color-warning-text)'}}><span class="dot"></span>Не подписано</span>`;
   const summary=[['personal','Персональные данные',`${a.fio||'—'} · ${a.birthDate||'—'} · паспорт ${a.passNum||'—'}`],['family','Семейное положение',`${a.marital} · детей: ${a.kids.toLowerCase()} · ${a.spouseCo?'супруг — созаёмщик':'супруг не созаёмщик'}`],['income','Доход и работа',`${a.empType} · ${a.income?rub(+a.income)+' / мес':'доход не указан'} · ${a.org||'место работы не указано'}${a.jobs&&a.jobs.length?' + '+a.jobs.length+' доп.':''}`],['income','Образование и стаж',a.eduLevel===PICK?'Не заполнено':`${a.eduLevel} · стаж ${a.expYears||0} ${plural(+a.expYears||0,'год','года','лет')} · мест работы за 3 года: ${a.jobs3||0}`]];
