@@ -1339,6 +1339,12 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .sc-score .sc-acc-t{flex:none}
 .sc-acc.none .sc-acc-h{cursor:default}.sc-acc.none .sc-acc-h:hover{background:none}
 @media(max-width:640px){.sc-acc-h{flex-wrap:wrap;padding:12px 14px}.sc-who{flex-basis:calc(100% - 30px)}.sc-score{border-left:0;padding-left:0;order:3;flex-basis:100%}.sc-acc-chev{order:2}.sc-who b{font-size:17px;line-height:24px}}
+
+/* m31: выпадающие списки внутри открытого блока не обрезаются; заголовок открытого блока сворачивает его */
+.pacc-i.open{overflow:visible}
+.pacc-i.open>.pacc-h{border-radius:20px 20px 0 0}
+.pacc-body{border-radius:0 0 20px 20px}
+.pacc-i .inc-sw{display:flex;flex-direction:column;gap:6px}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1760,7 +1766,7 @@ function StepsNav({current}){
   const names={personal:'Персональные данные',income:'Семья и доход'};
   const multi=parts.length>1;
   const items=[{k:'podbor',n:'Подбор условий',pid:'main',d:!!md.podbor},
-    ...flatSteps().map(x=>{const q=partOf(x.pid);return {...x,n:x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k],
+    ...flatSteps().map(x=>{const q=partOf(x.pid);return {...x,n:x.pid!=='main'&&x.k==='income'?'Доход и работа':names[x.k],
       sub:multi?(q.name?(([l,f])=>l+(f?' '+f[0]+'.':''))(q.name.split(' ')):'Новый участник')+' · '+(x.pid==='main'?'заёмщик':'созаёмщик'):null,d:doneOf(x.pid,x.k)}}),
     ...STEPS.filter(s=>s[0]==='signing').map(([k,n])=>({k,n,pid:'main',d:!!md[k]}))];
   const firstOpen=items.find(x=>!x.d);
@@ -1900,7 +1906,7 @@ function useFlowSteps(current){
     onClick:x.k===curK?null:()=>curK==='podbor'&&x.k!=='podbor'?(document.querySelector('.bottom .btn.primary')||{click:()=>{}}).click():x.k==='parts'?openSub(firstSub):go(x.k)})):null;
   const names={personal:'Персональные данные',income:'Семья и доход'};
   const subs=inParts?sub.map(x=>{const q=partOf(x.pid),d=doneOf(x.pid,x.k),cur=x.k===current&&x.pid===who,
-      nm=x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k];
+      nm=x.pid!=='main'&&x.k==='income'?'Доход и работа':names[x.k];
       const avail=d||cur||sub.find(y=>y.pid===x.pid&&!doneOf(y.pid,y.k))===x;
       return {label:nm,who:multi?(q.name?shortFio(q.name):'Новый участник'):null,role:x.pid==='main'?'заёмщик':'созаёмщик',d,cur,avail,onClick:()=>openSub(x)}}):null;
   return {stepper,subs,multi};
@@ -1966,8 +1972,7 @@ function WhoBar({step}){
   const {who,partOf,prescore,setA}=useApp(); if(!['personal','family','income'].includes(step))return null;
   const p=partOf(who), r=pplOf(prescore).find(x=>x.pid===p.id), lv=r&&scoreLvl(r.score);
   return html`<div class="who-wrap"><${ScoreAcc} r=${r} role=${p.role} name=${p.name||(p.id==='spouse'?'Супруг(а)':'Новый участник')}/>
-    ${who!=='main'&&html`<div class="inc-sw"><${Switch} checked=${!!p.a.useIncome} onChange=${x=>setA(o=>({...o,useIncome:x}))} label="Учитывать доход созаёмщика"/>
-      <small>${p.a.useIncome?'Доход созаёмщика добавим к доходу заёмщика — заполните его на шаге «Доход и работа»':'Банк оценит платёжеспособность по доходу заёмщика. У созаёмщика заполним только занятость, место работы и стаж'}</small></div>`}</div>`;
+</div>`;
 }
 function AnketaPage({step,children,onNext,extraSide,alert,primary='Продолжить'}){
   const {flowBack,who,selected,setSelected,sent,say}=useApp(); const idx=STEPS.findIndex(s=>s[0]===step);
@@ -1978,28 +1983,35 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
     <div class="main-col">${inParts?html`<${PartsAccordion} step=${step} onNext=${onNext}>${children}<//>`
       :html`<section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section>`}</div>
     <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}</aside></div><${ExpertTab}/></main>
-    <${BottomBar} alert=${alert} left=${inParts&&html`<${AddCoButton}/>`} secondary=${back[0]} onSecondary=${()=>back[1]===null||inParts?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
+    <${BottomBar} alert=${alert} left=${inParts&&html`<${AddCoButton}/>`} secondary=${back[0]} onSecondary=${()=>back[1]===null||inParts?flowBack(step):go(back[1])} primary=${primary} onPrimary=${()=>{if(inParts)PACC.scroll=true;onNext()}}/>`;
 }
 /* «Заёмщик и созаёмщики»: у каждого участника аккордеоны «Персональные данные» → «Семья и доход» (у созаёмщика — «Занятость» / «Доход и работа»).
    Открыт один блок; «Далее» сохраняет его, сворачивает и открывает следующий незаполненный (тот же flowNext, что у «Продолжить») */
+const PACC={scroll:false};
 function PartsAccordion({step,onNext,children}){
   const app=useApp(); const {parts,partOf,who,doneOf,switchTo,flatSteps,removePart,say,prescore}=app;
   const sub=flatSteps(); const multi=parts.length>1;
   const names={personal:'Персональные данные',income:'Семья и доход'};
+  /* открытый блок можно свернуть кликом по заголовку; после «Далее» — прокрутка к новому открытому блоку, а не наверх страницы */
+  const [folded,setFolded]=useState(false);
+  /* страница пересоздаётся при смене шага, поэтому «прокрутить к блоку» помним вне компонента */
+  useEffect(()=>{setFolded(false);if(!PACC.scroll)return;PACC.scroll=false;
+    const t=setTimeout(()=>{const el=document.querySelector('.pacc-i.open');if(!el)return;const y=el.getBoundingClientRect().top+window.scrollY-88;window.scrollTo({top:y,behavior:'smooth'});
+      const f=el.querySelector('.pacc-body input,.pacc-body button.field');f&&f.focus({preventScroll:true})},120);return ()=>clearTimeout(t)},[who,step]);
   return html`<div class="pacc">${parts.map(pt=>{const q=partOf(pt.id),mine=sub.filter(x=>x.pid===pt.id),r=pplOf(prescore).find(x=>x.pid===pt.id),lv=r&&scoreLvl(r.score);
     return html`<section class="pacc-part" key=${pt.id} aria-label=${q.role+': '+(q.name||'новый участник')}>
       ${pt.id===who?html`<${WhoBar} step=${step}/>`
         :html`<${ScoreAcc} r=${r} role=${q.role} name=${q.name||(pt.id==='spouse'?'Супруг(а)':'Новый участник')}/>`}
-      ${mine.map((x,i)=>{const open=x.pid===who&&x.k===step,d=doneOf(x.pid,x.k);
+      ${mine.map((x,i)=>{const cur=x.pid===who&&x.k===step,open=cur&&!folded,d=doneOf(x.pid,x.k);
         const avail=d||mine.find(y=>!doneOf(y.pid,y.k))===x;
-        const title=x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k];
+        const title=x.pid!=='main'&&x.k==='income'?'Доход и работа':names[x.k];
         const head=html`<span class=${'pacc-n'+(d&&!open?' done':'')}>${d&&!open?ic.check(14):i+1}</span><span class="pacc-t">${title}</span>
           ${d&&!open?html`<span class="pacc-st">Заполнено</span>`:''}<span class="pacc-chev">${ic.chev(18)}</span>`;
-        return html`<div class=${'pacc-i'+(open?' open':'')+(avail?'':' off')} key=${x.k}>
-          ${open?html`<div class="pacc-h" aria-expanded="true">${head}</div>`
-            :html`<button class="pacc-h" aria-expanded="false" disabled=${!avail} onClick=${()=>{switchTo(x.pid,x.k);go(x.k)}}>${head}</button>`}
+        return html`<div class=${'pacc-i'+(open?' open':'')+(cur?' cur':'')+(avail||cur?'':' off')} key=${x.k}>
+          ${cur?html`<button class="pacc-h" aria-expanded=${open} onClick=${()=>setFolded(!folded)}>${head}</button>`
+            :html`<button class="pacc-h" aria-expanded="false" disabled=${!avail} onClick=${()=>{PACC.scroll=true;switchTo(x.pid,x.k);go(x.k)}}>${head}</button>`}
           ${open&&html`<div class="pacc-body stack-24 anketa">${children}
-            <div class="pacc-foot"><button class="btn primary" onClick=${onNext}>Далее</button></div></div>`}</div>`})}
+            <div class="pacc-foot"><button class="btn primary" onClick=${()=>{PACC.scroll=true;onNext()}}>Далее</button></div></div>`}</div>`})}
       ${pt.id!=='main'&&html`<button class="link pacc-rm" onClick=${()=>{removePart(pt.id);say((q.name||'Созаёмщик')+' убран из заявки')}}>${ic.trash(14)} Убрать созаёмщика</button>`}
     </section>`})}</div>`;
 }
@@ -2874,7 +2886,9 @@ function Income(){
   return html`<${AnketaPage} step="income" onNext=${next} alert=${firstErrAlert(v.errs,who==='main'?'Не хватает данных о семье и доходе':'Не хватает данных о работе')}>
     ${who==='main'&&html`<${FamilySection} v=${v}/>`}
     
-    <div class="stack"><h1 class="sec">${noInc?'Занятость':'Доход участника'}</h1><p class="desc">${noInc?'Доход созаёмщика не учитываем — банку нужны только сведения о работе':'Изменения сразу влияют на расчёт платёжеспособности'}</p>
+    ${who!=='main'&&html`<div class="inc-sw"><${Switch} checked=${!!a.useIncome} onChange=${x=>setA(o=>({...o,useIncome:x}))} label="Учитывать доход созаёмщика"/>
+      <small>${a.useIncome?'Доход созаёмщика добавим к доходу заёмщика':'Банк оценит платёжеспособность по доходу заёмщика. У созаёмщика заполним только занятость, место работы и стаж'}</small></div>`}
+    <div class="stack"><h1 class="sec">${noInc?'Занятость':'Доход участника'}</h1><p class="desc">${noInc?'Банку нужны только сведения о работе':'Изменения сразу влияют на расчёт платёжеспособности'}</p>
       <div class="grid g2">
         <${SelectField} label="Тип занятости" value=${a.empType} items=${['По найму','ИП','Самозанятый','Собственник бизнеса','Пенсионер']} error=${v.errs.empType} onPick=${x=>set('empType',x)}/>
         <${SelectField} label="Вид трудового договора" value=${a.contract} items=${['Бессрочный трудовой договор','Срочный трудовой договор','ГПХ']} error=${v.errs.contract} onPick=${x=>set('contract',x)}/>

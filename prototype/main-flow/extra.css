@@ -1160,3 +1160,9 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .sc-score .sc-acc-t{flex:none}
 .sc-acc.none .sc-acc-h{cursor:default}.sc-acc.none .sc-acc-h:hover{background:none}
 @media(max-width:640px){.sc-acc-h{flex-wrap:wrap;padding:12px 14px}.sc-who{flex-basis:calc(100% - 30px)}.sc-score{border-left:0;padding-left:0;order:3;flex-basis:100%}.sc-acc-chev{order:2}.sc-who b{font-size:17px;line-height:24px}}
+
+/* m31: выпадающие списки внутри открытого блока не обрезаются; заголовок открытого блока сворачивает его */
+.pacc-i.open{overflow:visible}
+.pacc-i.open>.pacc-h{border-radius:20px 20px 0 0}
+.pacc-body{border-radius:0 0 20px 20px}
+.pacc-i .inc-sw{display:flex;flex-direction:column;gap:6px}
