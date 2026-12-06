@@ -1900,7 +1900,8 @@ function useFlowSteps(current){
   const top=[{k:'podbor',label:'Подбор условий',d:!!md.podbor},{k:'parts',label:parts.length>1?'Заёмщик и созаёмщики':'Заёмщик',d:partsDone},{k:'signing',label:'Подписание и отправка',d:!!md.signing}];
   const curK=current==='podbor'?'podbor':current==='signing'?'signing':inParts?'parts':null;
   /* вперёд — только на соседний этап: с подбора (проверка как у «Продолжить») или когда текущий этап уже пройден */
-  const ci=top.findIndex(x=>x.k===curK), cand=top[ci+1], firstOpen=cand&&!cand.d&&(curK==='podbor'||top[ci].d)?cand:null;
+  /* с подбора дальше — только когда выбран хотя бы один банк */
+  const ci=top.findIndex(x=>x.k===curK), cand=top[ci+1], firstOpen=cand&&!cand.d&&(curK==='podbor'?app.selected.size>0:top[ci].d)?cand:null;
   const stepper=curK?top.map(x=>({label:x.label,state:x.k===curK?'cur':x.d?'done':x===firstOpen?'next':'off',
     /* с подбора вперёд — как «Продолжить» внизу: та же проверка банков и сохранение параметров */
     onClick:x.k===curK?null:()=>curK==='podbor'&&x.k!=='podbor'?(document.querySelector('.bottom .btn.primary')||{click:()=>{}}).click():x.k==='parts'?openSub(firstSub):go(x.k)})):null;
