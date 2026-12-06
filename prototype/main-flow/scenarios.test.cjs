@@ -34,7 +34,7 @@ const SC=[
   log.push('после подбора → '+await p.evaluate(()=>location.hash));
   // анкеты всех участников
   for(let guard=0;guard<8;guard++){
-   const h=await p.evaluate(()=>location.hash); const who=await p.locator('.who-t h2').textContent().catch(()=>'?');
+   const h=await p.evaluate(()=>location.hash); const who=await p.locator('.who-wrap .sc-who b').textContent().catch(()=>'?');
    if(h==='#personal'){
      if(!(await p.locator('.anketa .file').count()))await p.locator('#up-pass').setInputFiles(SCAN);
      await p.waitForTimeout(1800);
@@ -44,7 +44,7 @@ const SC=[
      if(e.length)break; continue;
    }
    if(h==='#income'){
-     const isMain=(await p.locator('.who-t small').textContent())==='Заёмщик';
+     const isMain=(await p.locator('.who-wrap .sc-who small').textContent())==='Заёмщик';
      if(isMain){
        await pick('Семейное положение','Женат / замужем');
        if(s.kids){await pick('Несовершеннолетние дети',String(s.kids));
