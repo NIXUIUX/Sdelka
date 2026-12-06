@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
   r.push('hash '+await p.evaluate(()=>location.hash));
   r.push('программа='+(await p.locator('button.field.select',{hasText:'Программа'}).first().innerText()).split('\n').pop());
   r.push('выбрано банков='+await p.locator('article.bank .cb.on, article.bank [aria-checked=true]').count());
-  r.push('номер='+((await p.locator('main').innerText()).match(/Заявка № (\d+)/)||[])[1]);
+  r.push('номер='+((await p.locator('main').innerText()).match(/(?:Заявка №|Номер заявки)\s*(\d+)/)||[])[1]);
   await p.locator('article.bank .cb').nth(0).click();await p.locator('button',{hasText:/^Продолжить/}).last().click();await p.waitForTimeout(400);
   if(await p.evaluate(()=>location.hash)==='#personal'){await p.evaluate(()=>location.hash='income');await p.waitForTimeout(300)}
   const sel=await p.locator('.anketa button.field.select').evaluateAll(es=>es.map(e=>e.innerText.replace(/\n/g,'=')));

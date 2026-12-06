@@ -39,6 +39,7 @@ const ic={
   logout:s=>I('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|m16 17 5-5-5-5|M21 12H9',s),
   clip:s=>I('m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48',s),
   plus:s=>I('M5 12h14|M12 5v14',s), arrowR:s=>I('M5 12h14|m12 5 7 7-7 7',s), trash:s=>I('M3 6h18|M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2',s),
+  dots:s=>I('M5 12h.01|M12 12h.01|M19 12h.01',s), gear:s=>I('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6|M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1',s),
   badgeCheck:s=>I('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20|m9 12 2 2 4-4',s),
 };
 
@@ -500,6 +501,44 @@ function Participants({step}){
       ${p.removable&&html`<button class="part-x" aria-label="Убрать созаёмщика" onClick=${e=>{e.stopPropagation();removePart(p.id);p.id==='spouse'&&say('Супруг(а) больше не созаёмщик — переключатель в «Семейном положении» выключен')}}>${ic.x(16)}</button>`}
     </div>`)}</div></section>`;
 }
+/* Шапка страницы по библиотеке (Header Page, B.DB.HP.01): ссылка назад, заголовок с настройками, номер документа,
+   описание, иконки-действия и «ещё» справа; снизу — вкладки, степпер, кнопки или произвольный блок.
+   Всё, кроме заголовка, необязательно: передаём только нужное, остальное заложено на будущее */
+function PageHeader({back,title,onSettings,docLabel,docNo,docLink,desc,actions=[],more=[],tabs,tab,onTab,stepper,buttons=[],children}){
+  const [mo,setMo]=useState(false); const mRef=useRef(); useOutside(mRef,()=>setMo(false),mo);
+  const [copied,setCopied]=useState(false);
+  const copy=()=>{try{navigator.clipboard.writeText(String(docNo)).catch(()=>{})}catch(e){}setCopied(true);setTimeout(()=>setCopied(false),1500)};
+  return html`<header class="ph">
+    <div class="ph-top"><div class="ph-main">
+      ${back&&html`<a class="link ph-back" href="#" onClick=${e=>{e.preventDefault();back.onClick()}}>${ic.chevL(14)}${back.label}</a>`}
+      <div class="ph-title"><h1>${title}</h1>${onSettings&&html`<button class="ph-ic sm" aria-label="Настройки" onClick=${onSettings}>${ic.gear(18)}</button>`}</div>
+      ${docNo!=null&&html`<div class="ph-doc"><span>${docLabel||'Номер'}</span><button class="ph-no" title="Скопировать номер" onClick=${copy}>${copied?'Скопировано':docNo}</button>
+        ${docLink&&html`<a class="link" href="#" onClick=${e=>{e.preventDefault();docLink.onClick()}}>${docLink.label}</a>`}</div>`}
+      ${desc&&html`<p class="ph-desc">${desc}</p>`}
+    </div>
+    ${(actions.length||more.length)&&html`<div class="ph-acts">
+      ${actions.map(a=>html`<button class=${'ph-ic'+(a.on?' on':'')} aria-label=${a.label} title=${a.label} aria-pressed=${a.on==null?null:!!a.on} onClick=${a.onClick}>${a.icon}</button>`)}
+      ${more.length>0&&html`<div class="anchor" ref=${mRef}><button class="ph-ic" aria-label="Ещё" aria-expanded=${mo} onClick=${()=>setMo(!mo)}>${ic.dots(20)}</button>
+        ${mo&&html`<div class="pop ph-menu" role="menu">${more.map(m=>html`<button role="menuitem" class=${m.danger?'danger':''} onClick=${()=>{setMo(false);m.onClick()}}>${m.icon||''}${m.label}</button>`)}</div>`}</div>`}
+    </div>`}</div>
+    ${(tabs||stepper||buttons.length||children)&&html`<div class="ph-bottom">
+      ${tabs&&html`<div class="ph-tabs" role="tablist">${tabs.map(t=>html`<button role="tab" aria-selected=${tab===t[0]} class=${tab===t[0]?'on':''} onClick=${()=>onTab(t[0])}>${t[1]}</button>`)}</div>`}
+      ${stepper&&html`<ol class="ph-steps">${stepper.map(st=>html`<li class=${st.state}>${st.onClick&&st.state!=='off'?html`<button onClick=${st.onClick}>${st.label}</button>`:html`<span>${st.label}</span>`}</li>`)}</ol>`}
+      ${children}
+      ${buttons.length>0&&html`<div class="ph-btns">${buttons.map(b=>html`<button class=${'btn '+(b.primary?'primary':'outline')} onClick=${b.onClick}>${b.label}</button>`)}</div>`}
+    </div>`}
+  </header>`;
+}
+/* шапка заявки: одинаковая на подборе, анкете, подписании и статусе */
+function AppPageHeader(){
+  const app=useApp(); const {dealId,ldeal,a,co,prescore,setPsOpen}=app;
+  const fromList=String(ldeal.id).startsWith('ps-');
+  const ppl=[a.fio&&a.fio.trim()?shortFio(a.fio):'Заёмщик',...co.map(c=>'созаёмщик '+shortFio(c.name||''))];
+  return html`<${PageHeader} back=${fromList?{label:'Ипотечные заявки',onClick:()=>go('')}:{label:'Карточка сделки',onClick:()=>go('deal')}}
+    title="Ипотечная заявка" docLabel="Номер заявки" docNo=${dealId}
+    desc=${ppl.join(' · ')}
+    more=${[prescore&&{label:'Отчёт по рейтингу',icon:ic.gauge(16),onClick:()=>setPsOpen(true)},{label:'Ипотечные заявки',icon:ic.file(16),onClick:()=>go('')}].filter(Boolean)}/>`;
+}
 /* Шапка флоу новой заявки: возврат к списку + горизонтальные шаги */
 function FlowHead({current,steps,inParts}){
   const {done,dealId,prescore,ldeal}=useApp(); const idx=STEPS.findIndex(s=>s[0]===current);
@@ -507,9 +546,7 @@ function FlowHead({current,steps,inParts}){
   const fromList=String(ldeal.id).startsWith('ps-');
   const {psOpen:pm,setPsOpen:setPm}=useApp();
   return html`<div class="flow-head">
-    <a class="link back" href="#" onClick=${e=>{e.preventDefault();go(fromList?'':'deal')}}>${ic.chevL(16)} ${fromList?'Ипотечные заявки':'Карточка сделки'}</a>
-    <div class="flow-row"><div class="flow-title"><h1>Заявка № ${dealId}</h1></div>
-</div>
+    <${AppPageHeader}/>
     ${pm&&html`<${PrescoreModal} onClose=${()=>setPm(false)}/>`}
     ${steps&&html`<ol class="hsteps">${STEPS.map(([k,n],i)=>{const d=done[k]&&i!==idx;return html`<li class=${i===idx?'cur':d?'done':''}>
       ${d?html`<button onClick=${()=>go(k)}><span class="n">${ic.check(12)}</span>${n}</button>`:html`<span><span class="n">${i+1}</span>${n}</span>`}</li>`})}</ol>`}
@@ -1617,6 +1654,8 @@ function Status(){
     return [['Ставка',pct(r.rate)],['Платёж в месяц',rub(annuity(r.sum,r.rate,r.term))],['Сумма кредита',rub(r.sum)],['Срок',years(r.term)],['Первый взнос',rub(f.down)],['Программа',f.program]]};
   const toOther=()=>{setSelected(o=>{const x=new Set(o);list.forEach(q=>x.add(q.name));return x});go('podbor')};
   return html`<${AppHeader}/><main class="wrap">
+    <div class="flow-head"><${AppPageHeader}/></div>
+    ${app.psOpen&&html`<${PrescoreModal} onClose=${()=>app.setPsOpen(false)}/>`}
     <div class="layout">
       <section class="card pad32 stack-24">
         <div class="p-head"><span class="avatar">${ini}</span><div class="tx"><h2>${b.name}</h2><small>Заявка № ${app.dealId} · отправлена ${fmtAt(b.at)}</small></div>${badge(b.status,b.name)}</div>

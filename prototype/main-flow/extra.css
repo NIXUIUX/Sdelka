@@ -1019,3 +1019,37 @@ body{margin:0}
 .ps-role.on{border-color:var(--color-action-primary);background:var(--color-surface-card)}
 .ps-role input{width:18px;height:18px;margin:0;accent-color:var(--color-action-primary)}
 .ps-role-t{display:flex;flex-direction:column;min-width:0}.ps-role-t b{font-weight:600}.ps-role-t span{font-size:13px;color:var(--color-text-secondary)}
+
+/* m20: шапка страницы по библиотеке — Header Page (B.DB.HP.01) */
+.ph{background:var(--color-surface-white);border:1px solid var(--color-border-default);border-radius:var(--radius-24,24px);padding:20px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.ph-top{display:flex;align-items:flex-start;gap:16px}
+.ph-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ph-back{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;align-self:flex-start}
+.ph-title{display:flex;align-items:center;gap:8px;min-width:0}
+.ph-title h1{margin:0;font-size:24px;line-height:32px;font-weight:600}
+.ph-doc{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;line-height:20px;color:var(--color-text-secondary)}
+.ph-no{font:inherit;color:var(--color-text-primary);border:1px solid var(--color-border-default);background:var(--color-surface-page);border-radius:6px;padding:0 6px;line-height:20px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ph-no:hover{border-color:var(--color-action-primary)}
+.ph-doc .link{font-size:13px}
+.ph-desc{margin:0;font-size:13px;line-height:20px;color:var(--color-text-secondary)}
+.ph-acts{display:flex;align-items:center;gap:8px;flex:none}
+.ph-ic{width:36px;height:36px;border-radius:10px;border:0;background:var(--color-surface-page);color:var(--color-text-primary);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ph-ic:hover{color:var(--color-action-primary);background:var(--color-surface-card)}
+.ph-ic.on{color:var(--color-action-primary);background:var(--color-surface-card)}
+.ph-ic.sm{width:28px;height:28px;background:none}
+.ph-acts .anchor{position:relative}
+.ph-menu{right:0;left:auto;top:calc(100% + 6px);min-width:220px;display:flex;flex-direction:column;padding:6px}
+.ph-menu button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;font:inherit;font-size:14px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--color-text-primary)}
+.ph-menu button:hover{background:var(--color-surface-page)}.ph-menu button.danger{color:var(--color-error)}
+.ph-bottom{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ph-tabs{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.ph-tabs button{border:0;background:none;font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--color-text-secondary)}
+.ph-tabs button.on{background:var(--color-surface-page);color:var(--color-text-primary);font-weight:600}
+.ph-steps{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.ph-steps li>*{display:inline-block;font:inherit;font-size:13px;padding:6px 14px;border-radius:8px;background:var(--color-surface-page);color:var(--color-text-secondary);border:1px solid transparent}
+.ph-steps li.cur>*{border-color:var(--color-action-primary);color:var(--color-action-primary);background:var(--color-surface-white)}
+.ph-steps li.done>*{color:var(--color-success)}.ph-steps button{cursor:pointer}
+.ph-btns{display:flex;gap:8px;margin-left:auto}
+.flow-head .ph{margin:0}
+@media(max-width:640px){.ph{padding:16px;border-radius:16px}.ph-title h1{font-size:20px;line-height:28px}.ph-btns{margin-left:0;width:100%}.ph-btns .btn{flex:1}}
+.ph-acts .anchor>.ph-ic svg{stroke-width:3.4}
