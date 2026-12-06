@@ -1345,6 +1345,27 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .pacc-i.open>.pacc-h{border-radius:20px 20px 0 0}
 .pacc-body{border-radius:0 0 20px 20px}
 .pacc-i .inc-sw{display:flex;flex-direction:column;gap:6px}
+
+/* m33: выбранные банки — без правки условий; отправленные открывают статус */
+.pk-wrap .pk{display:flex;align-items:center;gap:12px;padding:10px 0}
+.pk .tx{flex:1;min-width:0;display:flex;flex-direction:column}.pk .tx b{font-weight:600;font-size:15px}.pk .tx small{font-size:12px;color:var(--color-text-secondary)}
+.pk-tag{flex:none;font-size:12px;line-height:18px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pk-tag.fill{background:var(--color-surface-card);color:var(--color-action-primary)}
+.pk-tag.sent{background:var(--color-surface-page);color:var(--color-text-secondary)}.pk-tag.ok{background:var(--color-success-bg);color:var(--color-success)}
+button.pk-sent{width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:10px 8px;margin:0 -8px;width:calc(100% + 16px);color:inherit}
+button.pk-sent:hover{background:var(--color-surface-page)}
+.pk-go{display:inline-flex;color:var(--color-text-secondary)}
+.bank-draft{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px dashed var(--color-action-primary);border-radius:16px;background:var(--color-surface-white);font:inherit;text-align:left;cursor:pointer;color:inherit}
+.bank-draft:hover{background:var(--color-surface-card)}.bank-draft .tx{flex:1;min-width:0;display:flex;flex-direction:column}.bank-draft .tx b{font-weight:600}.bank-draft .tx small{font-size:12px;color:var(--color-text-secondary)}
+/* просмотр отправленной анкеты */
+.rv-note{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--color-surface-card);color:var(--color-text-secondary);font-size:14px}
+.layout.one{grid-template-columns:minmax(0,1fr)}
+.sec2{margin:0;font-size:22px;line-height:28px;font-weight:600}
+.rv-h{margin:0;font-size:16px;font-weight:600;color:var(--color-text-secondary)}
+.rv-who small{font-size:13px;color:var(--color-text-secondary)}
+.rv-dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+.rv-dl div{min-width:0}.rv-dl dt{font-size:13px;color:var(--color-text-secondary)}.rv-dl dd{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:640px){.rv-dl{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -1422,7 +1443,7 @@ const SBER_STEPS=[['podbor','Подбор условий'],['personal','Перс
 const isSberOnly=sel=>sel.size===1&&sel.has('Сбербанк');
 let STEPS=FULL_STEPS;
 const nextOf=k=>{const i=STEPS.findIndex(s=>s[0]===k);return STEPS[i+1]?STEPS[i+1][0]:'status'};
-const SCREENS=[['','0.1 Заявления на ипотеку'],['deals','0.2 Легаси · Все сделки'],['deal','0.3 Легаси · Карточка сделки'],['podbor','1.0 Подбор условий'],['personal','1.1 Персональные данные'],['income','1.2 Семья и доход'],['signing','1.3 Подписание и отправка'],['status','1.4 Статус в банках'],['client','Клиент · загрузка документов']];
+const SCREENS=[['','0.1 Заявления на ипотеку'],['deals','0.2 Легаси · Все сделки'],['deal','0.3 Легаси · Карточка сделки'],['podbor','1.0 Подбор условий'],['personal','1.1 Персональные данные'],['income','1.2 Семья и доход'],['signing','1.3 Подписание и отправка'],['status','1.4 Статус в банках'],['review','1.5 Просмотр отправленной анкеты'],['client','Клиент · загрузка документов']];
 
 const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const pct=n=>(Math.round(n*100)/100).toString().replace('.',',')+'%';
@@ -1652,39 +1673,19 @@ function CreditParams({banks,backLabel='Изменить параметры по
 }
 /* Боковая карточка на шаге подбора: что выбрано и на какую сумму */
 /* Выбранный банк: раскрывается, внутри — свой срок и первый взнос для этого банка. Отправленный банк не редактируется */
+/* Выбранный банк в боковой колонке: только банк и его условия. Отправленный — открывает статус по этому банку,
+   неотправленный помечен «Заполняем»: по нему сейчас идёт анкета */
 function PkRow({o,onRemove}){
-  const {calc,f,sent,termBy,setTermBy,downBy,setDownBy,say}=useApp();
-  const [open,setOpen]=useState(false); const [dErr,setDErr]=useState('');
-  const sx=sent.find(q=>q.name===o.name); const custom=calc.custom(o.name);
-  const lim=bankLimits(BANKS.findIndex(b=>b[0]===o.name),f.program);
-  const t=calc.termOf(o.name), d=calc.downOf(o.name), dp=f.price?d/f.price*100:0;
-  const [dDraft,setDDraft]=useState(d); useEffect(()=>setDDraft(d),[d]);
-  const setT=v=>{v=Math.max(1,Math.min(lim.term,v));setTermBy(x=>{const n={...x};if(v===f.term)delete n[o.name];else n[o.name]=v;return n})};
-  const commitD=v=>{const p=f.price?v/f.price*100:0;
-    if(p<lim.down){setDErr(`В ${o.name} взнос от ${String(lim.down).replace('.',',')}% — от ${rub(Math.ceil(f.price*lim.down/100))}`);return}
-    if(v>=f.price){setDErr('Взнос должен быть меньше стоимости');return}
-    setDErr('');setDownBy(x=>{const n={...x};if(v===f.down)delete n[o.name];else n[o.name]=v;return n})};
-  const reset=()=>{setTermBy(x=>{const n={...x};delete n[o.name];return n});setDownBy(x=>{const n={...x};delete n[o.name];return n});setDErr('');say(`${o.name} — условия как в подборе`)};
-  const pay=calc.payOf(o);
-  const line=sx?(sx.status==='approved'?'Одобрено':'Отправлено')+' '+fmtAt(sx.at):pct(o.rate)+' · '+rub(pay)+' в месяц';
-  return html`<div class=${'pk-wrap'+(open?' open':'')}>
-    <div class="pk"><button class="pk-h" disabled=${!!sx} aria-expanded=${open} onClick=${()=>setOpen(!open)} title=${sx?'Анкета уже отправлена — условия не меняются':'Изменить срок и взнос для этого банка'}>
-        <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${line}</small>
-        ${custom&&!open&&html`<small class="pk-custom">Свои условия: ${years(t)} · взнос ${pctStr(dp)}</small>`}</span>
-        ${!sx&&html`<span class=${'cp-chev'+(open?' up':'')}>${ic.chev(16)}</span>`}</button>
-      ${sx?html`<span class="pk-lock" title="Анкета уже отправлена в банк — убрать нельзя" aria-label="Анкета отправлена, убрать нельзя">${ic.lock(16)}</span>`:onRemove&&html`<button class="part-x" aria-label=${'Убрать '+o.name} onClick=${()=>onRemove(o.name)}>${ic.x(16)}</button>`}</div>
-    ${open&&html`<div class="pk-edit">
-      <div class="pk-f"><span class="pk-l">Срок кредита<small>в банке до ${years(lim.term)}</small></span>
-        <div class="mini-stp"><button aria-label="Уменьшить срок" disabled=${t<=1} onClick=${()=>setT(t-1)}>${ic.minus(16)}</button><b class="num">${t}</b>
-          <button aria-label="Увеличить срок" disabled=${t>=lim.term} onClick=${()=>setT(t+1)}>${ic.plus(16)}</button></div></div>
-      <div class="pk-f col"><label class="pk-l" for=${'pk-d-'+o.ini}>Первый взнос<small>в банке от ${String(lim.down).replace('.',',')}%</small></label>
-        <div class=${'pk-money'+(dErr?' err':'')}><input id=${'pk-d-'+o.ini} inputmode="numeric" value=${Math.round(dDraft).toLocaleString('ru-RU')}
-          onInput=${e=>setDDraft(+digits(e.target.value)||0)} onBlur=${()=>commitD(dDraft)} onKeyDown=${e=>{if(e.key==='Enter')e.target.blur()}}/><span>₽</span><b>${pctStr(f.price?dDraft/f.price*100:0)}</b></div>
-        ${dErr&&html`<span class="err-text pk-err">${ic.alert(14)}${dErr}</span>`}</div>
-      <div class="pk-res num"><span>Кредит ${rub(calc.loanOf(o.name))}</span><span>Платёж ${rub(pay)} в месяц</span></div>
-      ${custom?html`<button class="link s pk-reset" onClick=${reset}>Вернуть как в подборе</button>`:html`<span class="pk-hint">Изменения касаются только ${o.name}</span>`}
-    </div>`}
-  </div>`;
+  const {calc,sent,setStatusBank}=useApp();
+  const sx=sent.find(q=>q.name===o.name); const pay=calc.payOf(o);
+  const cond=pct(o.rate)+' · '+rub(pay)+' в месяц';
+  if(sx)return html`<div class="pk-wrap sent"><button class="pk pk-sent" onClick=${()=>{setStatusBank(o.name);go('status')}} title="Открыть заявку в этом банке">
+      <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${sx.status==='approved'?'Одобрено':'Отправлено'} ${fmtAt(sx.at)}</small></span>
+      <span class=${'pk-tag '+(sx.status==='approved'?'ok':'sent')}>${sx.status==='approved'?'Одобрено':'В банке'}</span><span class="pk-go">${ic.chevR(16)}</span></button></div>`;
+  return html`<div class="pk-wrap"><div class="pk">
+      <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${cond}</small></span>
+      <span class="pk-tag fill">Заполняем</span>
+      ${onRemove&&html`<button class="part-x" aria-label=${'Убрать '+o.name} onClick=${()=>onRemove(o.name)}>${ic.x(16)}</button>`}</div></div>`;
 }
 function PickedBanks({onRemove}){
   const {selected,calc,f,sent}=useApp(); const list=calc.offers.filter(o=>selected.has(o.name));
@@ -1912,9 +1913,13 @@ function useFlowSteps(current){
       return {label:nm,who:multi?(q.name?shortFio(q.name):'Новый участник'):null,role:x.pid==='main'?'заёмщик':'созаёмщик',d,cur,avail,onClick:()=>openSub(x)}}):null;
   return {stepper,subs,multi};
 }
-function AppPageHeader({current}){
+function AppPageHeader({current,viewBank,reviewStep}){
   const app=useApp(); const {dealId,ldeal,a,co,prescore,setPsOpen}=app;
-  const {stepper,subs,multi}=useFlowSteps(current);
+  let {stepper,subs,multi}=useFlowSteps(current);
+  /* после отправки: шаги — для просмотра того, что ушло в банк (без правки) */
+  if(viewBank&&app.sentSnap[viewBank]){const snap=app.sentSnap[viewBank],many=snap.people.length>1;
+    stepper=[['podbor','Подбор условий'],['parts',many?'Заёмщик и созаёмщики':'Заёмщик'],['signing','Подписание и отправка']].map(([k,l])=>({label:l,state:reviewStep===k?'cur':'done',
+      onClick:reviewStep===k?null:()=>{app.setReview({bank:viewBank,step:k});go('review')}}))}
   const fromList=String(ldeal.id).startsWith('ps-');
   const ppl=['Заёмщик — '+(a.fio&&a.fio.trim()?shortFio(a.fio):'не указан'),...co.map(c=>'Созаёмщик — '+(c.name?shortFio(c.name):'не указан'))];
   return html`<${PageHeader} back=${fromList?{label:'Ипотечные заявки',onClick:()=>go('')}:{label:'Карточка сделки',onClick:()=>go('deal')}}
@@ -3087,10 +3092,38 @@ function ApprovedParams({b,o,onSave}){
       <p class="desc" style=${{fontSize:'12px',margin:0}}>Направляли: ${pct(o.rate)} · ${rub(calc.loanOf(b.name))} · ${years(calc.termOf(b.name))}${b.appr?' · параметры изменены вручную':''}</p>`}
   </div>`;
 }
+/* Просмотр отправленной анкеты: снимок на момент отправки в банк, по шагам, без возможности править */
+const RV_PERSONAL=[['fio','ФИО'],['birthDate','Дата рождения'],['birthPlace','Место рождения'],['gender','Пол'],['citizenship','Гражданство'],['passNum','Паспорт'],['passDate','Когда выдан'],['passCode','Код подразделения'],['passWho','Кем выдан'],['regAddr','Адрес регистрации'],['factAddr','Фактический адрес'],['phone','Телефон'],['email','Почта'],['snils','СНИЛС'],['inn','ИНН']];
+const RV_INCOME=[['marital','Семейное положение'],['kids','Несовершеннолетние дети'],['empType','Тип занятости'],['contract','Вид трудового договора'],['proof','Подтверждение дохода'],['income','Основной доход, ₽/мес'],['extraIncome','Дополнительный доход'],['org','Организация'],['orgInn','ИНН организации'],['position','Должность'],['workPhone','Рабочий телефон'],['startDate','Дата начала работы'],['exp5','Стаж за последние 5 лет']];
+const rvVal=v=>v==null||v===''||v==='Выберите из списка'||v==='Выберите'?null:String(v);
+function RvList({rows}){const r=rows.filter(x=>rvVal(x[1]));return r.length?html`<dl class="rv-dl">${r.map(([k,v])=>html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`:html`<p class="desc">Не заполнялось</p>`}
+function Review(){
+  const app=useApp(); const {review,sentSnap,sent}=app; const bank=review.bank&&sentSnap[review.bank]?review.bank:(sent.find(x=>sentSnap[x.name])||{}).name;
+  const snap=bank&&sentSnap[bank];
+  useEffect(()=>{if(!snap)go('status')},[]);
+  if(!snap)return null;
+  const step=review.step||'podbor', c=snap.calc[bank]||{}, f=snap.f;
+  const back=()=>{app.setStatusBank(bank);go('status')};
+  const signName={phone:'На телефоне',paper:'Бумажная версия',screen:'На экране'};
+  return html`<${AppHeader}/><main class="wrap">
+    <div class="flow-head"><${AppPageHeader} viewBank=${bank} reviewStep=${step}/></div>
+    <div class="rv-note">${ic.lock(16)}<span>Анкета, отправленная в ${bank} ${fmtAt(snap.at)} — только просмотр</span></div>
+    <div class="layout one"><div class="main-col stack-24">
+    ${step==='podbor'&&html`<section class="card pad32 stack-24"><h2 class="sec2">Подбор условий</h2>
+      <${RvList} rows=${[['Цель',f.goal],['Программа',f.program],['Регион',f.region],['Стоимость недвижимости',rub(f.price)],['Первый взнос',c.down!=null?rub(c.down):rub(f.down)],['Срок кредита',years(c.term||f.term)],['Сумма кредита',c.loan!=null?rub(c.loan):null],['Ставка',c.rate!=null?pct(c.rate):null],['Платёж в месяц',c.pay!=null?rub(c.pay):null],['Банк',bank]]}/></section>`}
+    ${step==='parts'&&snap.people.map(p=>html`<section class="card pad32 stack-24" key=${p.id}><div class="rv-who"><small>${p.role}</small><h2 class="sec2">${p.name||'Участник'}</h2></div>
+      <h3 class="rv-h">Персональные данные</h3><${RvList} rows=${RV_PERSONAL.map(([k,l])=>[l,p.a[k]])}/>
+      ${p.id==='main'&&html`<${RvList} rows=${[['Паспорт (скан)',snap.files.passport.map(x=>x.name).join(', ')],['СНИЛС (скан)',snap.files.snils.map(x=>x.name).join(', ')]]}/>`}
+      <h3 class="rv-h">${p.id==='main'?'Семья и доход':'Доход и работа'}</h3><${RvList} rows=${RV_INCOME.filter(([k])=>p.id==='main'||!['marital','kids'].includes(k)).map(([k,l])=>[l,p.a[k]])}/></section>`)}
+    ${step==='signing'&&html`<section class="card pad32 stack-24"><h2 class="sec2">Подписание и отправка</h2>
+      <${RvList} rows=${[...snap.people.map(p=>[p.role+' — '+(p.name||''),(signName[p.sign.method]||'—')+(p.sign.status==='signed'?' · подписано':'')]),['Отправлено',fmtAt(snap.at)],['Банки в этой отправке',snap.banks.join(', ')]]}/></section>`}
+    </div></div><${ExpertTab}/></main>
+    <${BottomBar} primary="Вернуться к статусу" onPrimary=${back}/>`;
+}
 function Status(){
   const app=useApp(); const {sent,setSent,calc,f,say,setSelected}=app;
   const list=sent.length?sent:[{name:'Абсолют Банк',status:'sent'},{name:'Уралсиб',status:'sent'}];
-  const [cur,setCur]=useState(list[0].name); const [openMail,setOpenMail]=useState(true); const [ans,setAns]=useState(false);
+  const [cur,setCur]=useState(app.statusBank&&list.some(x=>x.name===app.statusBank)?app.statusBank:list[0].name); const [openMail,setOpenMail]=useState(true); const [ans,setAns]=useState(false);
   const [exp,setExp]=useState(null); const [compose,setCompose]=useState(false); const [mails,setMails]=useState({}); const [draft,setDraft]=useState(''); const [att,setAtt]=useState([]);
   const [updated,setUpdated]=useState('сегодня в '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
   const offer=n=>calc.offers.find(o=>o.name===n)||calc.offers[0];
@@ -3109,7 +3142,7 @@ function Status(){
     return [['Ставка',pct(r.rate)],['Платёж в месяц',rub(annuity(r.sum,r.rate,r.term))],['Сумма кредита',rub(r.sum)],['Срок',years(r.term)],['Первый взнос',rub(f.down)],['Программа',f.program]]};
   const toOther=()=>{setSelected(o=>{const x=new Set(o);list.forEach(q=>x.add(q.name));return x});go('podbor')};
   return html`<${AppHeader}/><main class="wrap">
-    <div class="flow-head"><${AppPageHeader}/></div>
+    <div class="flow-head"><${AppPageHeader} viewBank=${b.name}/></div>
     <${ExpertTab}/>
     ${app.psOpen&&html`<${PrescoreModal} onClose=${()=>app.setPsOpen(false)}/>`}
     <div class="layout">
@@ -3149,6 +3182,8 @@ function Status(){
           <button class="bp-toggle" onClick=${()=>setExp(open?null:x.name)} aria-expanded=${open}><span>Параметры кредита</span><span class=${'cp-chev'+(open?' up':'')}>${ic.chev(16)}</span></button>
           ${open&&html`<dl class="cp-rows bp-rows num">${bankRows(x).map(([t,v])=>html`<dt>${t}</dt><dd>${v}</dd>`)}</dl>`}
         </div>`})}
+        ${app.draftBanks().map(n=>{const ox=offer(n),ini2=(BANKS.find(q=>q[0]===n)||['','??'])[1];return html`<button class="bank-draft" key=${n} onClick=${()=>go(app.mortgageRoute())}>
+          <span class="avatar">${ini2}</span><span class="tx"><b>${n}</b><small>${pct(ox.rate)} · новая заявка</small></span><span class="pk-tag fill">Заполняем</span><span class="pk-go">${ic.chevR(16)}</span></button>`})}
         <button class="btn outline full" onClick=${toOther}>${ic.plus(16)} Отправить в другой банк</button>
       </aside></div></main>
     <${BottomBar} left=${`Заявка № ${app.dealId} · отправлена в ${list.length} ${plural(list.length,'банк','банка','банков')}`} primary="Ипотечные заявки" onPrimary=${()=>go('')}/>`;
@@ -3378,6 +3413,8 @@ function Root(){
   const [sign,setSign]=useState(SIGN0); const [signs,setSigns]=useState({});
   const [done,setDone]=useState({});
   const [sent,setSent]=useState([]);
+  /* снимок анкеты на момент отправки в каждый банк — для просмотра «что отправляли» без правки */
+  const [sentSnap,setSentSnap]=useState({}); const [statusBank,setStatusBank]=useState(null); const [review,setReview]=useState({bank:null,step:'podbor'});
   const [toast,setToast]=useState('');
   const [prescore,setPrescore]=useState(null); const [psOpen,setPsOpen]=useState(false);
   /* чат с экспертом: история сохраняется между открытиями; ответ приходит и при закрытой модалке — тогда счётчик на виджете */
@@ -3400,7 +3437,9 @@ function Root(){
   const cut=f.subsidyOn&&f.domrf?f.domrf.cut:0;
   const offers=useMemo(()=>BANKS.map(([name,ini,d],i)=>{const sc=f.salaryBank===name?SALARY_CUT[name]||0:0;const rate=Math.max(0.1,prog.r+d-cut-sc);const pay=annuity(loan,rate,f.term);return {name,ini,delta:d,rate,pay,income:pay/0.6,salaryCut:sc,commission:(i*7)%11}}),[f.program,loan,f.term,cut,f.salaryBank]);
   const fromCard=p=>{const keys=Object.keys(p.card).filter(k=>has(p.card,k));const mar=p.card.maritalL;return {...DEFAULT_ANKETA,...p.card,...(mar?{marital:mar==='Состоит в браке'?'Женат / замужем':'Холост / не замужем'}:{}),gender:p.card.gender||p.sex,fromCard:true,cardId:p.id,cardKeys:mar?[...keys,'marital']:keys,cardDone:cardSteps(p)}};
-  const flowStep=()=>sent.length?'status':(STEPS.map(x=>x[0]).find(k=>!done[k])||'signing');
+  /* после отправки: если отмечен ещё не отправленный банк — продолжаем новую заявку, иначе статус */
+  const draftBanks=()=>[...selected].filter(n=>!sent.some(x=>x.name===n));
+  const flowStep=()=>sent.length&&!draftBanks().length?'status':(STEPS.map(x=>x[0]).find(k=>!done[k])||'signing');
   const legacy={ldeal,setLdeal,
     newDeal:()=>{setLdeal({id:'new',parts:[],created:today,mortgage:false});go('deal')},
     openDeal:id=>{if(id!==ldeal.id){const d=LEGACY_DEALS.find(x=>x.id===id);setLdeal({id,parts:d.parts,created:d.created.replace(/\.(\d\d)$/,'.20$1'),mortgage:false})}go('deal')},
@@ -3414,7 +3453,7 @@ function Root(){
       setA(fromCard(m));setFiles({passport:[...m.docs.passport],snils:[...m.docs.snils]});setCo(cs.map((p,i)=>({id:p.id,name:p.fio,spouse:i===0&&m.card.maritalL==='Состоит в браке'})));
       setCoA(Object.fromEntries(cs.map(p=>[p.id,{a:fromCard(p),files:{passport:[...p.docs.passport],snils:[...p.docs.snils]},done:{personal:cardSteps(p).personal}}])));
       setPrescore(cardPrescore(ppl));
-      {const c=cardSteps(m);setDone({personal:c.personal,family:c.family});}setSent([]);setSelected(new Set());setWho('main');
+      {const c=cardSteps(m);setDone({personal:c.personal,family:c.family});}setSent([]);setSentSnap({});setStatusBank(null);setReview({bank:null,step:'podbor'});setSelected(new Set());setWho('main');
       setClient({name:m.fio,phone:m.card.phone||'',email:m.card.email||''});setF(o=>({...o,birth:m.birthDate,sex:m.card.gender||m.sex}));
       setLdeal(o=>({...o,mortgage:true}));go('podbor');
       setToast(cs.length?'Ипотека добавлена в сделку — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из карточки':'Ипотека добавлена в сделку — данные заёмщика подтянуты из карточки')}};
@@ -3432,7 +3471,7 @@ function Root(){
     setCo(cs.map((p,i)=>({id:ids[i+1],name:p.name})));
     setCoA(Object.fromEntries(cs.map((p,i)=>{const x=anketa(p,CO_PASSPORT);return [ids[i+1],{a:x.a,files:{passport:x.docs,snils:[]},done:{}}]})));
     setPrescore({...r,score:m.score,people:ppl.map((p,i)=>({...p,pid:ids[i],role:i?'Созаёмщик'+(ppl.length>2?' '+i:''):'Заёмщик'}))});
-    setDone({});setSent([]);setSelected(new Set());setWho('main');
+    setDone({});setSent([]);setSentSnap({});setStatusBank(null);setReview({bank:null,step:'podbor'});setSelected(new Set());setWho('main');
     setClient({name:m.name,phone:'',email:''});
     setLdeal({id:'ps-'+Date.now(),parts:[],created:today,mortgage:true});go('podbor');
     setToast(cs.length?'Заявка создана — заёмщик и '+cs.length+' '+plural(cs.length,'созаёмщик','созаёмщика','созаёмщиков')+' подтянуты из прескоринга':'Заявка создана — данные заёмщика подтянуты из прескоринга')};
@@ -3441,7 +3480,15 @@ function Root(){
   const value={signOf,setSignOf,...legacy,chat,sendChat,chatOpen,setChatOpen,psOpen,setPsOpen,termBy,setTermBy,downBy,setDownBy,recipsOf:n=>recips[n]||[mailsOf(n)[0].value],setRecipsOf:(n,v)=>setRecips(o=>({...o,[n]:v})),prescore,setPrescore,dealId,co,setCo,f,setF,selected,setSelected,client,setClient,a,setA,files,setFiles,sign,setSign,done,sent,setSent,toast,
     say:setToast,markDone:k=>setDone(o=>({...o,[k]:true})),calc:(()=>{const downOf=n=>downBy[n]!=null?downBy[n]:f.down;const loanOf=n=>Math.max(0,f.price-downOf(n)-(f.certOn?f.certAmount:0));const termOf=n=>termBy[n]||f.term;
       return {loan,cut,offers,termOf,downOf,loanOf,payOf:(o,minus=0)=>annuity(loanOf(o.name),o.rate-minus,termOf(o.name)),custom:n=>(termBy[n]!=null&&termBy[n]!==f.term)||(downBy[n]!=null&&downBy[n]!==f.down)}})(),
-    sendToBanks:names=>setSent(o=>[...o,...names.filter(n=>!o.some(x=>x.name===n)).map(n=>({name:n,status:'sent',at:nowAt()}))])};
+    sendToBanks:names=>{const at=nowAt();const fresh=names.filter(n=>!sent.some(x=>x.name===n));
+      setSent(o=>[...o,...fresh.map(n=>({name:n,status:'sent',at}))]);
+      const snap={at,f:{...f},calc:{},people:parts.map(p=>{const q=partOf(p.id);return {id:p.id,role:q.role,name:q.name,a:{...q.a},sign:{...signOf(p.id)}}}),files:{passport:[...files.passport],snils:[...files.snils]},banks:[...names]};
+      fresh.forEach(n=>{const o=offersAll().find(x=>x.name===n);snap.calc[n]=o?{rate:o.rate,pay:value.calc.payOf(o),loan:value.calc.loanOf(n),term:value.calc.termOf(n),down:value.calc.downOf(n)}:null});
+      setSentSnap(m=>{const x={...m};fresh.forEach(n=>x[n]=snap);return x});
+      /* новую заявку в другой банк всегда подписываем заново */
+      setSign(SIGN0);setSigns({});setDone(o=>({...o,signing:false}))},
+    sentSnap,statusBank,setStatusBank,review,setReview,draftBanks};
+  const offersAll=()=>value.calc.offers;
   const sber=isSberOnly(selected); STEPS=sber?SBER_STEPS:FULL_STEPS; value.sber=sber;
   /* ---------- участники: заёмщик и созаёмщики (супруг(а) из «Семейного положения» + добавленные) ---------- */
   const blankP=()=>({a:{...DEFAULT_ANKETA},files:{passport:[],snils:[]},done:{}});
@@ -3497,7 +3544,7 @@ function Root(){
   useEffect(()=>{if(target!==route){go(target);setToast(target==='podbor'?'Сначала выберите банки на шаге «Подбор условий»':'Шаги анкеты заполняются по порядку')}},[target,route]);
   value.devJump=devJump;
   useEffect(()=>{if(!['personal','income'].includes(target)&&who!=='main')setWho('main')},[target]);
-  const Page={'':AppList,deals:LegacyList,deal:LegacyDeal,podbor:Podbor,personal:Personal,family:FamilyRedirect,income:Income,signing:Signing,status:Status,client:Client}[target];
+  const Page={'':AppList,deals:LegacyList,deal:LegacyDeal,podbor:Podbor,personal:Personal,family:FamilyRedirect,income:Income,signing:Signing,status:Status,review:Review,client:Client}[target];
   return html`<${Ctx.Provider} value=${value}><${Page} key=${target}/>${chatOpen&&html`<${ChatModal}/>`}<${Toast}/><//>`;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);

@@ -83,6 +83,10 @@ const SC=[
    const other=p.locator('article.bank:not(.sent)').filter({hasNot:p.locator('.cb.on')}).first(); await other.locator('.cb').click().catch(()=>{});
    await p.locator('button',{hasText:/^Продолжить/}).last().click(); await p.waitForTimeout(500);
    log.push('другой банк → '+await p.evaluate(()=>location.hash)+' | получатели: '+(await p.locator('.anketa').innerText()).match(/Получатели в банках[\s\S]{0,160}/)?.[0].replace(/\n/g,' '));
+   /* новую заявку в другой банк подписываем заново */
+   log.push('перед повторной отправкой: '+(await p.locator('.participant .badge').allTextContents()).join(', '));
+   {const n=await p.locator('.participant').count();for(let i=0;i<n;i++){const c=p.locator('.participant').nth(i);await c.locator('.segtabs [role=tab]',{hasText:'На экране'}).click();await p.waitForTimeout(150);
+     await c.getByText('Ознакомлен с документами').click();await c.getByRole('button',{name:'Вставить подпись'}).click();await c.getByRole('button',{name:/Подписать документы/}).click();await p.waitForTimeout(200)}}
    await p.locator('.bottom button',{hasText:/Отправить/}).last().click(); await p.waitForTimeout(500); log.push('после повторной отправки → '+await p.evaluate(()=>location.hash)+' банков в списке: '+await p.locator('.bank-pick').count());
    log.push('после отправки → '+await p.evaluate(()=>location.hash)+' | '+(await p.locator('main').innerText()).match(/Альфа-Банк[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g,' ')||'');
   }

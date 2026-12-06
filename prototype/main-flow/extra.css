@@ -1166,3 +1166,24 @@ button.pacc-h:disabled{cursor:default;color:var(--color-text-disabled,#a3a8b3);b
 .pacc-i.open>.pacc-h{border-radius:20px 20px 0 0}
 .pacc-body{border-radius:0 0 20px 20px}
 .pacc-i .inc-sw{display:flex;flex-direction:column;gap:6px}
+
+/* m33: выбранные банки — без правки условий; отправленные открывают статус */
+.pk-wrap .pk{display:flex;align-items:center;gap:12px;padding:10px 0}
+.pk .tx{flex:1;min-width:0;display:flex;flex-direction:column}.pk .tx b{font-weight:600;font-size:15px}.pk .tx small{font-size:12px;color:var(--color-text-secondary)}
+.pk-tag{flex:none;font-size:12px;line-height:18px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pk-tag.fill{background:var(--color-surface-card);color:var(--color-action-primary)}
+.pk-tag.sent{background:var(--color-surface-page);color:var(--color-text-secondary)}.pk-tag.ok{background:var(--color-success-bg);color:var(--color-success)}
+button.pk-sent{width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer;border-radius:12px;padding:10px 8px;margin:0 -8px;width:calc(100% + 16px);color:inherit}
+button.pk-sent:hover{background:var(--color-surface-page)}
+.pk-go{display:inline-flex;color:var(--color-text-secondary)}
+.bank-draft{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px dashed var(--color-action-primary);border-radius:16px;background:var(--color-surface-white);font:inherit;text-align:left;cursor:pointer;color:inherit}
+.bank-draft:hover{background:var(--color-surface-card)}.bank-draft .tx{flex:1;min-width:0;display:flex;flex-direction:column}.bank-draft .tx b{font-weight:600}.bank-draft .tx small{font-size:12px;color:var(--color-text-secondary)}
+/* просмотр отправленной анкеты */
+.rv-note{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--color-surface-card);color:var(--color-text-secondary);font-size:14px}
+.layout.one{grid-template-columns:minmax(0,1fr)}
+.sec2{margin:0;font-size:22px;line-height:28px;font-weight:600}
+.rv-h{margin:0;font-size:16px;font-weight:600;color:var(--color-text-secondary)}
+.rv-who small{font-size:13px;color:var(--color-text-secondary)}
+.rv-dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
+.rv-dl div{min-width:0}.rv-dl dt{font-size:13px;color:var(--color-text-secondary)}.rv-dl dd{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:640px){.rv-dl{grid-template-columns:minmax(0,1fr)}}
