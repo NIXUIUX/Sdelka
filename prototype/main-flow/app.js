@@ -302,11 +302,13 @@ function CreditParams({banks,backLabel='Изменить параметры по
 /* Выбранный банк в боковой колонке: только банк и его условия. Отправленный — открывает статус по этому банку,
    неотправленный помечен «Заполняем»: по нему сейчас идёт анкета */
 function PkRow({o,onRemove}){
-  const {calc,sent,setStatusBank}=useApp();
+  const {calc,sent,setStatusBank,sentSnap}=useApp();
   const sx=sent.find(q=>q.name===o.name); const pay=calc.payOf(o);
-  const cond=pct(o.rate)+' · '+rub(pay)+' в месяц';
+  /* у отправленного банка — условия, с которыми ушла заявка */
+  const sc=sx&&sentSnap[o.name]&&sentSnap[o.name].calc[o.name];
+  const cond=sc?pct(sc.rate)+' · '+rub(sc.pay)+' в месяц':pct(o.rate)+' · '+rub(pay)+' в месяц';
   if(sx)return html`<div class="pk-wrap sent"><button class="pk pk-sent" onClick=${()=>{setStatusBank(o.name);go('status')}} title="Открыть заявку в этом банке">
-      <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${sx.status==='approved'?'Одобрено':'Отправлено'} ${fmtAt(sx.at)}</small></span>
+      <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${cond}</small></span>
       <span class=${'pk-tag '+(sx.status==='approved'?'ok':'sent')}>${sx.status==='approved'?'Одобрено':'В банке'}</span><span class="pk-go">${ic.chevR(16)}</span></button></div>`;
   return html`<div class="pk-wrap"><div class="pk">
       <span class="avatar">${o.ini}</span><span class="tx"><b>${o.name}</b><small class="num">${cond}</small></span>
