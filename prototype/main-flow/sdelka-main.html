@@ -1836,10 +1836,10 @@ function AppPageHeader({current}){
   const app=useApp(); const {dealId,ldeal,a,co,prescore,setPsOpen}=app;
   const {stepper,subs,multi}=useFlowSteps(current);
   const fromList=String(ldeal.id).startsWith('ps-');
-  const ppl=['Заёмщик '+(a.fio&&a.fio.trim()?shortFio(a.fio):'—'),...co.map(c=>'созаёмщик '+shortFio(c.name||''))];
+  const ppl=['Заёмщик — '+(a.fio&&a.fio.trim()?shortFio(a.fio):'не указан'),...co.map(c=>'Созаёмщик — '+(c.name?shortFio(c.name):'не указан'))];
   return html`<${PageHeader} back=${fromList?{label:'Ипотечные заявки',onClick:()=>go('')}:{label:'Карточка сделки',onClick:()=>go('deal')}}
     title="Ипотечная заявка" docLabel="Номер заявки" docNo=${dealId}
-    desc=${ppl.join(' · ')}
+    desc=${ppl.join(', ')}
     more=${[prescore&&{label:'Отчёт по рейтингу',icon:ic.gauge(16),onClick:()=>setPsOpen(true)},{label:'Ипотечные заявки',icon:ic.file(16),onClick:()=>go('')}].filter(Boolean)}
     stepper=${stepper}>
     ${subs&&html`<div class="ph-sub" role="list" aria-label="Подшаги участников">${subs.map((x,i)=>{const prev=subs[i-1],grp=multi&&(!prev||prev.who!==x.who);
