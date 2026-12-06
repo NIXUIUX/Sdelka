@@ -568,12 +568,6 @@ function AppPageHeader({current}){
     desc=${ppl.join(', ')}
     more=${[prescore&&{label:'Отчёт по рейтингу',icon:ic.gauge(16),onClick:()=>setPsOpen(true)},{label:'Ипотечные заявки',icon:ic.file(16),onClick:()=>go('')}].filter(Boolean)}
     stepper=${stepper}>
-    ${subs&&html`<div class="ph-sub" role="list" aria-label="Подшаги участников">${subs.map((x,i)=>{const prev=subs[i-1],grp=multi&&(!prev||prev.who!==x.who);
-      const inner=html`${x.d&&!x.cur?html`<span class="ph-sub-ic">${ic.check(12)}</span>`:''}${x.label}`;
-      return html`${grp&&html`<span class="ph-sub-who" role="listitem">${x.who}<small>${x.role}</small></span>`}
-        ${x.cur?html`<span class="ph-sub-i cur" role="listitem" aria-current="step">${inner}</span>`
-        :x.avail?html`<button class=${'ph-sub-i'+(x.d?' done':' next')} role="listitem" onClick=${x.onClick}>${inner}</button>`
-        :html`<span class="ph-sub-i off" role="listitem" aria-disabled="true">${inner}</span>`}`})}</div>`}
   <//>`;
 }
 /* Шапка флоу новой заявки: возврат к списку + горизонтальные шаги */
@@ -603,10 +597,43 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
   const {flowBack,who,selected,setSelected,sent,say}=useApp(); const idx=STEPS.findIndex(s=>s[0]===step);
   const rmBank=n=>{if(sent.some(x=>x.name===n)){say('В '+n+' заявка уже отправлена — убрать банк нельзя');return}if(selected.size<2){say('В заявке должен остаться хотя бы один банк');return}setSelected(o=>{const x=new Set(o);x.delete(n);return x})};
   const back=who!=='main'?['Назад',null]:idx===0?['Вернуться к выбору банков','']:['Назад',STEPS[idx-1][0]];
+  const inParts=step==='personal'||step==='income';
   return html`<${AppHeader}/><main class="wrap"><${FlowHead} current=${step} inParts=${step!=='signing'}/><div class="layout">
-    <div class="main-col"><section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section></div>
+    <div class="main-col">${inParts?html`<${PartsAccordion} step=${step} onNext=${onNext}>${children}<//>`
+      :html`<section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section>`}</div>
     <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}</aside></div><${ExpertTab}/></main>
-    <${BottomBar} alert=${alert} secondary=${back[0]} onSecondary=${()=>back[1]===null||step==='personal'||step==='income'?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
+    <${BottomBar} alert=${alert} left=${inParts&&html`<${AddCoButton}/>`} secondary=${back[0]} onSecondary=${()=>back[1]===null||inParts?flowBack(step):go(back[1])} primary=${primary} onPrimary=${onNext}/>`;
+}
+/* «Заёмщик и созаёмщики»: у каждого участника аккордеоны «Персональные данные» → «Семья и доход» (у созаёмщика — «Занятость» / «Доход и работа»).
+   Открыт один блок; «Далее» сохраняет его, сворачивает и открывает следующий незаполненный (тот же flowNext, что у «Продолжить») */
+function PartsAccordion({step,onNext,children}){
+  const app=useApp(); const {parts,partOf,who,doneOf,switchTo,flatSteps,removePart,say,prescore}=app;
+  const sub=flatSteps(); const multi=parts.length>1;
+  const names={personal:'Персональные данные',income:'Семья и доход'};
+  return html`<div class="pacc">${parts.map(pt=>{const q=partOf(pt.id),mine=sub.filter(x=>x.pid===pt.id),r=pplOf(prescore).find(x=>x.pid===pt.id),lv=r&&scoreLvl(r.score);
+    return html`<section class="pacc-part" key=${pt.id} aria-label=${q.role+': '+(q.name||'новый участник')}>
+      ${pt.id===who?html`<${WhoBar} step=${step}/>`
+        :html`<div class="pacc-who"><div><small>${q.role}</small><b>${q.name||(pt.id==='spouse'?'Супруг(а)':'Новый участник')}</b></div>
+          ${r&&html`<span class="pacc-sc"><b class=${'num sc-'+lv[1]}>${r.score}</b> из 999</span>`}</div>`}
+      ${mine.map((x,i)=>{const open=x.pid===who&&x.k===step,d=doneOf(x.pid,x.k);
+        const avail=d||mine.find(y=>!doneOf(y.pid,y.k))===x;
+        const title=x.pid!=='main'&&x.k==='income'?(q.a.useIncome?'Доход и работа':'Занятость'):names[x.k];
+        const head=html`<span class=${'pacc-n'+(d&&!open?' done':'')}>${d&&!open?ic.check(14):i+1}</span><span class="pacc-t">${title}</span>
+          ${d&&!open?html`<span class="pacc-st">Заполнено</span>`:''}<span class="pacc-chev">${ic.chev(18)}</span>`;
+        return html`<div class=${'pacc-i'+(open?' open':'')+(avail?'':' off')} key=${x.k}>
+          ${open?html`<div class="pacc-h" aria-expanded="true">${head}</div>`
+            :html`<button class="pacc-h" aria-expanded="false" disabled=${!avail} onClick=${()=>{switchTo(x.pid,x.k);go(x.k)}}>${head}</button>`}
+          ${open&&html`<div class="pacc-body stack-24 anketa">${children}
+            <div class="pacc-foot"><button class="btn primary" onClick=${onNext}>Далее</button></div></div>`}</div>`})}
+      ${pt.id!=='main'&&html`<button class="link pacc-rm" onClick=${()=>{removePart(pt.id);say((q.name||'Созаёмщик')+' убран из заявки')}}>${ic.trash(14)} Убрать созаёмщика</button>`}
+    </section>`})}</div>`;
+}
+/* футер этапа: добавить созаёмщика (всего до 4 участников) — из базы физлиц или нового */
+function AddCoButton(){
+  const {parts,say}=useApp(); const [open,setOpen]=useState(false); const left=4-parts.length;
+  if(left<1)return null;
+  return html`<button class="btn outline" onClick=${()=>setOpen(true)}>${ic.plus(18)} Добавить созаёмщика</button>
+    ${open&&html`<${AddCoModal} onClose=${()=>setOpen(false)} onPicked=${()=>setOpen(false)}/>`}`;
 }
 /* run validation; returns true if ok */
 /* Якорь к первому полю с ошибкой: скроллим к самому верхнему и ставим в него фокус */
@@ -1324,7 +1351,7 @@ function Personal(){
       ...(a.prevPassport&&!a.firstPassport?{prevSer:digits(a.prevSer||'').length!==4?'Серия — 4 цифры':'',prevNo:digits(a.prevNo||'').length!==6?'Номер — 6 цифр':'',prevDate:!/^\d{2}\.\d{2}\.\d{4}$/.test(a.prevDate||'')?'Введите дату в формате дд.мм.гггг':''}:{}),
       ...(sber?{income:!+digits(a.income||'')?'Укажите ежемесячный доход после вычета налогов':'',monthsHere:a.monthsHere===''||a.monthsHere==null?'Укажите, сколько месяцев клиент работает на текущем месте':''}:{})})){markDone('personal');app.flowNext('personal')} };
   return html`<${AnketaPage} step="personal" onNext=${next} alert=${firstErrAlert(v.errs,'Чтобы перейти дальше, заполните недостающие данные')}>
-    <div class="stack"><h1 class="sec">Персональные данные</h1><p class="desc">${a.fromCard?'Данные из карточки сделки уже подставлены в поля — проверьте их и заполните недостающее':'Загрузите паспорт и СНИЛС для заполнения данных или введите реквизиты вручную'}</p>
+    <div class="stack"><h1 class="sec acc-dup">Персональные данные</h1><p class="desc">${a.fromCard?'Данные из карточки сделки уже подставлены в поля — проверьте их и заполните недостающее':'Загрузите паспорт и СНИЛС для заполнения данных или введите реквизиты вручную'}</p>
       <div class="grid g2">
         <div class="stack" style=${{gap:'12px'}}><${UploadZone} id="up-pass" title="Паспорт РФ" error=${v.errs.passport} onFiles=${uploadPassport}/>
           ${recog&&html`<p class="helper" role="status">${ic.clock(14)} Распознаём паспорт — заполним поля автоматически…</p>`}
