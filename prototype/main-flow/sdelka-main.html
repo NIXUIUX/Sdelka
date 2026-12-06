@@ -1941,6 +1941,9 @@ function ScoreChip({score}){
     <span class="sc-tx"><b>${score}</b><small>${lv[0]} рейтинг</small></span><span class="sc-go">${ic.chevR(16)}</span></button>`;
 }
 /* Кредитный рейтинг участника — мини-аккордеон: свёрнут — кольцо, балл, уровень и итог по рискам; раскрыт — 6 ключевых сигналов БКИ и полный отчёт */
+/* иконка-кольцо как у рейтинга участника: дорожка + заполненная дуга */
+const ringIc=(sz=20)=>html`<svg class="ring-ic" width=${sz} height=${sz} viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".22"/>
+  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.5" stroke-dashoffset="12" transform="rotate(-90 12 12)"/></svg>`;
 function ScoreAcc({r,role,name}){
   const {setPsOpen}=useApp(); const [open,setOpen]=useState(false);
   const who=html`<span class="sc-who"><small>${role}</small><b>${name}</b></span>`;
@@ -2659,7 +2662,7 @@ function AppList(){
       ${P('created',(o,t)=>html`<${Chip} label="Создано:" value=${rangeTxt(ff.from,ff.to)} open=${o} onClick=${()=>{setDraft({a:ff.from,b:ff.to});t()}}/>`,rangePop('Дата создания','from','to'))}
       ${P('updated',(o,t)=>html`<${Chip} label="Обновлено:" value=${rangeTxt(ff.upFrom,ff.upTo)} open=${o} onClick=${()=>{setDraft({a:ff.upFrom,b:ff.upTo});t()}}/>`,rangePop('Дата обновления','upFrom','upTo'),true)}
       ${(JSON.stringify(ff)!==JSON.stringify(FF0)||q||mine||unread)&&html`<button class="ghost-link" onClick=${()=>{setFf(FF0);setQ('');setMine(false);setUnread(false);setOpenP(null)}}>${ic.reset(16)}Сброс фильтров</button>`}
-      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ic.gauge(20)}Прескоринг клиента</button>
+      <button class="btn outline al-ps" onClick=${()=>setPs(true)}>${ringIc(22)}Прескоринг клиента</button>
     </div>
     <section class="card al-card">${list.length?html`<div class="table-wrap"><table class="al-t">
       <colgroup><col class="c-who"/><col class="c-reg"/><col class="c-sum"/><col class="c-no"/><col class="c-dt"/><col class="c-st"/><col class="c-bk"/></colgroup>
