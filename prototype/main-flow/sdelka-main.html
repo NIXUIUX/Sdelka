@@ -1943,7 +1943,8 @@ function AppPageHeader({current,viewBank,reviewStep}){
     /* последний шаг — решение банка: здесь брокер находится после отправки */
     stepper.push({label:'Решение банка',state:reviewStep?'next':'cur',onClick:reviewStep?()=>{app.setStatusBank(viewBank);go('status')}:null})}
   const fromList=String(ldeal.id).startsWith('ps-');
-  const ppl=['Заёмщик — '+(a.fio&&a.fio.trim()?shortFio(a.fio):'не указан'),...co.map(c=>'Созаёмщик — '+(c.name?shortFio(c.name):'не указан'))];
+  /* ФИО берём из анкет: как только у созаёмщика загрузили паспорт или ввели ФИО — оно сразу появляется здесь */
+  const ppl=app.parts.map(pt=>{const q=app.partOf(pt.id),n=(q.name||'').trim();return (pt.id==='main'?'Заёмщик':'Созаёмщик')+' — '+(n?shortFio(n):'не указан')});
   return html`<${PageHeader} back=${fromList?{label:'Ипотечные заявки',onClick:()=>go('')}:{label:'Карточка сделки',onClick:()=>go('deal')}}
     title="Ипотечная заявка" docLabel="Номер заявки" docNo=${dealId}
     desc=${ppl.join(', ')}
