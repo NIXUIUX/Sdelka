@@ -55,6 +55,9 @@ const SC=[
        for(let i=0;i<3;i++){if(await p.locator('#s-doc'+i).count()){if(s.certsToSpouse){await p.locator('#s-doc'+i).setInputFiles(SCAN)}}}
        if(await p.locator('#s-doc0').count())log.push('  в анкете супруги блок «Дети», свидетельств у заёмщика: '+(s.certsToSpouse?'нет — грузим здесь':'уже есть'));
      }
+     /* доход созаёмщика не учитываем — в блоке только «Образование» */
+     if(!isMain&&!(await p.locator('button.field.select',{hasText:'Тип занятости'}).count())){await pick('Образование','Высшее');await next();const e=await errsOn();
+       log.push(who+' (доход не учтён, только образование): → '+await p.evaluate(()=>location.hash)+(e.length?' ⚠ '+e.join('; '):''));if(e.length)break;continue}
      await pick('Тип занятости','По найму'); await pick('Вид трудового договора','Бессрочный');
      const hasProof=await p.locator('button.field.select',{hasText:'Тип подтверждения дохода'}).count();
      if(hasProof){await pick('Тип подтверждения дохода',isMain?s.proofMain:'По 2 документам'); await p.fill('#i-inc','150000');}

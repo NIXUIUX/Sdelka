@@ -625,19 +625,23 @@ function AnketaPage({step,children,onNext,extraSide,alert,primary='Продол�
     <div class="main-col">${inParts?html`<${PartsAccordion} step=${step} onNext=${onNext}>${children}<//>`
       :html`<section class="card pad32 stack-24 anketa"><${WhoBar} step=${step}/>${children}</section>`}</div>
     <aside class="side"><${PickedBanks} onRemove=${rmBank}/>${extraSide}</aside></div><${ExpertTab}/></main>
-    <${BottomBar} alert=${alert} left=${inParts&&html`<${AddCoButton}/>`} secondary=${back[0]} onSecondary=${()=>back[1]===null||inParts?flowBack(step):go(back[1])} primary=${primary} onPrimary=${()=>{if(inParts)PACC.scroll=true;onNext()}}/>`;
+    <${BottomBar} alert=${alert} left=${inParts&&html`<${AddCoButton}/>`} secondary=${back[0]} onSecondary=${()=>back[1]===null||inParts?flowBack(step):go(back[1])} primary=${primary} onPrimary=${()=>{if(inParts)PACC.scroll=Date.now();onNext()}}/>`;
 }
 /* «Заёмщик и созаёмщики»: у каждого участника аккордеоны «Персональные данные» → «Семья и доход» (у созаёмщика — «Занятость» / «Доход и работа»).
    Открыт один блок; «Далее» сохраняет его, сворачивает и открывает следующий незаполненный (тот же flowNext, что у «Продолжить») */
-const PACC={scroll:false};
+/* «прокрутить к открытому блоку» — отметка времени клика: действует только сразу после «Далее» / «Продолжить» / клика по блоку */
+const PACC={scroll:0,fresh(){return Date.now()-this.scroll<1500}};
 function PartsAccordion({step,onNext,children}){
   const app=useApp(); const {parts,partOf,who,doneOf,switchTo,flatSteps,removePart,say,prescore}=app;
   const sub=flatSteps(); const multi=parts.length>1;
   const names={personal:'Персональные данные',income:'Семья и доход'};
   /* открытый блок можно свернуть кликом по заголовку; после «Далее» — прокрутка к новому открытому блоку, а не наверх страницы */
-  const [folded,setFolded]=useState(false);
+  /* после отправки (новая заявка в другой банк) — заходим на этап со всеми свёрнутыми блоками */
+  const [folded,setFolded]=useState(()=>app.sent.length>0&&!PACC.fresh()&&sub.every(x=>doneOf(x.pid,x.k)));
+  /* если текущий блок оказался незаполненным (например, данные пришли из Сбера) — раскрываем его */
+  const curDone=doneOf(who,step); useEffect(()=>{if(!curDone)setFolded(false)},[curDone]);
   /* страница пересоздаётся при смене шага, поэтому «прокрутить к блоку» помним вне компонента */
-  useEffect(()=>{setFolded(false);if(!PACC.scroll)return;PACC.scroll=false;
+  useEffect(()=>{if(!PACC.fresh())return;setFolded(false);PACC.scroll=0;
     const t=setTimeout(()=>{const el=document.querySelector('.pacc-i.open');if(!el)return;const y=el.getBoundingClientRect().top+window.scrollY-88;window.scrollTo({top:y,behavior:'smooth'});
       const f=el.querySelector('.pacc-body input,.pacc-body button.field');f&&f.focus({preventScroll:true})},120);return ()=>clearTimeout(t)},[who,step]);
   return html`<div class="pacc">${parts.map(pt=>{const q=partOf(pt.id),mine=sub.filter(x=>x.pid===pt.id),r=pplOf(prescore).find(x=>x.pid===pt.id),lv=r&&scoreLvl(r.score);
@@ -651,9 +655,9 @@ function PartsAccordion({step,onNext,children}){
           ${d&&!open?html`<span class="pacc-st">Заполнено</span>`:''}<span class="pacc-chev">${ic.chev(18)}</span>`;
         return html`<div class=${'pacc-i'+(open?' open':'')+(cur?' cur':'')+(avail||cur?'':' off')} key=${x.k}>
           ${cur?html`<button class="pacc-h" aria-expanded=${open} onClick=${()=>setFolded(!folded)}>${head}</button>`
-            :html`<button class="pacc-h" aria-expanded="false" disabled=${!avail} onClick=${()=>{PACC.scroll=true;switchTo(x.pid,x.k);go(x.k)}}>${head}</button>`}
+            :html`<button class="pacc-h" aria-expanded="false" disabled=${!avail} onClick=${()=>{PACC.scroll=Date.now();switchTo(x.pid,x.k);go(x.k)}}>${head}</button>`}
           ${open&&html`<div class="pacc-body stack-24 anketa">${children}
-            <div class="pacc-foot"><button class="btn primary" onClick=${()=>{PACC.scroll=true;onNext()}}>Далее</button></div></div>`}</div>`})}
+            <div class="pacc-foot"><button class="btn primary" onClick=${()=>{PACC.scroll=Date.now();onNext()}}>Далее</button></div></div>`}</div>`})}
       ${pt.id!=='main'&&html`<button class="link pacc-rm" onClick=${()=>{removePart(pt.id);say((q.name||'Созаёмщик')+' убран из заявки')}}>${ic.trash(14)} Убрать созаёмщика</button>`}
     </section>`})}</div>`;
 }
@@ -1516,6 +1520,8 @@ function Income(){
   /* дети в анкете супруги — только если у заёмщика не хватает свидетельств (проверяем при открытии шага) */
   const kidsList=(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids||0); const [kidsGap]=useState(()=>kidsList.some(k=>!k.docs.length));
   const kidRules={};if(false)(app.mainA.children||[]).slice(0,app.mainA.kids==='Нет'?0:+app.mainA.kids).forEach((k,i)=>{kidRules['sdoc'+i]=!k.docs.length?'Приложите свидетельство о рождении — для семейной ипотеки оно обязательно':''});
+  /* доход созаёмщика не учитываем — банку нужно только образование */
+  const nextNoInc=()=>{if(v.run({eduLevel:a.eduLevel===PICK?'Выберите уровень образования':''})){markDone('income');app.flowNext('income')}};
   const next=()=>{ if(v.run({...(who==='main'?famRules(a,f,false):{}),
       empType:/^Выберите/.test(a.empType)?'Выберите тип занятости':'',contract:a.empType==='По найму'&&/^Выберите/.test(a.contract)?'Выберите вид договора':'',proof:!noInc&&/^Выберите/.test(a.proof)?'Выберите способ подтверждения дохода':'',...kidRules,...Object.fromEntries(dk.map(([k,t])=>['doc_'+k,!(files[k]||[]).length?'Загрузите: '+t.toLowerCase():''])),
       income:!noInc&&!(+digits(a.income)>0)?'Укажите доход после вычета налогов — от него зависит, какую сумму одобрит банк':'',
@@ -1525,11 +1531,14 @@ function Income(){
       workPhone:digits(a.workPhone).length<11?'Нужен рабочий номер полностью — банк может позвонить в отдел кадров для подтверждения':'',
       startDate:!/^\d{2}\.\d{2}\.\d{4}$/.test(a.startDate)?'Введите дату в формате дд.мм.гггг — по ней считается стаж на текущем месте':'',...jobRules,eduLevel:a.eduLevel===PICK?'Выберите уровень образования':'',expYears:a.expYears===''?'Укажите общий стаж — можно 0, если клиент только начал работать':'',
       jobs3:a.jobs3===''||+a.jobs3<1?'Укажите хотя бы одно место работы за последние 3 года':'',exp5:a.exp5===PICK?'Выберите стаж за последние 5 лет':''})){markDone('income');app.flowNext('income')} };
+  if(noInc)return html`<${AnketaPage} step="income" onNext=${nextNoInc} alert=${firstErrAlert(v.errs,'Не хватает данных')}>
+    ${who!=='main'&&html`<div class="inc-sw"><${Switch} checked=${!!a.useIncome} onChange=${x=>setA(o=>({...o,useIncome:x}))} label="Учитывать доход созаёмщика"/></div>`}
+    <div class="grid g2"><${SelectField} label="Образование" value=${a.eduLevel} items=${EDU_LEVELS} error=${v.errs.eduLevel} onPick=${x=>set('eduLevel',x)}/></div><//>`;
   return html`<${AnketaPage} step="income" onNext=${next} alert=${firstErrAlert(v.errs,who==='main'?'Не хватает данных о семье и доходе':'Не хватает данных о работе')}>
     ${who==='main'&&html`<${FamilySection} v=${v}/>`}
+    ${who!=='main'&&html`<div class="inc-sw"><${Switch} checked=${!!a.useIncome} onChange=${x=>setA(o=>({...o,useIncome:x}))} label="Учитывать доход созаёмщика"/></div>`}
     
-    ${who!=='main'&&html`<div class="inc-sw"><${Switch} checked=${!!a.useIncome} onChange=${x=>setA(o=>({...o,useIncome:x}))} label="Учитывать доход созаёмщика"/>
-      <small>${a.useIncome?'Доход созаёмщика добавим к доходу заёмщика':'Банк оценит платёжеспособность по доходу заёмщика. У созаёмщика заполним только занятость, место работы и стаж'}</small></div>`}
+
     <div class="stack"><h1 class="sec">${noInc?'Занятость':'Доход участника'}</h1><p class="desc">${noInc?'Банку нужны только сведения о работе':'Изменения сразу влияют на расчёт платёжеспособности'}</p>
       <div class="grid g2">
         <${SelectField} label="Тип занятости" value=${a.empType} items=${['По найму','ИП','Самозанятый','Собственник бизнеса','Пенсионер']} error=${v.errs.empType} onPick=${x=>set('empType',x)}/>
