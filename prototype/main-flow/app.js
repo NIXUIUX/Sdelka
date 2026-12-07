@@ -529,12 +529,13 @@ function useFlowSteps(current){
   const sub=flatSteps(), multi=parts.length>1, inParts=current==='personal'||current==='income'||current==='family';
   const partsDone=sub.every(x=>doneOf(x.pid,x.k)), firstSub=sub.find(x=>!doneOf(x.pid,x.k))||sub[0];
   const openSub=x=>{if(x.pid!==who)switchTo(x.pid,x.k);go(x.k)};
-  const top=[{k:'podbor',label:'Подбор условий',d:!!md.podbor},{k:'parts',label:parts.length>1?'Заёмщик и созаёмщики':'Заёмщик',d:partsDone},{k:'signing',label:app.sber?'Отправка в банк':'Подписание и отправка',d:!!md.signing}];
+  const top=[{k:'podbor',label:'Подбор условий',d:!!md.podbor},{k:'parts',label:parts.length>1?'Заёмщик и созаёмщики':'Заёмщик',d:partsDone},{k:'signing',label:app.sber?'Отправка в банк':'Подписание и отправка',d:!!md.signing},{k:'status',label:'Решение банка',d:false}];
   const curK=current==='podbor'?'podbor':current==='signing'?'signing':inParts?'parts':null;
   /* вперёд — только на соседний этап: с подбора (проверка как у «Продолжить») или когда текущий этап уже пройден */
   /* с подбора дальше — только когда выбран хотя бы один банк */
   const ci=top.findIndex(x=>x.k===curK), cand=top[ci+1], firstOpen=cand&&!cand.d&&(curK==='podbor'?app.selected.size>0:top[ci].d)?cand:null;
-  const stepper=curK?top.map(x=>({label:x.label,state:x.k===curK?'cur':x.d?'done':x===firstOpen?'next':'off',
+  /* «Решение банка» доступно, как только заявка ушла хотя бы в один банк */
+  const stepper=curK?top.map(x=>({label:x.label,state:x.k===curK?'cur':x.k==='status'?(app.sent.length?'next':'off'):x.d?'done':x===firstOpen?'next':'off',
     /* с подбора вперёд — как «Продолжить» внизу: та же проверка банков и сохранение параметров */
     onClick:x.k===curK?null:()=>curK==='podbor'&&x.k!=='podbor'?(document.querySelector('.bottom .btn.primary')||{click:()=>{}}).click():x.k==='parts'?openSub(firstSub):go(x.k)})):null;
   const names={personal:'Персональные данные',income:'Семья и доход'};
@@ -549,8 +550,11 @@ function AppPageHeader({current,viewBank,reviewStep}){
   let {stepper,subs,multi}=useFlowSteps(current);
   /* после отправки: шаги — для просмотра того, что ушло в банк (без правки) */
   if(viewBank&&app.sentSnap[viewBank]){const snap=app.sentSnap[viewBank],many=snap.people.length>1;
-    stepper=[['podbor','Подбор условий'],['parts',many?'Заёмщик и созаёмщики':'Заёмщик'],['signing','Подписание и отправка']].map(([k,l])=>({label:l,state:reviewStep===k?'cur':'done',
-      onClick:reviewStep===k?null:()=>{app.setReview({bank:viewBank,step:k});go('review')}}))}
+    const sb=snap.banks.length===1&&snap.banks[0]==='Сбербанк';
+    stepper=[['podbor','Подбор условий'],['parts',many?'Заёмщик и созаёмщики':'Заёмщик'],['signing',sb?'Отправка в банк':'Подписание и отправка']].map(([k,l])=>({label:l,state:reviewStep===k?'cur':'done',
+      onClick:reviewStep===k?null:()=>{app.setReview({bank:viewBank,step:k});go('review')}}));
+    /* последний шаг — решение банка: здесь брокер находится после отправки */
+    stepper.push({label:'Решение банка',state:reviewStep?'next':'cur',onClick:reviewStep?()=>{app.setStatusBank(viewBank);go('status')}:null})}
   const fromList=String(ldeal.id).startsWith('ps-');
   const ppl=['Заёмщик — '+(a.fio&&a.fio.trim()?shortFio(a.fio):'не указан'),...co.map(c=>'Созаёмщик — '+(c.name?shortFio(c.name):'не указан'))];
   return html`<${PageHeader} back=${fromList?{label:'Ипотечные заявки',onClick:()=>go('')}:{label:'Карточка сделки',onClick:()=>go('deal')}}
