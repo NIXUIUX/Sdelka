@@ -109,6 +109,12 @@ const DEFAULT_FILTERS={goal:GOALS[0],program:PROGRAMS[0].n,kids:2,kidsDisabled:f
   /* клиент и платёжеспособность */ birth:'',sex:'Мужской',emp:'По найму',proof:'Госуслуги / СФР',salaryBank:'Не выбран',income:0,oblig:0};
 /* демо-паспорт созаёмщика — его подставляет распознавание в анкете созаёмщика */
 const CO_PASSPORT={inn:'690412873205',fio:'Иванова Мария Петровна',birthPlace:'г. Тверь',birthDate:'02.09.1988',citizenship:'Российская Федерация',passNum:'6917 305114',passDate:'15.10.2018',passCode:'690-014',passWho:'УМВД России по Тверской области',regAddr:'г. Тверь, ул. Озёрная, д. 18, кв. 42'};
+/* Данные, которые приходят вместе с прескорингом (БКИ): ФИО, паспорт целиком, адрес регистрации, ИНН. Телефона, почты и СНИЛС там нет */
+const BKI_KEYS=['fio','birthPlace','birthDate','citizenship','passNum','passDate','passCode','passWho','regAddr','inn'];
+const bkiPassport=(fio,passNum)=>{const known=[PASSPORT_DATA,CO_PASSPORT].find(x=>x.fio===fio);if(known)return {...known,passNum:passNum||known.passNum};
+  let h=7;for(const ch of fio+passNum)h=(h*31+ch.charCodeAt(0))%999983;const dd=String(1+h%28).padStart(2,'0'),mm=String(1+h%12).padStart(2,'0');
+  return {fio,passNum,birthPlace:'г. Москва',birthDate:dd+'.'+mm+'.'+(1975+h%25),citizenship:'Российская Федерация',passDate:dd+'.'+mm+'.'+(2010+h%14),
+    passCode:'770-0'+String(10+h%89),passWho:'ГУ МВД России по г. Москве',regAddr:'г. Москва, ул. Профсоюзная, д. '+(1+h%120)+', кв. '+(1+h%300),inn:'77'+String(1e9+h*7919%9e9).slice(0,10)}};
 const PASSPORT_DATA={inn:'690387451962',fio:'Иванов Иван Иванович',birthPlace:'г. Тверь',birthDate:'17.04.1986',citizenship:'Российская Федерация',passNum:'6915 482731',passDate:'23.07.2015',passCode:'690-014',passWho:'УМВД России по Тверской области',regAddr:'г. Тверь, ул. Озёрная, д. 18, кв. 42'};
 const DEFAULT_ANKETA={recognized:false,fio:'',birthPlace:'',birthDate:'',citizenship:'Российская Федерация',passNum:'',passDate:'',passCode:'',passWho:'',regAddr:'',phone:'',changedName:'Не менялось',gender:'Мужской',inn:'',snils:'',email:'',factDiff:false,factAddr:'',prevPassport:false,
   marital:'Выберите из списка',spouseExcluded:'Нет',kids:'Нет',spouseCo:false,useIncome:false,
@@ -1875,15 +1881,15 @@ const LEGACY_PEOPLE=[
     card:{...PASSPORT_DATA,gender:'Мужской',maritalL:'Состоит в браке',phone:'+7 (900) 123-45-67',email:'ivanov@example.com',inn:'771234567890',snils:'123-456-789 01'},
     docs:{passport:doc('Паспорт.pdf','1,8 МБ'),inn:doc('ИНН.pdf','0,3 МБ'),snils:doc('СНИЛС.pdf','0,4 МБ')}},
   {id:'p2',score:744,kind:'fine',sex:'Женский',ep:null,
-    card:{fio:CO_PASSPORT.fio,gender:'Женский',birthDate:CO_PASSPORT.birthDate,birthPlace:CO_PASSPORT.birthPlace,phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',
-      passNum:CO_PASSPORT.passNum,passDate:CO_PASSPORT.passDate,passCode:CO_PASSPORT.passCode,passWho:CO_PASSPORT.passWho},
+    card:{...CO_PASSPORT,gender:'Женский',phone:'+7 (900) 765-43-21',email:'m.ivanova@example.com',snils:'234-567-890 12'},
     docs:{passport:doc('Паспорт.pdf','2,1 МБ'),inn:[],snils:[]}},
-  {id:'p3',score:815,kind:'ok',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',card:{fio:'Тестовый Покупатель Покупатьевич',passNum:'0001 010101'},docs:{passport:[],inn:[],snils:[]}},
+  {id:'p3',score:815,kind:'ok',sex:'Мужской',ep:'до 11.02.2030 (SIGN.ME)',card:{...bkiPassport('Тестовый Покупатель Покупатьевич','4510 010101'),gender:'Мужской',phone:'+7 (900) 111-22-33',email:'test.buyer@example.com',snils:'345-678-901 23'},docs:{passport:[],inn:[],snils:[]}},
   {id:'p4',score:968,kind:'ok',sex:'Женский',ep:null,
     card:{fio:'Смирнова Анна Сергеевна',gender:'Женский',birthDate:'12.05.1992',birthPlace:'г. Екатеринбург',maritalL:'Не состоит в браке',phone:'+7 (912) 555-12-34',
+      email:'a.smirnova@example.com',snils:'456-789-012 34',inn:'667012345678',citizenship:'Российская Федерация',
       passNum:'4511 654321',passDate:'20.05.2012',passCode:'660-003',passWho:'ГУ МВД России по Свердловской области',regAddr:'г. Екатеринбург, ул. Малышева, д. 5, кв. 12'},
     docs:{passport:[],inn:[],snils:[]}},
-  {id:'p5',score:655,kind:'fine',sex:'Женский',ep:null,card:{fio:'Горская Елена Сергеевна',passNum:'6510 778899'},docs:{passport:[],inn:[],snils:[]}}];
+  {id:'p5',score:655,kind:'fine',sex:'Женский',ep:null,card:{...bkiPassport('Горская Елена Сергеевна','4610 778899'),birthPlace:'г. Подольск',passWho:'ГУ МВД России по Московской области',passCode:'500-012',regAddr:'Московская обл., г. Подольск, ул. Кирова, д. 14, кв. 8',inn:'503612345678',gender:'Женский',phone:'+7 (916) 222-33-44',email:'gorskaya@example.com',snils:'567-890-123 45'},docs:{passport:[],inn:[],snils:[]}}];
 /* верхние поля для списков — из карточки */
 LEGACY_PEOPLE.forEach(p=>Object.defineProperties(p,{fio:{get(){return this.card.fio}},birthDate:{get(){return this.card.birthDate||''}},passNum:{get(){return this.card.passNum||''}}}));
 const has=(o,k)=>o[k]!=null&&String(o[k]).trim()!=='';
@@ -2108,11 +2114,13 @@ function Root(){
     setChat({msgs:[],typing:false,unread:0});setChatOpenS(false);chatOpenRef.current=false;
     const ids=ppl.map((p,i)=>i===0?'main':(p.pid==='main'?'ps-'+Date.now():p.pid));
     const anketa=(p,src)=>{const f=p.form,fio=p.name,passNum=digits(f.series)+' '+digits(f.number),docs=(f.docs||[]).map(d=>({...d,from:'prescore'}));
-      return {a:docs.length?{...DEFAULT_ANKETA,...src,fio,passNum,recognized:true,fromPrescore:true}:{...DEFAULT_ANKETA,fio,passNum,fromPrescore:true},docs}};
-    const [m,...cs]=ppl; const ma=anketa(m,PASSPORT_DATA);
+      /* из прескоринга: ФИО, паспорт, адрес регистрации, ИНН; телефон, почта и СНИЛС — пустые */
+      const bki=bkiPassport(fio,passNum),pick=Object.fromEntries(BKI_KEYS.map(k=>[k,bki[k]]));
+      return {a:{...DEFAULT_ANKETA,...pick,fio,passNum,phone:'',email:'',snils:'',recognized:docs.length>0,fromPrescore:true},docs}};
+    const [m,...cs]=ppl; const ma=anketa(m);
     setA(ma.a);setFiles({passport:ma.docs,snils:[]});
     setCo(cs.map((p,i)=>({id:ids[i+1],name:p.name})));
-    setCoA(Object.fromEntries(cs.map((p,i)=>{const x=anketa(p,CO_PASSPORT);return [ids[i+1],{a:x.a,files:{passport:x.docs,snils:[]},done:{}}]})));
+    setCoA(Object.fromEntries(cs.map((p,i)=>{const x=anketa(p);return [ids[i+1],{a:x.a,files:{passport:x.docs,snils:[]},done:{}}]})));
     setPrescore({...r,score:m.score,people:ppl.map((p,i)=>({...p,pid:ids[i],role:i?'Созаёмщик'+(ppl.length>2?' '+i:''):'Заёмщик'}))});
     setDone({});setSent([]);setScoring({});setSentSnap({});setStatusBank(null);setReview({bank:null,step:'podbor'});setSelected(new Set());setWho('main');
     setClient({name:m.name,phone:'',email:''});
